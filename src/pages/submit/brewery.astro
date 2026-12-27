@@ -1,0 +1,62 @@
+---
+// ブルワリー追加の申請。ログインが要る。申請中として入り、管理画面で公開にすると、一覧に出る。
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import NameSubmitForm from "#/components/NameSubmitForm.astro";
+import SubmitDone from "#/components/SubmitDone.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { submitBrewery } from "#/lib/db/submissions.ts";
+import { memberOrRedirect } from "#/lib/member-page.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+import { parseNameSubmit } from "#/lib/submit-form.ts";
+
+const user = memberOrRedirect(Astro);
+if (user instanceof Response) {
+  return user;
+}
+
+let error: string | null = null;
+let name = "";
+
+if (Astro.request.method === "POST") {
+  const parsed = parseNameSubmit(await Astro.request.formData(), "ブルワリー名");
+  name = parsed.name;
+  const result = parsed.error ? { ok: false as const, error: parsed.error } : await submitBrewery(db(), user.id, name);
+  if (result.ok) {
+    return Astro.redirect("/submit/brewery?done=1", 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+
+const done = Astro.request.method === "GET" && Astro.url.searchParams.has("done");
+---
+
+<BaseLayout title={pageTitle("ブルワリー追加")} description="新しいブルワリーを追加できます" noindex>
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-md mx-auto">
+      <Breadcrumb items={[{ label: "ブルワリー", href: "/breweries" }, { label: "追加" }]} />
+
+      <h1 class="text-3xl font-bold mb-2">ブルワリー追加</h1>
+      <p class="text-base-content/70 mb-8">サイトに掲載されていないブルワリーを追加できます。</p>
+
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          {
+            done ? (
+              <SubmitDone
+                emoji="🏭"
+                heading="ブルワリーの追加を受け付けました"
+                text="ビール追加時に選択できるようになりました。内容を確認したあと、ブルワリー一覧にも掲載されます。"
+                againHref="/submit/brewery"
+                next={{ href: "/submit/beer", label: "ビールを追加" }}
+              />
+            ) : (
+              <NameSubmitForm action="/submit/brewery" label="ブルワリー名" placeholder="例：ヤッホーブルーイング" value={name} error={error} />
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

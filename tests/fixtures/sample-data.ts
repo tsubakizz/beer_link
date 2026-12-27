@@ -1,7 +1,7 @@
 // 画面のテスト（dip e2e）用の見本データ。作りもの。node scripts/db.ts sample で、手元の D1 に入れる。
 // 何度入れても同じ結果になる。画面のテストは、ここにある数や名前を当てにしてよい。
 
-import { like, notInArray } from "drizzle-orm";
+import { isNotNull, like, notInArray } from "drizzle-orm";
 import {
   accounts,
   beerFavorites,
@@ -76,6 +76,8 @@ export function sampleStatements(): Array<Statement> {
     toStatement(sqlBuilder.delete(beerStyleRequests)),
     toStatement(sqlBuilder.delete(beers).where(notInArray(beers.id, SAMPLE_BEER_IDS))),
     toStatement(sqlBuilder.delete(breweries).where(notInArray(breweries.id, SAMPLE_BREWERY_IDS))),
+    // 見本のスタイルには、申請した会員がいない
+    toStatement(sqlBuilder.delete(beerStyles).where(isNotNull(beerStyles.submittedBy))),
     toStatement(sqlBuilder.delete(sessions)),
     toStatement(sqlBuilder.delete(accounts)),
     toStatement(sqlBuilder.delete(verifications)),

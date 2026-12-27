@@ -91,6 +91,7 @@ src/
 │   ├── guides/ contact/    # ガイド、お問い合わせ（about・terms・privacy は直下）
 │   ├── login.astro register.astro logout.ts mypage.astro  # 会員のログインとマイページ
 │   ├── beers/[id]/review/ beers/[id]/favorite.ts          # レビューを書く・直す・消す、お気に入り
+│   ├── submit/             # 申請（ビール・ブルワリー・スタイルの追加）
 │   ├── api/auth/callback/  # Google から帰ってくる所（Better Auth の入り口で、開けているのはここだけ）
 │   ├── sitemap.xml.ts robots.txt.ts
 │   ├── admin/              # 管理画面（Access で閉じる）
@@ -106,7 +107,7 @@ src/
     ├── auth.ts             # 会員のログイン（Better Auth）の設定
     ├── login.ts login-flow.ts  # ログインの画面の進め方、入力の確かめ、戻り先、コードのメール
     ├── member-page.ts      # 会員だけのページの入り口（memberOrRedirect）
-    ├── *-form.ts           # フォームの入力の確かめ（レビュー、プロフィール）
+    ├── *-form.ts           # フォームの入力の確かめ（レビュー、プロフィール、申請）
     ├── uploads.ts          # 会員が上げる画像の確かめと、R2 への保存
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
@@ -209,6 +210,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - Better Auth の入り口（`/api/auth/*`）を足さない。コードの送信・確認・ログアウトは、`src/lib/login-flow.ts` から、サーバーの中で `auth.api.*` を呼ぶ（入り口を開けると、コードのメールの送り直しの制限を通らずに呼べる）
 - Better Auth の表（`users` の一部・`sessions`・`accounts`・`verifications`）の列は、Better Auth の決まり。変えるときは、入れてあるパッケージの定義と見比べる
 - 手元のログインのコードは `000000`（メールは送らない）
+- 会員が足すもの（申請）は、`status` を `pending`、`submitted_by` をその会員にして入れる（`src/lib/db/submissions.ts`）。公開のページに出るのは、管理画面で `approved` にしたあと。申請中のものを人に見せるのは、申請した本人にだけ（フォームの選択肢）
 
 ### その他の規約
 

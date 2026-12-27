@@ -11,6 +11,7 @@ import {
   STYLE_SCALE_MIN,
   updatedAt,
 } from "#/lib/db/schema/columns.ts";
+import { users } from "#/lib/db/schema/users.ts";
 
 /** ビアスタイル */
 export const beerStyles = sqliteTable(
@@ -38,6 +39,8 @@ export const beerStyles = sqliteTable(
     servingTempMin: integer("serving_temp_min"),
     servingTempMax: integer("serving_temp_max"),
     status: text("status", { enum: REVIEW_STATUSES }).notNull().default("approved"),
+    /** 申請した会員。管理画面で足したものと、旧版から移したものは空 */
+    submittedBy: text("submitted_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

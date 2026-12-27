@@ -1,0 +1,23 @@
+---
+// 申請を受け付けたあとの知らせ。
+type Props = {
+  emoji: string;
+  heading: string;
+  text: string;
+  /** 「続けて追加」の行き先（同じ申請のフォーム） */
+  againHref: string;
+  next: { href: string; label: string };
+};
+
+const { emoji, heading, text, againHref, next } = Astro.props;
+---
+
+<div class="text-center py-8" role="status">
+  <div class="text-6xl mb-4" aria-hidden="true">{emoji}</div>
+  <h2 class="text-2xl font-bold mb-2">{heading}</h2>
+  <p class="text-base-content/70 mb-6">{text}</p>
+  <div class="flex gap-4 justify-center">
+    <a href={againHref} class="btn btn-primary">続けて追加</a>
+    <a href={next.href} class="btn btn-ghost">{next.label}</a>
+  </div>
+</div>

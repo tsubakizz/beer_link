@@ -9,6 +9,7 @@ import {
   updatedAt,
 } from "#/lib/db/schema/columns.ts";
 import { prefectures } from "#/lib/db/schema/prefectures.ts";
+import { users } from "#/lib/db/schema/users.ts";
 
 /** ブルワリー（醸造所） */
 export const breweries = sqliteTable(
@@ -33,6 +34,8 @@ export const breweries = sqliteTable(
     rakutenUrl: text("rakuten_url"),
     otherShopUrl: text("other_shop_url"),
     status: text("status", { enum: REVIEW_STATUSES }).notNull().default("approved"),
+    /** 申請した会員。管理画面で足したものと、旧版から移したものは空 */
+    submittedBy: text("submitted_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

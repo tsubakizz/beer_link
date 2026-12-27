@@ -1,0 +1,44 @@
+---
+// 名前だけの申請のフォーム（ブルワリー・スタイル）。
+import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
+
+type Props = {
+  action: string;
+  /** 欄の名前（「ブルワリー名」など） */
+  label: string;
+  placeholder: string;
+  value: string;
+  error: string | null;
+};
+
+const { action, label, placeholder, value, error } = Astro.props;
+---
+
+<form method="post" action={action} class="space-y-6">
+  {
+    error && (
+      <div class="alert alert-error" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <div class="form-control">
+    <label class="label" for="submit-name">
+      <span class="label-text">{label} *</span>
+    </label>
+    <input
+      id="submit-name"
+      type="text"
+      name="name"
+      class="input input-bordered w-full"
+      placeholder={placeholder}
+      value={value}
+      maxlength={SUBMIT_NAME_MAX}
+      required
+      autofocus
+    />
+  </div>
+
+  <button type="submit" class="btn btn-primary w-full">追加する</button>
+</form>
