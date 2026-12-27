@@ -1,0 +1,29 @@
+---
+// 土台の確認ページ。D1（Drizzle 経由）と、スタイル（Tailwind・DaisyUI）がつながっているのを見せる。
+// 移植（プランの §6 の 3）で、本物のトップページに置き換える。それまでは検索に載せない。
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { listPrefectures } from "#/lib/db/prefectures.ts";
+import { db, stage } from "#/lib/runtime.ts";
+import { SITE_NAME, SITE_TAGLINE } from "#/lib/site.ts";
+
+const prefectures = await listPrefectures(db());
+---
+
+<BaseLayout title={`${SITE_NAME} - ${SITE_TAGLINE}`} noindex>
+  <main class="mx-auto max-w-2xl px-4 py-16">
+    <p class="text-sm font-semibold text-gold-700">{SITE_TAGLINE}</p>
+    <h1 class="mt-1 text-4xl font-bold">{SITE_NAME}</h1>
+    <p class="mt-6">作り直しの途中です。いまは土台だけで、ページはまだありません。</p>
+
+    <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      <dt class="font-semibold">動いている場所</dt>
+      <dd data-testid="stage">{stage()}</dd>
+      <dt class="font-semibold">D1 から読んだ都道府県</dt>
+      <dd><span data-testid="prefecture-count">{prefectures.length}</span> 件</dd>
+    </dl>
+
+    <p class="mt-8">
+      <a class="btn btn-primary" href="/healthz">つながりを確かめる（/healthz）</a>
+    </p>
+  </main>
+</BaseLayout>

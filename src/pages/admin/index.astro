@@ -1,0 +1,16 @@
+---
+// 管理画面の入り口（仮）。中身は、移植のとき（プランの §6 の 3）に作る。
+// ここに来られるのは、Access を通った人だけ（src/middleware.ts）。手元では、確かめずに通す。
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { SITE_NAME } from "#/lib/site.ts";
+
+const user = Astro.locals.adminUser;
+---
+
+<BaseLayout title={`管理画面 | ${SITE_NAME}`} noindex>
+  <main class="mx-auto max-w-2xl px-4 py-16">
+    <h1 class="text-2xl font-bold">管理画面</h1>
+    <p class="mt-4">まだ準備中です。</p>
+    <p class="mt-4 text-sm">入っている人：<span data-testid="admin-user">{user?.email}</span></p>
+  </main>
+</BaseLayout>

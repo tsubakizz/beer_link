@@ -1,0 +1,33 @@
+---
+// すべてのページの枠。いまは head（メタ情報）だけ。ヘッダー・フッター・泡の背景は、移植のとき（プランの §6 の 3）に足す。
+import "#/styles/global.css";
+import { SITE_DESCRIPTION, absoluteUrl } from "#/lib/site.ts";
+
+type Props = {
+  /** title 要素（サイト名まで含めたもの） */
+  title: string;
+  description?: string;
+  /** canonical のパス。なければ出さない */
+  canonicalPath?: string;
+  /** 検索に載せない */
+  noindex?: boolean;
+};
+
+const { title, description = SITE_DESCRIPTION, canonicalPath, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalPath && <link rel="canonical" href={absoluteUrl(canonicalPath)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+  </head>
+  <body class="antialiased">
+    <slot />
+  </body>
+</html>

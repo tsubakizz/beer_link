@@ -1,49 +1,29 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+node_modules/
+dist/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Astro と cf が作るもの（生成した型、ビルドの出力、ローカルの D1・R2）
+.astro/
+.cloudflare/
+.wrangler/
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
+# 秘密の値
+.dev.vars*
+.env*
+.secrets*
 *.pem
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+# テストの出力と、一時的なファイル
+tmp/
+test-results/
+playwright-report/
 
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# cloudflare
-.open-next
-.wrangler
-
-# supabase local
-supabase/.branches
-supabase/.temp
-
-# typescript
+*.log
 *.tsbuildinfo
-next-env.d.ts
+.DS_Store
+
+# エディタ
+.vscode/
+.history/
+
+# 旧 Next.js 版のコードの写し（main の e70a29c と同じ中身）。移植の参照用で、git には入れない（README の「legacy/」）
+/legacy/

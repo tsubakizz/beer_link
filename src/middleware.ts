@@ -1,94 +1,24 @@
-import { type NextRequest, NextResponse } from "next/server";
-import { updateSession } from "@/lib/supabase/middleware";
+// すべてのリクエストの前に通る。Access で閉じている所（検証用はサイト全体、本番は管理画面）の入り口。
 
-// メンテナンスモードのチェック
-function checkMaintenanceMode(request: NextRequest): NextResponse | null {
-  const maintenanceMode = process.env.MAINTENANCE_MODE;
+import { defineMiddleware } from "astro:middleware";
+import { env } from "cloudflare:workers";
+import { authenticateAccess, isAdminPath, requiresAccess } from "#/lib/access.ts";
+import { withHeaders } from "#/lib/http.ts";
 
-  if (maintenanceMode !== "true") {
-    return null;
+export const onRequest = defineMiddleware(async (context, next) => {
+  const pathname = context.url.pathname;
+  if (!requiresAccess(env.STAGE, pathname)) {
+    return next();
   }
-
-  // メンテナンスページ自体へのアクセスは許可
-  if (request.nextUrl.pathname === "/maintenance") {
-    return null;
+  const user = await authenticateAccess(context.request, env);
+  if (!user) {
+    return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   }
-
-  // APIリクエストには503を返す
-  if (request.nextUrl.pathname.startsWith("/api/")) {
-    return NextResponse.json(
-      { error: "Service temporarily unavailable" },
-      { status: 503 }
-    );
+  const admin = isAdminPath(pathname);
+  if (admin) {
+    context.locals.adminUser = user;
   }
-
-  // その他のリクエストはメンテナンスページにリダイレクト
-  return NextResponse.redirect(new URL("/maintenance", request.url));
-}
-
-// Staging環境のBasic認証
-function checkBasicAuth(request: NextRequest): NextResponse | null {
-  const host = request.headers.get("host") || "";
-
-  // 本番環境（beer-link.com, www.beer-link.com）はBasic認証をスキップ
-  const isProduction = host === "beer-link.com" || host === "www.beer-link.com";
-  // ローカル環境もスキップ
-  const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
-
-  if (isProduction || isLocal) {
-    return null;
-  }
-
-  // Basic認証のチェック
-  const authHeader = request.headers.get("authorization");
-  if (authHeader) {
-    const [scheme, encoded] = authHeader.split(" ");
-    if (scheme === "Basic" && encoded) {
-      const decoded = atob(encoded);
-      const [user, pass] = decoded.split(":");
-      // 環境変数から認証情報を取得（デフォルト: staging:staging）
-      const expectedUser = process.env.STAGING_AUTH_USER || "staging";
-      const expectedPass = process.env.STAGING_AUTH_PASS || "staging";
-      if (user === expectedUser && pass === expectedPass) {
-        return null; // 認証成功
-      }
-    }
-  }
-
-  // 認証失敗 - Basic認証を要求
-  return new NextResponse("Authentication required", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Staging Environment"',
-    },
-  });
-}
-
-export async function middleware(request: NextRequest) {
-  // メンテナンスモードチェック
-  const maintenanceResponse = checkMaintenanceMode(request);
-  if (maintenanceResponse) {
-    return maintenanceResponse;
-  }
-
-  // Basic認証チェック（staging環境のみ）
-  const authResponse = checkBasicAuth(request);
-  if (authResponse) {
-    return authResponse;
-  }
-
-  return await updateSession(request);
-}
-
-export const config = {
-  matcher: [
-    /*
-     * 以下を除くすべてのリクエストパスにマッチ:
-     * - _next/static (静的ファイル)
-     * - _next/image (画像最適化ファイル)
-     * - favicon.ico (ファビコン)
-     * - 画像ファイル (.svg, .png, .jpg, .jpeg, .gif, .webp)
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
-};
+  const response = await next();
+  // 閉じている所は検索に出さない。管理画面は、どこにも残さない
+  return withHeaders(response, admin ? { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } : { "X-Robots-Tag": "noindex" });
+});

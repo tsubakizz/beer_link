@@ -1,51 +1,49 @@
 {
-  "name": "beer_link_v2",
-  "version": "0.1.0",
+  "name": "beer-link",
+  "version": "0.0.0",
   "private": true,
+  "description": "クラフトビールの図鑑とレビューのサイト Beer Link（beer-link.com）",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*",
+    "#tests/*": "./tests/*"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "build:worker": "npx opennextjs-cloudflare build",
-    "deploy:staging": "npm run build:worker && npx wrangler deploy",
-    "deploy:production": "npm run build:worker && npx wrangler deploy --env production",
-    "preview": "npm run build:worker && npx wrangler dev"
+    "dev": "cf dev",
+    "build": "cf build",
+    "check": "astro check",
+    "types": "cf workers types",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "node scripts/db.ts generate",
+    "db:migrate": "node scripts/db.ts migrate",
+    "db:seed": "node scripts/db.ts seed",
+    "deploy:staging": "cf deploy --mode staging",
+    "deploy:production": "cf deploy --mode production"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.946.0",
-    "@aws-sdk/s3-request-presigner": "^3.946.0",
-    "@next/third-parties": "^16.0.10",
-    "@opennextjs/cloudflare": "^1.14.4",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.86.1",
-    "aws4fetch": "^1.0.20",
-    "browser-image-compression": "^2.0.2",
-    "clsx": "^2.1.1",
-    "daisyui": "^5.5.8",
-    "drizzle-orm": "^0.44.7",
-    "next": "16.0.7",
-    "nodemailer": "^7.0.11",
-    "postgres": "^3.4.7",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "recharts": "^3.5.1",
-    "resend": "^6.6.0",
-    "tailwind-merge": "^3.4.0",
-    "zod": "^4.1.13"
+    "@astrojs/cloudflare": "^15.0.0",
+    "astro": "^7.5.3",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/nodemailer": "^7.0.4",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "dotenv": "^17.2.3",
-    "drizzle-kit": "^0.31.7",
-    "eslint": "^9",
-    "eslint-config-next": "16.0.7",
-    "tailwindcss": "^4",
-    "tsx": "^4.21.0",
-    "typescript": "^5"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "cf": "^1.4.0",
+    "daisyui": "^5.8.3",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "allowScripts": {
+    "workerd": true
   }
 }

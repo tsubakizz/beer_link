@@ -1,402 +1,183 @@
 # Beer Link
 
-クラフトビールレビューアプリケーション
+クラフトビールの図鑑とレビューのサイト（beer-link.com）。Astro で作り、Cloudflare Workers で配信する。データは D1、画像は R2 に置く。
 
-## 技術スタック
+## いまの状態
 
-- **フロントエンド**: Next.js 16, React 19, TailwindCSS, daisyUI
-- **バックエンド**: Cloudflare Workers (OpenNext)
-- **データベース**: Supabase PostgreSQL + Drizzle ORM
-- **ストレージ**: Cloudflare R2
-- **認証**: Supabase Auth
+**作り直しの途中**（このブランチ `renewal`）。本番はまだ、`main` ブランチの Next.js 版（Worker `beer-link-production`、Supabase）が出ている。
 
-## 環境構成
+- 改修の計画と進み具合：[docs/renewal-plan.md](./docs/renewal-plan.md)
+- いまあるのは**土台だけ**（プランの §6 の 2）。Astro 7 の雛形、Docker と dip、D1（Drizzle）と R2 のつなぎ、Access の確かめ、テストの枠。ページは、土台の確認ページ（`/`）と、仮の管理画面（`/admin`）と、`/healthz` だけ
+- 手元では動く（型の検査・自動テスト・画面のテストが通る）。検証用（`https://staging.beer-link.com`。Access で閉じてある）にも出してある（2026-12-27。[検証用に出す](#検証用に出す)）
+- ビール・ブルワリー・スタイルなどのページと、データの移行は、次の段階（プランの §6 の 3）
+- 旧 Next.js 版のコードは、参照用に `legacy/` に移してある（[legacy/](#legacy)）
 
-| 環境 | URL | 用途 |
-|------|-----|------|
-| ローカル | `http://localhost:3000` | 開発 |
-| ステージング | `https://beer-link-staging.m-tsubaki.workers.dev` | 検証 |
-| 本番 | `https://beer-link-production.m-tsubaki.workers.dev` | 公開 |
+## 動かす
 
-## ローカル開発環境のセットアップ
-
-### 前提条件
-
-- Node.js 20以上
-- Docker Desktop
-- Supabase CLI (`brew install supabase/tap/supabase`)
-
-### 1. リポジトリのクローン
+Docker と [dip](https://github.com/bibendi/dip) があれば動く。Node と Cloudflare の CLI（`cf`）は、コンテナの中に入っている。dip のコマンドは `dip.yml` にあり、どれも `docker compose run --rm …` を呼ぶだけ。
 
 ```bash
-git clone <repository-url>
-cd beer_link
+dip provision   # 初回：イメージを作り、依存を入れる
+dip db seed     # 手元の D1 に表を作り、マスターデータ（都道府県）を入れる
+dip up          # 開発サーバー（http://localhost:4331）。止めるのは dip down
+dip ls          # 使えるコマンドの一覧
 ```
 
-### 2. 依存関係のインストール
+- 依存（`node_modules`）と、手元の D1・R2 のデータ（`.cloudflare/state`）は、コンテナ側のボリュームにある（`beer_link_renewal_…`）。`package.json` を変えたら `dip npm install`。Dockerfile を変えたら `dip compose build`
+- 生成した型（`.astro/`、`.cloudflare/types/`）は Mac 側に出る。エディタは、これを読んで binding（`env.DB` など）の型を知る
+- ポートは 4331（開発サーバー）と 4332（画面のテスト）。旧 beer_link（3000）・kiyo-chihiro（4321）・grammar_drill（5173）と重ならない番号にしてある
+- ホストで直接動かす場合は Node 22.23.4 以上が要る（コンテナは Node 26。スクリプトは `.ts` を Node でそのまま動かす）
 
-```bash
-npm install
-```
+## コマンド
 
-### 3. ローカルSupabaseの起動
+| コマンド | すること |
+|---|---|
+| `dip up` | 開発サーバー（`cf dev` → `astro dev`。workerd の上で動き、D1・R2 は手元のシミュレーション） |
+| `dip db generate --name <名前>` | テーブルの定義（`src/lib/db/schema/`）と `migrations/` の差から、新しいマイグレーションを作る（[テーブルを変える](#テーブルを変える)） |
+| `dip db migrate` | `migrations/` の、まだ当てていない分を手元の D1 に当てる |
+| `dip db seed` | 当ててから、マスターデータ（`src/lib/db/master.ts`。いまは都道府県）を入れる。何度流しても同じ結果になる。ほかのデータには触れない |
+| `dip test` | 自動テスト（vitest） |
+| `dip e2e` | 画面のテスト（Playwright）。初回は `dip compose build e2e` でブラウザ入りのイメージを作る。時間がかかるので、検証用・本番に出す前にだけ流す |
+| `dip check` | binding の型を作り直してから、型の検査（`astro check`。テストとスクリプトも見る） |
+| `dip build` | 本番向けのビルド。検証用は `dip build --mode staging` |
+| `dip cf <引数>` | Cloudflare の CLI をそのまま実行する（例：`dip cf d1 list`） |
+| `dip npm <引数>` | npm をそのまま実行する（例：`dip npm install`） |
+| `dip bash` | コンテナのシェル |
 
-```bash
-supabase start
-```
+## 構成
 
-初回起動時はDockerイメージのダウンロードに数分かかります。
+| 場所 | 内容 |
+|---|---|
+| `astro.config.mjs` | Astro の設定。全ページを、リクエストのたびに Worker で描く（`output: "server"`） |
+| `cloudflare.config.ts` | Worker の設定（名前、ドメイン、binding）。`--mode` で、手元・検証用・本番を切り替える |
+| `drizzle.config.ts` | drizzle-kit の設定。マイグレーションを作るのにだけ使う |
+| `src/lib/db/schema/` | **テーブルの定義**（Drizzle）。ここが「いまの形」の正 |
+| `migrations/` | D1 のマイグレーション。定義から機械的に作る。`meta/` は drizzle-kit の記録（前の形）。どちらも手で直さない |
+| `src/pages/` | ページ。`admin/` は管理画面、`media/` は手元と検証用で画像を配る道 |
+| `src/middleware.ts` | Access で閉じている所の入り口（検証用はサイト全体、本番は `/admin`）。JWT を確かめる（`src/lib/access.ts`） |
+| `src/layouts/`・`src/styles/` | ページの枠と、スタイル（Tailwind 4 ＋ DaisyUI 5。旧版の `globals.css` を持ってきた） |
+| `src/lib/` | 処理。下の表 |
+| `scripts/db.ts` | D1 の準備（マイグレーションを作る・当てる、マスターデータを入れる） |
+| `tests/` | テスト。`unit/`（Node）・`worker/`（workerd と D1・R2）・`e2e/`（Playwright） |
+| `public/` | そのまま配る静的なファイル |
+| `seeds/` | ビアスタイルの CSV（旧版から。移行のときに使う） |
+| `docs/` | 改修の計画 |
+| `legacy/` | 旧 Next.js 版のコードの写し（git には入れない。[legacy/](#legacy)） |
 
-起動後、以下のような情報が表示されます：
+`src/lib/` のおもなもの：
 
-```text
-Studio:      http://127.0.0.1:54323
-Project URL: http://127.0.0.1:54321
-DB URL:      postgresql://postgres:postgres@127.0.0.1:54322/postgres
-```
+| ファイル | 内容 |
+|---|---|
+| `cloudflare-resources.ts` | Worker・D1・R2 の名前と id、付けるドメイン、画像を配るドメイン、Access の設定。Cloudflare 上で作ったら、ここに書く |
+| `site.ts` | サイトの名前・URL・説明文 |
+| `access.ts` | Access を通った人かを確かめる（JWT）。どの URL を閉じるかも、ここで決める |
+| `db/schema/` | テーブルの定義 |
+| `db/client.ts` | D1 を Drizzle で読み書きする入り口（`createDb`）。DB を読む関数は、これを引数で受け取る |
+| `db/prefectures.ts` | 都道府県の読み出し |
+| `db/master.ts` | マスターデータ（どの環境にも同じものが要るデータ）と、それを入れる文 |
+| `db/statements.ts`・`sql.ts` | Drizzle で文を組み立てて、コマンド（`cf d1 raw`）に渡せる形にする |
+| `media.ts` | 画像のキーから URL を作る。`/media` で配ってよいキーかを確かめる |
+| `runtime.ts` | binding を読む小さな関数（`db()`、`imageUrl()` など）。ページと部品から使う |
+| `http.ts` | 応答にヘッダーを足す |
 
-### 4. 環境変数の設定
+binding（Worker から使う資源）：
 
-`.env.local` ファイルを作成：
+| 名前 | 中身 |
+|---|---|
+| `STAGE` | `local`・`staging`・`production`。手元だけ Access なしで開ける。検証用はサイト全体を閉じる |
+| `DB` | D1。サイトのデータ |
+| `MEDIA` | R2。画像の置き場所。検証用・本番は、旧版と同じバケット（`beer-link-staging-public`・`beer-link-production-public`） |
+| `MEDIA_BASE_URL` | 画像の URL の頭。本番は R2 の公開用のドメイン（`https://r2.beer-link.com`）、手元と検証用は Worker の `/media`。DB には R2 のキーだけを持ち、表示のときに組み合わせる |
+| `MEDIA_FALLBACK_URL` | 手元と検証用だけ。`/media` で、バケットにない画像（本番のデータを写してきたときの画像）を転送する先（本番の公開用のドメイン） |
+| `ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` | サイト（検証用）と管理画面（本番）を閉じている Access。JWT を確かめるのに使う。書くまでは、閉じている所は開けない（403） |
 
-```bash
-# Supabase (Local Development)
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase startで表示されるPublishable Key>
-SUPABASE_SERVICE_ROLE_KEY=<supabase startで表示されるSecret Key>
+コードからは `import { env } from "cloudflare:workers"` で `env.DB` のように使う。
 
-# Database (Local Supabase)
-DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパスを `#/` で書く（`#/lib/site.ts`、`#/layouts/BaseLayout.astro`）。テストの見本のデータなどは `#tests/`。どのファイルかが一目でわかるようにするため。`package.json` の `imports` で `#/*` を `./src/*` に、`#tests/*` を `./tests/*` にしているので、Astro（Vite）・テスト・drizzle-kit・Node で直接動かすスクリプトのどれでも同じ書き方で通る。
 
-# Site
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+### 手元・検証用・本番
 
-# Cloudflare R2 (開発用バケット)
-CLOUDFLARE_ACCOUNT_ID=<your-account-id>
-R2_ACCESS_KEY_ID=<your-access-key>
-R2_SECRET_ACCESS_KEY=<your-secret-key>
-R2_BUCKET_NAME=beer-link-local-public
-NEXT_PUBLIC_R2_PUBLIC_URL=<your-r2-public-url>
+| | Worker の名前 | どこで見えるか | 切り替え方 |
+|---|---|---|---|
+| 手元 | — | http://localhost:4331 | `dip up` |
+| 検証用 | `beer-link-staging` | staging.beer-link.com（サイト全体を Access で閉じる） | `--mode staging` |
+| 本番 | `beer-link` | まだ、どこからも見えない。beer-link.com は、切り替えのとき（プランの §6 の 4）に付ける | `--mode production`（`--mode` なしも本番になる） |
 
-# Cloudflare R2 (静的アセット用)
-NEXT_PUBLIC_R2_ASSETS_URL=<your-r2-assets-url>
+- 検証用の Worker の名前は、旧 Next.js 版の検証用と同じ。**初めて出したときに、旧版の検証用と入れ替わる**（`staging.beer-link.com` は付いたまま）
+- 本番の Worker は、旧版（`beer-link-production`）とは別の名前。切り替えるまで、旧版はそのまま動き続ける。本番のドメインは `src/lib/cloudflare-resources.ts` の `DOMAINS.production` に書くまで付かないので、まちがって本番向けに出しても、いまのサイトには影響しない
+- どの Worker も workers.dev では見せない（Access をかけたドメインの脇から開かないように）
 
-# Google AdSense (任意)
-NEXT_PUBLIC_ADSENSE_CLIENT_ID=ca-pub-xxxxxxxxxxxxxxxx
-NEXT_PUBLIC_ADSENSE_SLOT_ID=xxxxxxxxxx
-```
+## テーブルを変える
 
-### 5. データベースのセットアップ
+テーブルの「いまの形」は、`src/lib/db/schema/` の定義が正。マイグレーションは手で書かず、定義との差から作る。
 
-```bash
-# スキーマをDBに適用
-npx drizzle-kit push
+1. `src/lib/db/schema/` を直す。表を足すなら、ファイルを作って `index.ts` から出す
+2. `dip db generate --name <名前>`。`migrations/NNNN_<名前>.sql` ができる。**当てる前に、中身を読む。** 列の名前を変えたときは、「名前を変えたのか、消して足したのか」を聞かれる
+3. `dip db migrate`（手元に当てる）→ `dip test`
+4. 検証用・本番には、出す前に手で当てる：`dip bash` の中で `node scripts/db.ts migrate --staging`／`--production`（[デプロイ](#デプロイ)）
 
-# RLSを設定
-npx tsx src/lib/db/setup-rls.ts
+- マイグレーションのファイルと `migrations/meta/` は、手で直さない。直したいときは、定義を直して作り直す（まだどこにも当てていないものなら、ファイルと `meta/` の記録を消してから `dip db generate`）
+- 定義を変えたのにマイグレーションを作り忘れると、`dip test` が落ちる（`tests/unit/migrations.test.ts`）
+- drizzle-kit は、失敗しても終了コードが 0 のことがある。`dip db generate` の出力に `Error` が出ていないかを見る
+- drizzle-kit と drizzle-orm は 0.x の安定版を使う（drizzle-kit 0.31・drizzle-orm 0.45）。1.0 系はマイグレーションのフォルダの形が変わるので、上げるときは `cf d1 migrations apply` で読めるかを先に確かめる
 
-# 初期データ（都道府県、ビールスタイル）を投入
-npx tsx src/lib/db/seed.ts
-```
+## テスト
 
-### 6. 開発サーバーの起動
+| 種類 | 場所 | 確かめること |
+|---|---|---|
+| unit | `tests/unit/` | Access の JWT の確かめ（ほかのアプリ・ほかの鍵・期限切れを通さない）、閉じる URL の決め方、画像の URL とキー、SQL の組み立て、応答へのヘッダーの足し方、設定どうしの食い違い（ドメイン・ポート・検証用と本番の取り違え）、テーブルの定義とマイグレーションのずれ |
+| worker | `tests/worker/` | D1 の読み出し（Drizzle 経由）、マスターデータの入れ直し、表の制約、`/healthz` と `/media`。本番と同じ workerd で、テストのファイルごとに空の D1・R2 にマイグレーションとマスターデータを入れて動かす |
+| e2e | `tests/e2e/` | 開発サーバーの上で、ページが描け、D1・R2・スタイルが届いていること（スマホと PC の幅）。開発サーバーは、手元のものとは別の D1 とポートで立てる |
 
-```bash
-npm run dev
-```
+## 検証用に出す
 
-<http://localhost:3000> でアクセスできます。
+2026-12-27 に、この手順で出した（`/healthz` まで確かめた）。1〜3 は最初の 1 回だけで、次からは 4（マイグレーションがあるとき）〜7。Cloudflare へのログインの情報はコンテナを消すと残らないので、`dip bash` でコンテナに入り、その中で続けて行う。
 
-### ローカルSupabaseの停止
+1. ログインする：`npx cf auth login --device`
+2. D1 を作る：`npx cf d1 create --name beer-link-staging --primary-location-hint apac`。出てきた id を `src/lib/cloudflare-resources.ts` の `D1_IDS.staging` に書く
+3. Access のアプリを作る（まだなければ）：Zero Trust → Access controls → Applications → Add an application → Self-hosted。ドメインは `staging.beer-link.com`（パスは空。サイト全体を閉じる）。許可するのは自分のメールアドレスだけ。アプリの Additional settings の AUD と、チームのドメイン（`https://tsubakizz.cloudflareaccess.com`。チーム名はアカウントに 1 つで、kiyo-chihiro と同じ）を、`ACCESS.staging` に書く
+4. 表を作り、マスターデータを入れる：`node scripts/db.ts seed --staging`
+5. `dip check`・`dip test`・`dip e2e` を通す（`dip bash` の外で）
+6. デプロイする：`npm run deploy:staging`。**旧 Next.js 版の検証用（同じ名前の Worker）が、これで入れ替わる**
+7. `https://staging.beer-link.com/healthz` を開き、Access のログインのあとに `{"stage":"staging","db":"ok","media":"ok"}` が出ればよい。`/` には、D1 から読んだ都道府県の数（47 件）が出る
 
-```bash
-supabase stop
-```
+- 3 を書かずに出すと、検証用はどのページも 403 になる（閉じ忘れで開かないようにしてある）。Access のアプリがないままでも、外からは見えない
+- 旧版の検証用に戻したいときは、旧版のコードで、旧版の GitHub Actions を流し直す（旧版の手順は、`staging` への push か、`main` へのプルリクエストで、検証用に出る）
+- 逆に、作り直しの途中で、旧版のブランチから `main` へプルリクエストを出すと、旧版の手順が動いて、検証用（同じ Worker）が旧版に入れ替わる。そのときは 6 をやり直す
+- R2 は、旧版と同じ検証用のバケット（`beer-link-staging-public`）につながる。作り直す必要はない
 
 ## デプロイ
 
-### ステージング環境へのデプロイ
+GitHub Actions（`.github/workflows/deploy.yml`）で出す。
 
-```bash
-npm run deploy:staging
-```
+| ブランチ | 出す先 |
+|---|---|
+| `main` に push | 本番（`beer-link`） |
+| `staging` に push | 検証用（`beer-link-staging`、staging.beer-link.com） |
+| ほかのブランチ（`renewal` など）・プルリクエスト | 出さない（確かめるだけ） |
 
-### 本番環境へのデプロイ
+- 出す前に、型の検査（`npm run check`）と unit・worker のテスト（`npm test`）を通す。落ちたら出さない
+- 画面のテスト（e2e）は重いので CI では流さない。`main` や `staging` に入れる前に、手元で `dip e2e`
+- **D1 のマイグレーションは自動では当てない。** 表を変える変更（`migrations/` に足したとき）は、push する前に `node scripts/db.ts migrate --staging`／`--production` を手で当てる（新しい表を前提にしたコードが、表より先に出ないように）
+- GitHub の secret：`CLOUDFLARE_API_TOKEN`（旧版から使っているもの）と、**新しく要る `CLOUDFLARE_ACCOUNT_ID`**。権限が足りずに落ちたら、エラーに出た権限をトークンに足す
+- 手で出すこともできる：`dip bash` → `npx cf auth login --device` → `npm run deploy:staging`／`npm run deploy:production`
+- `main` には、切り替え（プランの §6 の 4）までこのブランチを入れない。いまの `main` は旧 Next.js 版で、push すると旧版の手順で本番（`beer-link-production`）に出る
 
-```bash
-npm run deploy:production
-```
+## 依存の脆弱性の指摘（npm audit）
 
-### GitHub Actions による自動デプロイ
+2026-12-27 の時点で、`npm audit` は 10 件（moderate 8・high 2）を出す。どれも、ビルドと開発のときだけ使う依存の中のもの。
 
-- `staging` ブランチへのpush → ステージングにデプロイ
-- `main` ブランチへのpush → 本番にデプロイ
+| 指摘 | どこから入るか | 扱い |
+|---|---|---|
+| `css-what`・`css-select`・`domutils`（深い入れ子で止まる・遅くなる） | `astro` → `svgo`（SVG の最適化） | そのまま。直すには astro を 5 系に下げるしかない。読ませるのは自分たちの SVG だけ |
+| `esbuild` 0.18（開発サーバーに、ほかのサイトから要求を送れる） | `drizzle-kit` → `@esbuild-kit/*` | そのまま。drizzle-kit は esbuild の開発サーバーを使わない |
 
-## メンテナンスモード
+Worker に載る束（`.cloudflare/output/` のソースマップ）には、これらのパッケージは入っていないことを確かめた。依存を上げたら、あらためて `dip npm audit` を見る。
 
-本番環境でのスキーマ変更など、一時的にサービスを停止する必要がある場合に使用します。
+## legacy/
 
-### メンテナンスモードの動作
+旧 Next.js 版のコード一式（`src/`、設定、`supabase/`、旧 README とデプロイの手順書など）を、`legacy/` に移してある。中身は `main` の `e70a29c` と同じ。
 
-- すべてのページアクセス → `/maintenance` ページにリダイレクト
-- APIリクエスト (`/api/*`) → 503エラーを返却
-- `/maintenance` ページ自体 → 正常にアクセス可能
-
-### メンテナンスモードの有効化
-
-```bash
-# ステージング環境
-npx wrangler secret put MAINTENANCE_MODE --env staging
-# プロンプトで "true" を入力
-
-# 本番環境
-npx wrangler secret put MAINTENANCE_MODE --env production
-# プロンプトで "true" を入力
-```
-
-### メンテナンスモードの解除
-
-```bash
-# ステージング環境
-npx wrangler secret put MAINTENANCE_MODE --env staging
-# プロンプトで "false" を入力
-
-# 本番環境
-npx wrangler secret put MAINTENANCE_MODE --env production
-# プロンプトで "false" を入力
-```
-
-## 便利なコマンド
-
-```bash
-# 開発サーバー
-npm run dev
-
-# ビルド（Next.js）
-npm run build
-
-# Workerビルド（Cloudflare）
-npm run build:worker
-
-# Workerプレビュー（ローカルでWorker動作確認）
-npm run preview
-
-# リント
-npm run lint
-
-# Drizzle Studio（DBブラウザ）
-npx drizzle-kit studio
-```
-
-## データベーススキーマの変更
-
-### 環境の切り替え
-
-環境変数 `ENV_FILE` で接続先DBを切り替えます。
-
-| 環境 | ENV_FILE |
-|------|----------|
-| Local | `.env.local` (デフォルト) |
-| Staging | `.env.staging.local` |
-| Production | `.env.production.local` |
-
-### ローカル開発時のスキーマ変更
-
-```bash
-# 1. スキーマをDBに適用
-npx drizzle-kit push
-
-# 2. RLSを設定
-npx tsx src/lib/db/setup-rls.ts
-
-# 3. シードデータを投入（必要に応じて）
-npx tsx src/lib/db/seed.ts
-```
-
-### 本番環境へのスキーマ変更
-
-`drizzle-kit push` はRLS設定を削除するため、スキーマ変更時はメンテナンスモードを有効にしてから作業してください。
-
-```bash
-# 1. メンテナンスモードを有効化
-npx wrangler secret put MAINTENANCE_MODE --env production
-# プロンプトで "true" を入力
-
-# 2. スキーマをDBに適用
-ENV_FILE=.env.production.local npx drizzle-kit push
-
-# 3. RLSを設定
-ENV_FILE=.env.production.local npx tsx src/lib/db/setup-rls.ts
-
-# 4. シードデータを投入（必要に応じて）
-ENV_FILE=.env.production.local npx tsx src/lib/db/seed.ts
-
-# 5. メンテナンスモードを解除
-npx wrangler secret put MAINTENANCE_MODE --env production
-# プロンプトで "false" を入力
-```
-
-### RLS 設定の管理
-
-RLS 設定は `src/lib/db/setup-rls.ts` で管理しています。
-
-新しいテーブルを追加した場合は、`rlsConfig` 配列に設定を追加してください：
-
-```typescript
-const rlsConfig = [
-  // 公開読み取りのみ
-  { table: "テーブル名", policies: [{ name: "Public read access", cmd: "SELECT", using: "true" }] },
-
-  // ユーザー自身のデータのみアクセス可能
-  { table: "user_data", policies: [{ name: "Users can access own data", cmd: "SELECT", using: "(auth.uid() = user_id)" }] },
-
-  // RLSのみ有効化（ポリシーなし = サービスロール以外は全アクセス拒否）
-  { table: "private_table", policies: [] },
-];
-```
-
-### 注意事項
-
-- `drizzle-kit push` はRLS設定を削除する場合があります
-- 本番環境でのスキーマ変更時は必ずメンテナンスモードを有効にしてください
-
-## ディレクトリ構成
-
-```text
-beer_link/
-├── src/
-│   ├── app/              # Next.js App Router
-│   │   ├── (auth)/       # 認証関連ページ
-│   │   ├── admin/        # 管理画面
-│   │   ├── beers/        # ビール一覧・詳細
-│   │   ├── breweries/    # ブルワリー一覧・詳細
-│   │   ├── styles/       # スタイル一覧・詳細
-│   │   └── ...
-│   ├── components/       # UIコンポーネント
-│   └── lib/
-│       ├── db/           # Drizzle ORM設定・スキーマ
-│       └── supabase/     # Supabaseクライアント
-├── seeds/                # シードデータ（CSV）
-├── supabase/             # Supabase CLI設定
-├── wrangler.toml         # Cloudflare Workers設定
-└── drizzle.config.ts     # Drizzle設定
-```
-
-## Cloudflare R2 画像管理
-
-### R2バケットの種類
-
-| バケット | 環境変数 | 用途 |
-|---------|---------|------|
-| `beer-link-staging-public` | `NEXT_PUBLIC_R2_PUBLIC_URL` | ステージング: ユーザーアップロード画像 |
-| `beer-link-production-public` | `NEXT_PUBLIC_R2_PUBLIC_URL` | 本番: ユーザーアップロード画像 |
-| `beer-link-assets` | `NEXT_PUBLIC_R2_ASSETS_URL` | 全環境共通: 静的アセット（ロゴ、KV、アイコン等） |
-
-### 環境別の公開URL
-
-| 環境 | NEXT_PUBLIC_R2_PUBLIC_URL | NEXT_PUBLIC_R2_ASSETS_URL |
-|-----|---------------------------|---------------------------|
-| 開発/ステージング | Cloudflare R2 公開URL | Cloudflare R2 公開URL |
-| 本番 | カスタムドメイン | カスタムドメイン |
-
-※ 実際のURLは `wrangler.toml` または `.env.local` を参照してください。
-
-### 静的アセットのアップロード手順
-
-静的アセット（ロゴ、KV、アイコンなど）を追加・更新する場合：
-
-```bash
-# 1. UUIDを生成
-uuidgen
-# 例: 663adb8a-c867-47da-bea7-ace4f266ba75
-
-# 2. R2にアップロード（ファイル名はUUID）
-# IMPORTANT: --cache-control を必ず指定すること（ブラウザキャッシュを有効化）
-npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
-  --file=<ローカルファイルパス> \
-  --content-type="image/webp" \
-  --cache-control="public, max-age=31536000, immutable" \
-  --remote
-
-# 例:
-npx wrangler r2 object put beer-link-assets/663adb8a-c867-47da-bea7-ace4f266ba75.webp \
-  --file=./images/icon.webp \
-  --content-type="image/webp" \
-  --cache-control="public, max-age=31536000, immutable" \
-  --remote
-```
-
-**注意**:
-- `--cache-control` オプションは必須です。これにより画像が1年間ブラウザにキャッシュされ、パフォーマンスが向上します。
-- ユーザーアップロード画像（reviews/beers/breweries）は自動的に Cache-Control が設定されます。
-
-### 現在の静的アセット一覧
-
-| ファイル | UUID | 用途 |
-|---------|------|------|
-| logo.webp | `7fde81d3-c2be-4b41-8485-7ab75bf50055` | ヘッダーロゴ |
-| kv.webp | `a15279c4-18a7-434c-a4cf-1d23945fdd9c` | トップページKV |
-| book.webp | `663adb8a-c867-47da-bea7-ace4f266ba75` | 一覧機能アイコン |
-| review.webp | `288284bf-c706-475f-98c5-c0fa26afd9cd` | レビュー機能アイコン |
-| people.webp | `0fd4da87-6a9b-4447-9b24-0707bd323abc` | みんなで作るアイコン |
-| starter.webp | `4a9c3c2e-25f8-47c7-b1e7-d7b9f54e4466` | 初心者ガイドアイコン |
-
-### コード内での使用方法
-
-```tsx
-import Image from "next/image";
-
-// 静的アセット
-<Image
-  src={`${process.env.NEXT_PUBLIC_R2_ASSETS_URL}/663adb8a-c867-47da-bea7-ace4f266ba75.webp`}
-  alt="説明"
-  width={120}
-  height={120}
-/>
-
-// ユーザーアップロード画像
-<Image
-  src={`${process.env.NEXT_PUBLIC_R2_PUBLIC_URL}/${imageId}`}
-  alt="説明"
-  width={400}
-  height={300}
-/>
-```
-
-### next.config.ts の remotePatterns
-
-外部画像を使用する場合、`next.config.ts` に `remotePatterns` を設定する必要があります：
-
-```typescript
-images: {
-  remotePatterns: [
-    { protocol: "https", hostname: "r2.beer-link.com" },
-    { protocol: "https", hostname: "r2-assets.beer-link.com" },
-    { protocol: "https", hostname: "pub-cc459d1800fc49b793f5669f940edb77.r2.dev" },
-    // 他のR2ドメインも追加
-  ],
-}
-```
-
-## トラブルシューティング
-
-### ローカルSupabaseが起動しない
-
-```bash
-# Dockerが起動しているか確認
-docker info
-
-# Supabaseコンテナをリセット
-supabase stop --no-backup
-supabase start
-```
-
-### データベース接続エラー
-
-```bash
-# Supabaseの状態確認
-supabase status
-
-# DATABASE_URLが正しいか確認
-echo $DATABASE_URL
-```
+- **移植のときに見比べるための写し。** git には入れない（`.gitignore`）。Docker のイメージにも、Tailwind のクラス探しにも、型の検査にも入らない
+- 旧版のコードは git の履歴（`main`）にもあるので、`legacy/` を消しても失われない
+- 移植（プランの §6 の 3）が済んだら、フォルダごと消す

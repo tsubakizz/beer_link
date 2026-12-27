@@ -4,17 +4,38 @@
 
 ## プロジェクト概要
 
-Beer Link - クラフトビール情報共有プラットフォーム
+Beer Link - クラフトビール情報共有プラットフォーム（beer-link.com）
 
-- **フレームワーク**: Next.js 15 (App Router)
-- **データベース**: PostgreSQL (Supabase)
-- **ORM**: Drizzle ORM
-- **認証**: Supabase Auth
-- **スタイリング**: Tailwind CSS + DaisyUI
+**作り直しの途中**（ブランチ `renewal`）。計画と進み具合は `docs/renewal-plan.md`、動かし方・構成・デプロイは `README.md`。
+
+- **フレームワーク**: Astro 7（`@astrojs/cloudflare`。全ページをリクエストのたびに Worker で描く）
+- **実行環境**: Cloudflare Workers（CLI は `cf`、設定は `cloudflare.config.ts`）
+- **データベース**: Cloudflare D1
+- **ORM**: Drizzle ORM（SQLite 方言）
+- **画像**: Cloudflare R2
+- **管理画面と検証用の入り口**: Cloudflare Access（Worker の側でも JWT を確かめる）
+- **スタイリング**: Tailwind CSS 4 + DaisyUI 5
+- **テスト**: Vitest（unit・worker）、Playwright（e2e）
+- **開発環境**: Docker Compose + dip（Node 26）
+
+旧 Next.js 版（Supabase）のコードは `legacy/` にある。移植のときに見比べるための写しで、git には入れない。**`legacy/` の中は編集しない。**
+
+## コマンド
+
+Node と `cf` はコンテナの中にある。コマンドは dip から動かす（一覧は `README.md` の「コマンド」）。
+
+```bash
+dip check   # binding の型を作り直してから、型の検査
+dip test    # 自動テスト（unit・worker）
+dip e2e     # 画面のテスト。時間がかかるので、検証用・本番に出す前にだけ流す
+dip up      # 開発サーバー（http://localhost:4331）
+```
+
+コードを変えたら、`dip check` と `dip test` を通す。
 
 ## スキーマ変更時の手順
 
-新しいテーブルを追加したり、既存のスキーマを変更する場合は以下の手順を実行してください。
+テーブルの「いまの形」は、`src/lib/db/schema/` の定義が正。マイグレーションは手で書かず、定義との差から作る。
 
 ### 1. スキーマファイルの作成・編集
 
@@ -24,58 +45,66 @@ src/lib/db/schema/
 
 新しいテーブルの場合は新規ファイルを作成し、`src/lib/db/schema/index.ts` でエクスポートを追加。
 
-### 2. データベースへの反映
+### 2. マイグレーションの作成
 
 ```bash
-npx drizzle-kit push
+dip db generate --name <名前>
 ```
 
-### 3. RLS（Row Level Security）設定の追加
+`migrations/NNNN_<名前>.sql` ができる。**当てる前に中身を読む。** マイグレーションのファイルと `migrations/meta/` は、手で直さない。
 
-`src/lib/db/setup-rls.ts` の `rlsConfig` 配列に新しいテーブルの設定を追加。
-
-**ポリシーパターン:**
-- 公開読み取りのみ: `{ table: "table_name", policies: [{ name: "Public read access", cmd: "SELECT", using: "true" }] }`
-- ユーザー自身のデータのみ: `{ using: "(auth.uid() = user_id)" }`
-- 管理者のみ（サービスロール経由）: `{ table: "table_name", policies: [] }`
-
-### 4. RLS設定の適用
+### 3. 手元への反映とテスト
 
 ```bash
-# ローカル環境
-npx tsx src/lib/db/setup-rls.ts
-
-# 本番環境
-ENV_FILE=.env.production.local npx tsx src/lib/db/setup-rls.ts
+dip db migrate
+dip test
 ```
 
-### 5. シードデータがある場合
+定義を変えたのにマイグレーションを作り忘れると、`dip test` が落ちる（`tests/unit/migrations.test.ts`）。
 
-- SQLファイルを `seeds/sql/` に配置
-- または `seeds/` にCSVを配置して `src/lib/db/seed.ts` に処理を追加
+### 4. 検証用・本番への反映
+
+デプロイでは当たらない。出す前に、`dip bash` の中で手で当てる（本番への操作は tsubaki さんが行う）。
+
+```bash
+node scripts/db.ts migrate --staging
+node scripts/db.ts migrate --production
+```
+
+### 5. マスターデータがある場合
+
+どの環境にも同じものが要るデータ（都道府県など）は、`src/lib/db/master.ts` に足す。`dip db seed` で入る（何度流しても同じ結果になる書き方にする）。
 
 ## ディレクトリ構造
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── admin/              # 管理画面
-│   ├── api/                # API Routes
-│   ├── styles/             # ビールスタイル一覧・詳細
-│   ├── submit/             # 投稿フォーム
-│   └── ...
-├── components/             # 共通コンポーネント
-├── lib/
-│   ├── db/
-│   │   ├── schema/         # Drizzle スキーマ定義
-│   │   ├── index.ts        # DB接続
-│   │   ├── seed.ts         # シードスクリプト
-│   │   └── setup-rls.ts    # RLS設定スクリプト
-│   └── supabase/           # Supabase クライアント
-└── ...
+├── pages/                  # ページ（Astro）
+│   ├── admin/              # 管理画面（Access で閉じる）
+│   ├── media/              # 手元と検証用で、R2 の画像を配る道
+│   └── healthz.ts          # D1・R2 につながっているかの確認
+├── layouts/                # ページの枠
+├── styles/                 # Tailwind + DaisyUI
+├── middleware.ts           # Access で閉じている所の入り口
+└── lib/
+    ├── cloudflare-resources.ts  # Worker・D1・R2・Access の名前と id
+    ├── access.ts           # Access の JWT の確かめ
+    ├── runtime.ts          # binding を読む小さな関数（ページから使う）
+    └── db/
+        ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
+        ├── client.ts       # DB接続（createDb）
+        ├── master.ts       # マスターデータ
+        └── *.ts            # テーブルごとの読み書き
+migrations/                 # D1 のマイグレーション（定義から作る。手で直さない）
+scripts/db.ts               # D1 の準備（generate / migrate / seed）
+tests/
+├── unit/                   # 通信しない関数、設定どうしの食い違い（Node）
+├── worker/                 # D1・R2 を使うもの（workerd）
+└── e2e/                    # 画面のテスト（Playwright）
 seeds/
-├── sql/                    # 手動実行用SQLファイル
-└── *.csv                   # シードデータCSV
+├── sql/                    # 旧版の手動実行用SQLファイル
+└── *.csv                   # ビアスタイルのCSV（移行のときに使う）
+legacy/                     # 旧 Next.js 版のコードの写し（git に入れない。編集しない）
 ```
 
 ## ビルド・環境設定変更時
@@ -83,7 +112,7 @@ seeds/
 以下を変更した場合は `README.md` も更新すること:
 
 - 依存パッケージの追加・削除（package.json）
-- 環境変数の追加・変更（.env.local, .env.example）
+- binding や Cloudflare 上の資源の追加・変更（cloudflare.config.ts, src/lib/cloudflare-resources.ts）
 - ビルドスクリプトの変更
 - デプロイ手順の変更
 - 開発環境のセットアップ手順の変更
@@ -92,13 +121,18 @@ seeds/
 
 ### R2バケットの種類
 
-| バケット | 環境変数 | 用途 |
+| バケット | つなぎ方 | 用途 |
 |---------|---------|------|
-| `beer-link-staging-public` | `NEXT_PUBLIC_R2_PUBLIC_URL` | ユーザーアップロード画像（ビール写真等） |
-| `beer-link-production-public` | `NEXT_PUBLIC_R2_PUBLIC_URL` | ユーザーアップロード画像（本番） |
-| `beer-link-assets` | `NEXT_PUBLIC_R2_ASSETS_URL` | 静的アセット（ロゴ、KV、アイコン等） |
+| `beer-link-staging-public` | binding `MEDIA`（検証用） | ユーザーアップロード画像（ビール写真等） |
+| `beer-link-production-public` | binding `MEDIA`（本番）。公開用のドメインは `https://r2.beer-link.com` | ユーザーアップロード画像（本番） |
+| `beer-link-assets` | 公開用のドメイン `https://r2-assets.beer-link.com` | 静的アセット（ロゴ、KV、アイコン等） |
+
+- DB には R2 のキーだけを持つ。URL は `imageUrl(key)`（`src/lib/runtime.ts`）で作る
+- 手元と検証用は、Worker の `/media/<キー>` から配る。バケットにない画像は、本番の公開用のドメインへ転送する
 
 ### 静的アセットの追加手順
+
+旧版（wrangler）のときの手順。新しい構成では、まだ使っていない。移植で静的アセットを足すときに、`cf` での上げ方を確かめて書き直す。
 
 ```bash
 # 1. UUIDを生成
@@ -113,10 +147,6 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
   --remote
 ```
 
-**注意**:
-- `--cache-control` オプションは必須です。これにより画像が1年間ブラウザにキャッシュされます。
-- ユーザーアップロード画像（reviews/beers/breweries）は自動的に Cache-Control が設定されます。
-
 ### 現在の静的アセット一覧
 
 | UUID | 用途 |
@@ -128,84 +158,24 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 | `0fd4da87-6a9b-4447-9b24-0707bd323abc.webp` | みんなで作るアイコン |
 | `4a9c3c2e-25f8-47c7-b1e7-d7b9f54e4466.webp` | 初心者ガイドアイコン |
 
-### 画像使用時の注意
-
-- 静的アセットは `NEXT_PUBLIC_R2_ASSETS_URL` を使用
-- ユーザーアップロード画像は `NEXT_PUBLIC_R2_PUBLIC_URL` を使用
-- Next.js Image の `fill` 使用時は `style={{ objectFit: "cover" }}` を指定
-- 新しいドメインを使う場合は `next.config.ts` の `remotePatterns` に追加
-
 ## コーディング規約
 
-### Server Component優先の原則（SEO対策）
+### HTML はサーバーで描く（SEO対策）
 
-**基本方針**: 可能な限りServer Componentを使用し、必要最小限のみClient Componentを使用する
+**基本方針**: ページは `.astro` で、サーバー（Worker）で HTML にして返す。ブラウザ側の JavaScript は、操作が要る部品だけに使う
 
-#### Server Componentを使うべき場面
-
-- 静的なコンテンツ（タイトル、説明文、ラベル、リンクテキスト等）
-- データフェッチング（データベースクエリ、API呼び出し）
-- SEOが重要なページ（認証ページ、公開ページ、ランディングページ等）
-- レイアウト構造（カード、コンテナ、グリッド等）
-
-#### Client Componentを使うべき場面（最小限に）
-
-- ユーザーインタラクション（onClick, onChange等のイベントハンドラ）
-- 状態管理（useState, useReducer等）
-- ブラウザAPI（window, localStorage等）
-- カスタムフック（useRouter, usePathname等）
-
-#### コンポーネント分割パターン
-
-**悪い例（ページ全体がClient Component）**:
-
-```tsx
-"use client";
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  return (
-    <div>
-      <h1>ログイン</h1>  {/* ← SEOに不利 */}
-      <form>...</form>
-    </div>
-  );
-}
-```
-
-**良い例（Server Component + Client Component分離）**:
-
-```tsx
-// page.tsx (Server Component)
-export const metadata = { title: "ログイン" };  // ← SEO対策
-export default function LoginPage() {
-  return (
-    <div>
-      <h1>ログイン</h1>  {/* ← SSRされてSEOに有利 */}
-      <LoginForm />      {/* ← フォームのみClient */}
-    </div>
-  );
-}
-
-// LoginForm.tsx (Client Component)
-"use client";
-export function LoginForm() {
-  const [email, setEmail] = useState("");
-  return <form>...</form>;  // ← 状態管理が必要な部分のみClient
-}
-```
-
-#### 実装時のチェックリスト
-
-- [ ] ページコンポーネント（page.tsx）はServer Componentになっているか
-- [ ] metadataを設定してSEO対策をしているか
-- [ ] 静的なHTML構造（タイトル、説明文、カード構造）はServer Component側にあるか
-- [ ] Client Componentはフォームロジックと状態管理のみを含んでいるか
-- [ ] 不要な "use client" ディレクティブを削除したか
+- タイトル、説明文、一覧、詳細などの中身は、`.astro` のページと部品で描く（検索エンジンにそのまま読める）
+- データの読み出しは、ページの frontmatter から `src/lib/db/` の関数を呼ぶ
+- title・description・canonical は、`BaseLayout.astro` に渡す
+- 操作のある部品（画像のアップロード、検索つきの選択欄など）だけを、ブラウザ側で動かす。どれをそうするかは、移植のときに決める（プランの §4）
 
 ### その他の規約
 
-- Server Actions は `"use server"` で定義
-- 管理画面の操作は必ず `checkAdmin()` で権限チェック
+- import は相対パス（`../lib/site.ts`）で書かず、`#/`（`src/`）と `#tests/`（`tests/`）で書く
+- DB を読む関数（`src/lib/db/*.ts`）は、`Db`（`createDb` の戻り値）を引数で受け取る。ページからは `db()`（`src/lib/runtime.ts`）を渡す
+- binding（`env.DB` など）は `import { env } from "cloudflare:workers"` で読む。Cloudflare 上の名前や id は `src/lib/cloudflare-resources.ts` に書く
+- 管理画面（`/admin` 以下）は、`src/middleware.ts` が Access の JWT を確かめてから通す。ページの側で管理者の判定を書かない
+- 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
 
 ## Git & GitHub ワークフロー
 
