@@ -1,4 +1,4 @@
-// 土台がつながっているか：開発サーバー（workerd）の上で、ページが描け、D1・R2・スタイル・書体が届いている。
+// 土台がつながっているか：開発サーバー（workerd）の上で、ページが描け、D1・R2・スタイルが届いている。
 // スマホと PC の幅で流す（playwright.config.ts）。
 
 import { expect, test } from "@playwright/test";
@@ -33,21 +33,22 @@ test("端末がダークモードでも、明るいテーマのまま（部品�
   expect(["rgb(255, 255, 255)", "lab(100 0 0)", "oklch(1 0 0)"]).toContain(theme.base);
 });
 
-test("書体（Geist）が当たっている。ファイルは、このサイトから配る", async ({ page }) => {
-  await page.goto("/");
-  const family = await page.locator("body").evaluate((element) => getComputedStyle(element).fontFamily);
-  // 先頭が Geist（Astro が、名前のあとに印を付ける）。そのあとに、読み込むまでの代わりの書体が続く
-  expect(family).toMatch(/^"?Geist/);
-  expect(family).toMatch(/Arial, Helvetica, sans-serif$/);
-  // 最初から使うので、先に読み込む指定がある。外のドメイン（Google Fonts など）からは読まない
-  const preload = page.locator('link[rel="preload"][as="font"]');
-  await expect(preload).toHaveCount(1);
-  await expect(preload).toHaveAttribute("href", /^\/_astro\/fonts\/[^/]+\.woff2$/);
-  const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family);
+test("書体は、端末のもの（本番の旧版で実際に出ている並びと同じ）。書体のファイルは読み込まない", async ({ page }) => {
+  const fontRequests: Array<string> = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "font") {
+      fontRequests.push(request.url());
+    }
   });
-  expect(loaded.some((name) => name.startsWith("Geist") && !name.includes("fallback"))).toBe(true);
+  await page.goto("/", { waitUntil: "networkidle" });
+  // 旧版は Geist を読み込む書き方だったが、本番では効いておらず、この並びで出ていた（src/styles/global.css の頭）
+  const expected = 'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
+  for (const selector of ["body", "h1", "main a"]) {
+    const family = await page.locator(selector).first().evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(family, selector).toBe(expected);
+  }
+  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0);
+  expect(fontRequests).toEqual([]);
 });
 
 test("SNS で共有したときの画像は、サイトの画像。手元では、計測のタグ（GTM）を読み込まない", async ({ page, request }) => {

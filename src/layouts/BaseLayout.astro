@@ -2,7 +2,6 @@
 // すべてのページの枠：head（メタ情報）、ヘッダー、フッター、後ろの泡。見た目は旧版（src/app/layout.tsx）と同じ。
 // 計測（GTM）は、本番だけで読み込む。広告のスクリプトは、まだ入れていない（審査が通るまで読み込まない）。
 import "#/styles/global.css";
-import { Font } from "astro:assets";
 import BackgroundBubbles from "#/components/BackgroundBubbles.astro";
 import SiteFooter from "#/components/SiteFooter.astro";
 import SiteHeader from "#/components/SiteHeader.astro";
@@ -70,8 +69,6 @@ const gtmId = gtmIdFor(stage(), analytics);
     <meta name="twitter:card" content={image.card} />
     <meta name="google-adsense-account" content={ADSENSE_ACCOUNT} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    {/* 書体（Geist）。どのページでも最初から使うので、先に読み込む */}
-    <Font cssVariable="--font-geist-sans" preload />
   </head>
   <body class="antialiased">
     {

@@ -14,7 +14,8 @@ import { LOGO_URL, OG_IMAGE, SITE_NAME, SITE_TAGLINE, SITE_URL } from "#/lib/sit
 
 const OUTPUT = fileURLToPath(new URL(`../public${OG_IMAGE.path}`, import.meta.url));
 
-// サイトと同じ書体（英数字は Geist）。ファイルは、サイトが配っているものと同じ（astro.config.mjs の fonts）
+// 英数字の書体は Geist（npm のパッケージから読む）。サイトのページは端末の書体で出すので、Geist を使うのはこの画像だけ。
+// どの端末で作っても同じ絵になるように、書体のファイルを HTML に埋め込む
 const geist = readFileSync(fileURLToPath(import.meta.resolve("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")));
 
 /** 後ろの泡（サイトの背景と同じ飾り）：左からの位置、上からの位置、大きさ（px） */

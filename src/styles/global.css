@@ -1,8 +1,11 @@
 /*
  * Tailwind（v4）と DaisyUI（v5）。旧版の src/app/globals.css を持ってきた（移植では見た目を変えない）。違いは 3 つ：
  * - クラスを探す範囲を src/ だけにした（legacy/ にある旧版のコードを読みに行かないように）
- * - 書体（Geist）は、Astro の書体の仕組みで読む（astro.config.mjs の fonts と、BaseLayout.astro の <Font />）。
- *   --font-geist-sans には、Geist のあとに Arial・Helvetica・sans-serif まで入っている（旧版は body に並べていた）
+ * - 書体（Geist）の指定は、持ってこなかった。端末の書体で出す（下の --font-sans。本番で実際に出ている並びを、そのまま書いた）。
+ *   旧版は Geist を読み込む書き方だったが、本番では効いていなかった：Geist の変数（--font-geist-sans）を body に付けていたのに、
+ *   それを使う --font-sans は :root で決めていたので空になり、body の font-family がまるごと無効になって、html の既定を継いでいた
+ *   （2026-12-28 に、本番の全部の要素の書体を調べて確かめた）。移植では見た目を変えないので、本番で実際に出ている並びに合わせる。
+ *   Geist を入れるかどうかは、デザインの段階（プランの §5.6 の 8）で決める
  * - DaisyUI のテーマを、明るいもの 1 つだけにした。旧版は既定のまま（端末がダークモードだと暗いテーマに切り替わる）で、
  *   ページの地と文字の色は明るいまま固定なので、カードと入力欄だけが黒くなって文字が読めなかった（プランの §2 の 18）
  */
@@ -11,10 +14,18 @@
   themes: light --default;
 }
 
+@theme {
+  /*
+   * 書体の並び。本番の旧版で、実際に出ている並び（旧版をビルドしたころの Tailwind の既定）を、そのまま書いて固定する。
+   * 書かないと、いまの Tailwind（4.3）の既定（-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, …）になり、
+   * 同じ端末でも別の書体で出ることがある（コンテナの中の Chromium で比べたら、英数字の幅が 1 割ほど変わり、見出しの折り返しがずれた）
+   */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
 
   /* Pilsner golden colors */
   --color-gold-50: #fffef7;
