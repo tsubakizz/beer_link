@@ -112,3 +112,16 @@ export const ACCESS: Record<Stage, AccessSettings | undefined> = {
   staging: { teamDomain: "https://tsubakizz.cloudflareaccess.com", aud: "e845d3a2377a99a05579f95e92bee5caf854ea537380711e68fcb54404ea1485" },
   production: undefined,
 };
+
+/**
+ * Google でログインするための OAuth のクライアント ID（秘密ではない。秘密のほうは secret の GOOGLE_CLIENT_SECRET）。
+ * 書くまでは、Google のボタンを出さない（メールのコードだけで入る）。作り方は README の「ログイン」
+ */
+export const GOOGLE_CLIENT_IDS: Record<Stage, string | undefined> = {
+  local: undefined,
+  staging: undefined,
+  production: undefined,
+};
+
+/** 手元でクッキーに署名する鍵。手元だけの値で、検証用・本番は secret（BETTER_AUTH_SECRET）で渡す */
+export const LOCAL_AUTH_SECRET = "local-only-auth-secret-not-for-deploy-0123456789";

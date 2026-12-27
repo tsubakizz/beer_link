@@ -1,0 +1,240 @@
+---
+// マイページ：プロフィール、自分のレビュー、お気に入り。ログインが要る。
+import BeerCard from "#/components/BeerCard.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
+import FlavorBars from "#/components/FlavorBars.astro";
+import ReviewActions from "#/components/ReviewActions.astro";
+import StarRating from "#/components/StarRating.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { formatDate } from "#/lib/beer-format.ts";
+import { listFavoriteBeers, listUserReviews } from "#/lib/db/reviews.ts";
+import { BIO_MAX, getUser, updateProfile } from "#/lib/db/users.ts";
+import { DISPLAY_NAME_MAX } from "#/lib/login.ts";
+import { memberOrRedirect } from "#/lib/member-page.ts";
+import { parseProfileForm } from "#/lib/profile-form.ts";
+import { db, imageUrl } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+const sessionUser = memberOrRedirect(Astro);
+if (sessionUser instanceof Response) {
+  return sessionUser;
+}
+const database = db();
+
+let error: string | null = null;
+if (Astro.request.method === "POST") {
+  const parsed = parseProfileForm(await Astro.request.formData());
+  if (parsed.ok) {
+    await updateProfile(database, sessionUser.id, parsed.input);
+    return Astro.redirect("/mypage?saved=1", 303);
+  }
+  error = parsed.error;
+  Astro.response.status = 400;
+}
+
+const user = await getUser(database, sessionUser.id);
+if (!user) {
+  return Astro.redirect("/login", 302);
+}
+const reviews = await listUserReviews(database, user.id);
+const favorites = await listFavoriteBeers(database, user.id);
+const saved = Astro.url.searchParams.has("saved");
+---
+
+<BaseLayout title={pageTitle("マイページ")} description="あなたのプロフィール、レビュー、お気に入りを管理" noindex>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "マイページ" }]} />
+
+    <h1 class="text-3xl font-bold mb-8">マイページ</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-1">
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h2 class="card-title mb-4">プロフィール</h2>
+
+            <div class="flex justify-center mb-4">
+              {
+                user.profileImageKey ? (
+                  <img
+                    src={imageUrl(user.profileImageKey)}
+                    alt={user.displayName || "プロフィール画像"}
+                    width="96"
+                    height="96"
+                    class="rounded-full w-24 h-24 object-cover"
+                  />
+                ) : (
+                  <div class="w-24 h-24 rounded-full bg-base-200 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                      />
+                    </svg>
+                  </div>
+                )
+              }
+            </div>
+
+            <form method="post" action="/mypage" class="space-y-4">
+              {
+                error && (
+                  <div class="alert alert-error" role="alert">
+                    <span>{error}</span>
+                  </div>
+                )
+              }
+              {
+                saved && !error && (
+                  <div class="alert alert-success" role="status">
+                    <span>プロフィールを更新しました</span>
+                  </div>
+                )
+              }
+              <div class="form-control">
+                <label class="label" for="profile-email">
+                  <span class="label-text">メールアドレス</span>
+                </label>
+                <input id="profile-email" type="email" class="input input-bordered w-full" value={user.email} disabled />
+              </div>
+              <div class="form-control">
+                <label class="label" for="profile-name">
+                  <span class="label-text">表示名</span>
+                </label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  name="display_name"
+                  class="input input-bordered w-full"
+                  placeholder="表示名を入力"
+                  maxlength={DISPLAY_NAME_MAX}
+                  value={user.displayName ?? ""}
+                />
+              </div>
+              <div class="form-control">
+                <label class="label" for="profile-bio">
+                  <span class="label-text">自己紹介</span>
+                </label>
+                <textarea
+                  id="profile-bio"
+                  name="bio"
+                  class="textarea textarea-bordered w-full h-24"
+                  placeholder="好きなビールのスタイルなど"
+                  maxlength={BIO_MAX}>{user.bio ?? ""}</textarea
+                >
+              </div>
+              <button type="submit" class="btn btn-primary w-full">プロフィールを更新</button>
+            </form>
+
+            <div class="divider"></div>
+
+            <div class="stats stats-vertical shadow">
+              <div class="stat">
+                <div class="stat-title">レビュー数</div>
+                <div class="stat-value text-primary" data-testid="review-count">{reviews.length}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-title">お気に入り数</div>
+                <div class="stat-value text-secondary" data-testid="favorite-count">{favorites.length}</div>
+              </div>
+            </div>
+
+            <form method="post" action="/logout" class="mt-4">
+              <button type="submit" class="btn btn-ghost btn-sm w-full">ログアウト</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 space-y-8">
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h2 class="card-title mb-4">マイレビュー</h2>
+
+            {
+              reviews.length > 0 ? (
+                <div class="space-y-4">
+                  {reviews.map((review) => (
+                    <div class="border-b border-base-300 pb-4 last:border-b-0 last:pb-0" data-testid="my-review">
+                      <div class="flex gap-4">
+                        <a href={`/beers/${review.beer.id}`} class="shrink-0">
+                          {review.beer.imageKey ? (
+                            <img
+                              src={imageUrl(review.beer.imageKey)}
+                              alt={review.beer.name}
+                              width="80"
+                              height="80"
+                              loading="lazy"
+                              class="rounded-lg w-20 h-20 object-cover"
+                            />
+                          ) : (
+                            <div class="w-20 h-20 rounded-lg bg-base-200 flex items-center justify-center">
+                              <span class="text-3xl">🍺</span>
+                            </div>
+                          )}
+                        </a>
+
+                        <div class="flex-1 min-w-0">
+                          <a href={`/beers/${review.beer.id}`} class="hover:underline">
+                            <h3 class="font-bold text-lg truncate">{review.beer.name}</h3>
+                          </a>
+                          <p class="text-sm text-base-content/60">{review.breweryName}</p>
+                          <div class="flex items-center gap-2 mt-1">
+                            <StarRating value={review.rating} size="sm" />
+                            <span class="text-sm text-base-content/60">{formatDate(review.createdAt)}</span>
+                          </div>
+                          {review.comment && <p class="text-sm mt-2 line-clamp-2 break-words">{review.comment}</p>}
+                          <ReviewActions beerId={review.beer.id} reviewId={review.id} back="mypage" />
+                        </div>
+
+                        <div class="hidden md:block shrink-0 w-48">
+                          <FlavorBars values={review} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div class="text-center py-8">
+                  <div class="text-4xl mb-2">📝</div>
+                  <p class="text-base-content/60">まだレビューがありません</p>
+                  <a href="/beers" class="btn btn-primary btn-sm mt-4">
+                    ビールを探す
+                  </a>
+                </div>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h2 class="card-title mb-4">お気に入りビール</h2>
+
+            {
+              favorites.length > 0 ? (
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {favorites.map((beer) => (
+                    <BeerCard beer={beer} />
+                  ))}
+                </div>
+              ) : (
+                <div class="text-center py-8">
+                  <div class="text-4xl mb-2">❤️</div>
+                  <p class="text-base-content/60">お気に入りはまだありません</p>
+                  <a href="/beers" class="btn btn-primary btn-sm mt-4">
+                    ビールを探す
+                  </a>
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ConfirmSubmit />
+</BaseLayout>

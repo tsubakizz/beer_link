@@ -17,8 +17,13 @@ export default defineConfig({
   // 画像は、いまは加工せずにそのまま出す（アダプターの既定だと、Cloudflare Images の binding が自動で付く）。
   // 縮小と変換（Images binding）は、画像を扱うページを移すとき（プランの §6 の 3）に入れる
   adapter: cloudflare({ imageService: "passthrough" }),
-  // Astro のセッション（Workers KV）は使わない。管理画面は Cloudflare Access、会員のログインは別に作る（プランの §5.3）
+  // Astro のセッション（Workers KV）は使わない。管理画面は Cloudflare Access、会員のログインは Better Auth と D1（src/lib/auth.ts）
   session: false,
+  // 旧版にあって、いまはないページ。パスワードをやめたので、ログインの画面へ送る
+  redirects: {
+    "/forgot-password": "/login",
+    "/reset-password": "/login",
+  },
   // 別のサイトからのフォームの POST を断る（Origin を確かめる）。既定でも有効だが、書き込みの守りなので明示する
   security: { checkOrigin: true },
   server: { port: DEV_PORT, ...(inDocker ? { host: "0.0.0.0" } : {}) },

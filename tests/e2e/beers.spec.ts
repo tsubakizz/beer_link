@@ -126,8 +126,9 @@ test("ログインが要る所を押すと、ログインが必要なことを�
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "+ ビールを追加" }).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "ログイン" })).toHaveAttribute("href", "/login");
-  await expect(dialog.getByRole("link", { name: "会員登録" })).toHaveAttribute("href", "/register");
+  // ログインしたあと、押した所（ビールの申請）へ進めるように、行き先を付ける
+  await expect(dialog.getByRole("link", { name: "ログイン" })).toHaveAttribute("href", "/login?next=%2Fsubmit%2Fbeer");
+  await expect(dialog.getByRole("link", { name: "会員登録" })).toHaveAttribute("href", "/register?next=%2Fsubmit%2Fbeer");
   await dialog.getByRole("button", { name: "キャンセル" }).click();
   await expect(dialog).toBeHidden();
 });

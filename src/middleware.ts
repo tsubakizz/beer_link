@@ -1,18 +1,22 @@
-// すべてのリクエストの前に通る。Access で閉じている所（検証用はサイト全体、本番は管理画面）の入り口。
+// すべてのリクエストの前に通る。Access で閉じている所（検証用はサイト全体、本番は管理画面）の入り口と、
+// ログインしている会員の読み出し（Astro.locals.user）。
 
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { authenticateAccess, isAdminPath, requiresAccess } from "#/lib/access.ts";
+import { sessionUser } from "#/lib/auth.ts";
 import { withHeaders } from "#/lib/http.ts";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
-  if (!requiresAccess(env.STAGE, pathname)) {
-    return next();
-  }
-  const user = await authenticateAccess(context.request, env);
-  if (!user) {
+  const closed = requiresAccess(env.STAGE, pathname);
+  const user = closed ? await authenticateAccess(context.request, env) : null;
+  if (closed && !user) {
     return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
+  context.locals.user = await sessionUser(context.request);
+  if (!closed || !user) {
+    return next();
   }
   const admin = isAdminPath(pathname);
   if (admin) {

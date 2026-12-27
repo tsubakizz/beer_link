@@ -5,7 +5,7 @@
 
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
-import { COMPATIBILITY_DATE, MEDIA_BASE_URL, mediaBaseUrlOf } from "#/lib/cloudflare-resources.ts";
+import { COMPATIBILITY_DATE, LOCAL_AUTH_SECRET, MEDIA_BASE_URL, mediaBaseUrlOf } from "#/lib/cloudflare-resources.ts";
 
 export default defineConfig({
   test: {
@@ -22,6 +22,11 @@ export default defineConfig({
                 STAGE: "local",
                 MEDIA_BASE_URL: mediaBaseUrlOf("local"),
                 MEDIA_FALLBACK_URL: MEDIA_BASE_URL,
+                BETTER_AUTH_SECRET: LOCAL_AUTH_SECRET,
+                GOOGLE_CLIENT_ID: "",
+                GOOGLE_CLIENT_SECRET: "",
+                RESEND_API_KEY: "",
+                CONTACT_EMAIL: "",
                 TEST_MIGRATIONS: await readD1Migrations("./migrations"),
               },
             },

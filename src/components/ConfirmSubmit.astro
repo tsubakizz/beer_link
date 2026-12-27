@@ -1,0 +1,13 @@
+---
+// data-confirm の付いたフォームを、送る前に確かめる（消す操作など）。JavaScript がなければ、確かめずに送る。
+---
+
+<script>
+  for (const form of document.querySelectorAll("form[data-confirm]")) {
+    form.addEventListener("submit", (event) => {
+      if (!confirm(form.getAttribute("data-confirm") ?? "")) {
+        event.preventDefault();
+      }
+    });
+  }
+</script>

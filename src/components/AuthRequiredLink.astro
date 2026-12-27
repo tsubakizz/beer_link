@@ -3,12 +3,13 @@
 type Props = {
   href: string;
   class?: string;
-  /** ログインしているか */
+  /** ログインしているか。書かなければ、いまの会員（Astro.locals.user）から決める */
   authenticated?: boolean;
   "aria-label"?: string;
 };
 
-const { href, class: className, authenticated = false, "aria-label": ariaLabel } = Astro.props;
+const { href, class: className, authenticated = !!Astro.locals.user, "aria-label": ariaLabel } = Astro.props;
+const next = encodeURIComponent(href);
 ---
 
 {
@@ -29,10 +30,10 @@ const { href, class: className, authenticated = false, "aria-label": ariaLabel }
             <form method="dialog">
               <button class="btn btn-ghost">キャンセル</button>
             </form>
-            <a href="/register" class="btn btn-outline btn-primary">
+            <a href={`/register?next=${next}`} class="btn btn-outline btn-primary">
               会員登録
             </a>
-            <a href="/login" class="btn btn-primary">
+            <a href={`/login?next=${next}`} class="btn btn-primary">
               ログイン
             </a>
           </div>

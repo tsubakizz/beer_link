@@ -1,0 +1,25 @@
+---
+// 会員登録。進め方は src/lib/login-flow.ts。
+import LoginPanel from "#/components/LoginPanel.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { runLogin } from "#/lib/login-flow.ts";
+import { safeNext } from "#/lib/login.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+// もうログインしていれば、行き先へ
+if (Astro.locals.user && Astro.request.method === "GET") {
+  return Astro.redirect(safeNext(Astro.url.searchParams.get("next")), 302);
+}
+
+const result = await runLogin(Astro.request, db());
+if (result.kind === "redirect") {
+  return result.response;
+}
+Astro.response.status = result.status;
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<BaseLayout title={pageTitle("会員登録")} description="Beer Linkに会員登録" canonicalPath="/register" noindex>
+  <LoginPanel mode="register" state={result.state} />
+</BaseLayout>

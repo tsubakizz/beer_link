@@ -8,7 +8,8 @@
 
 - 改修の計画と進み具合：[docs/renewal-plan.md](./docs/renewal-plan.md)
 - 土台（プランの §6 の 2）：Astro 7、Docker と dip、D1（Drizzle）と R2 のつなぎ、Access の確かめ、テストの枠
-- 移植の途中（プランの §6 の 3）。**公開ページは一通り移した**：トップ、スタイル・ブルワリー・ビールの一覧と詳細、絞り込みの専用ページ、ガイド、サイトについて・利用規約・プライバシーポリシー、お問い合わせ、`sitemap.xml`、`robots.txt`。会員の機能（ログイン・レビュー・お気に入り・申請）と管理画面は、これから（ログインが要るボタンは、いまは「ログインが必要です」を出す）
+- 移植の途中（プランの §6 の 3）。**公開ページは一通り移した**：トップ、スタイル・ブルワリー・ビールの一覧と詳細、絞り込みの専用ページ、ガイド、サイトについて・利用規約・プライバシーポリシー、お問い合わせ、`sitemap.xml`、`robots.txt`
+- **会員の機能も入った**：ログイン（メールに届くコード。Google は、クライアントを作って設定すれば出る。[ログイン](#ログイン)）、レビューを書く・直す・消す、お気に入り、マイページ。申請（ビール・ブルワリー・スタイル）と管理画面は、これから
 - 手元では動く（型の検査・自動テスト・画面のテストが通る）。検証用（`https://staging.beer-link.com`。Access で閉じてある）に出してあるのは、土台まで（2026-12-27。[検証用に出す](#検証用に出す)）
 - 旧 Next.js 版のコードは、参照用に `legacy/` に移してある（[legacy/](#legacy)）
 
@@ -55,8 +56,8 @@ dip ls          # 使えるコマンドの一覧
 | `drizzle.config.ts` | drizzle-kit の設定。マイグレーションを作るのにだけ使う |
 | `src/lib/db/schema/` | **テーブルの定義**（Drizzle）。ここが「いまの形」の正 |
 | `migrations/` | D1 のマイグレーション。定義から機械的に作る。`meta/` は drizzle-kit の記録（前の形）。どちらも手で直さない |
-| `src/pages/` | ページ。`admin/` は管理画面、`media/` は手元と検証用で画像を配る道 |
-| `src/middleware.ts` | Access で閉じている所の入り口（検証用はサイト全体、本番は `/admin`）。JWT を確かめる（`src/lib/access.ts`） |
+| `src/pages/` | ページ。`admin/` は管理画面、`media/` は手元と検証用で画像を配る道、`login`・`register`・`logout`・`mypage` と `beers/<番号>/review`・`favorite` は会員の機能、`api/auth/callback/` は Google から帰ってくる所 |
+| `src/middleware.ts` | Access で閉じている所の入り口（検証用はサイト全体、本番は `/admin`）。JWT を確かめる（`src/lib/access.ts`）。ログインしている会員を読んで、ページに渡す（`Astro.locals.user`） |
 | `src/layouts/`・`src/styles/` | ページの枠と、スタイル（Tailwind 4 ＋ DaisyUI 5。旧版の `globals.css` を持ってきた） |
 | `src/lib/` | 処理。下の表 |
 | `scripts/db.ts` | D1 の準備（マイグレーションを作る・当てる、マスターデータを入れる） |
@@ -73,6 +74,11 @@ dip ls          # 使えるコマンドの一覧
 | `cloudflare-resources.ts` | Worker・D1・R2 の名前と id、付けるドメイン、画像を配るドメイン、Access の設定。Cloudflare 上で作ったら、ここに書く |
 | `site.ts` | サイトの名前・URL・説明文 |
 | `access.ts` | Access を通った人かを確かめる（JWT）。どの URL を閉じるかも、ここで決める |
+| `auth.ts` | 会員のログイン（Better Auth）の設定と、クッキーから会員を読む関数 |
+| `login.ts`・`login-flow.ts` | ログインの画面の進め方（メールアドレス → 届いたコード）。入力の確かめ、戻り先、コードのメールの文面 |
+| `member-page.ts` | 会員だけのページの入り口（ログインしていなければ、ログインの画面へ） |
+| `review-form.ts`・`profile-form.ts` | レビューとプロフィールの入力の確かめ |
+| `uploads.ts` | 会員が上げる画像の確かめ（中身で種類を決める）と、R2 への保存 |
 | `db/schema/` | テーブルの定義 |
 | `db/client.ts` | D1 を Drizzle で読み書きする入り口（`createDb`）。DB を読む関数は、これを引数で受け取る |
 | `db/prefectures.ts` | 都道府県の読み出し |
@@ -91,6 +97,8 @@ binding（Worker から使う資源）：
 | `MEDIA` | R2。画像の置き場所。検証用・本番は、旧版と同じバケット（`beer-link-staging-public`・`beer-link-production-public`） |
 | `MEDIA_BASE_URL` | 画像の URL の頭。本番は R2 の公開用のドメイン（`https://r2.beer-link.com`）、手元と検証用は Worker の `/media`。DB には R2 のキーだけを持ち、表示のときに組み合わせる |
 | `MEDIA_FALLBACK_URL` | 手元と検証用だけ。`/media` で、バケットにない画像（本番のデータを写してきたときの画像）を転送する先（本番の公開用のドメイン） |
+| `BETTER_AUTH_SECRET` | ログインのクッキーに署名する鍵。手元は決まった値。検証用・本番は secret（[ログイン](#ログイン)） |
+| `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | Google でログインするための OAuth のクライアント。ID を `cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書くまでは空で、Google のボタンは出ない。書いたら、秘密のほうは secret |
 | `RESEND_API_KEY` | メールを送る Resend の鍵。手元は空（送らない）。検証用・本番は secret（[メール](#メール)） |
 | `CONTACT_EMAIL` | お問い合わせの知らせを受け取るメールアドレス。手元は空（送らない）。検証用・本番は secret |
 | `ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` | サイト（検証用）と管理画面（本番）を閉じている Access。JWT を確かめるのに使う。書くまでは、閉じている所は開けない（403） |
@@ -142,9 +150,9 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 | 種類 | 場所 | 確かめること |
 |---|---|---|
-| unit | `tests/unit/` | 絞り込みの URL の読み書きと転送先、苦味・度数の段階、外へのリンク、sitemap・robots、メールの送信、お問い合わせの入力、Access の JWT の確かめ（ほかのアプリ・ほかの鍵・期限切れを通さない）、閉じる URL の決め方、画像の URL とキー、SQL の組み立て、応答へのヘッダーの足し方、設定どうしの食い違い（ドメイン・ポート・検証用と本番の取り違え）、テーブルの定義とマイグレーションのずれ |
-| worker | `tests/worker/` | スタイル・ブルワリー・ビールの読み出し（公開のものだけ、絞り込み、集計）、sitemap に載せるページ、D1 の読み出し（Drizzle 経由）、マスターデータの入れ直し、表の制約、`/healthz` と `/media`。本番と同じ workerd で、テストのファイルごとに空の D1・R2 にマイグレーションとマスターデータを入れて動かす |
-| e2e | `tests/e2e/` | 開発サーバーの上で、公開ページが描け、絞り込み・転送・404・構造化データ・お問い合わせが動くこと（スマホと PC の幅）。データは見本（`tests/fixtures/sample-data.ts`）。開発サーバーは、手元のものとは別の D1 とポートで立てる |
+| unit | `tests/unit/` | 絞り込みの URL の読み書きと転送先、苦味・度数の段階、外へのリンク、sitemap・robots、メールの送信、お問い合わせの入力、ログインの入力と戻り先（外のサイトへ戻さない）、レビューとプロフィールの入力、画像の種類の判定、Access の JWT の確かめ（ほかのアプリ・ほかの鍵・期限切れを通さない）、閉じる URL の決め方、画像の URL とキー、SQL の組み立て、応答へのヘッダーの足し方、設定どうしの食い違い（ドメイン・ポート・検証用と本番の取り違え）、テーブルの定義とマイグレーションのずれ |
+| worker | `tests/worker/` | スタイル・ブルワリー・ビールの読み出し（公開のものだけ、絞り込み、集計）、ログインの進め方（Better Auth と D1 を通す。コードの送り直しの制限、間違えた回数、旧版の会員が同じ会員のままになること、ログアウト）、レビューとお気に入り（自分のものだけ直せる・消せる）、sitemap に載せるページ、D1 の読み出し（Drizzle 経由）、マスターデータの入れ直し、表の制約、`/healthz` と `/media`。本番と同じ workerd で、テストのファイルごとに空の D1・R2 にマイグレーションとマスターデータを入れて動かす |
+| e2e | `tests/e2e/` | 開発サーバーの上で、公開ページが描け、絞り込み・転送・404・構造化データ・お問い合わせが動くこと、ログインして、レビュー・お気に入り・プロフィールを操作できること（スマホと PC の幅）。データは見本（`tests/fixtures/sample-data.ts`）。始めるたびに、前の回のテストが作った会員やレビューを消して、見本を入れ直す。開発サーバーは、手元のものとは別の D1 とポートで立てる |
 
 ## メール
 
@@ -158,6 +166,37 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
   - 本番は `--mode production`。Worker がまだないうちは、このコマンドは使えない。初回のデプロイで、`.secrets.production`（git には入らない）に `RESEND_API_KEY=…` と `CONTACT_EMAIL=…` を書いて、`npx cf deploy --mode production --secrets-file .secrets.production`
 - フォームは、別のサイトからの POST を断る（Astro の `security.checkOrigin`）。人には見えない欄を機械が埋めてきたら、保存しない
 
+## ログイン
+
+会員のログインは [Better Auth](https://www.better-auth.com/)（`src/lib/auth.ts`）。パスワードは持たない。管理画面のログイン（Cloudflare Access）とは別のもの。
+
+| 入り方 | 内容 |
+|---|---|
+| メールに届くコード | メールアドレスを入れると、6 桁のコードが届く（10 分のあいだ使える）。入れると、ログインする。初めてのメールアドレスなら、そのまま会員登録になる。メールは Resend から送る（[メール](#メール)） |
+| Google | OAuth のクライアントを作って設定すると、ボタンが出る（下の手順）。同じメールアドレスの会員がいれば、その会員につながる |
+
+- **手元では、メールを送らない。コードはいつも `000000`**（`LOCAL_OTP`。開発サーバーのログにも出る）
+- 旧版（Supabase）の会員は、同じメールアドレスでコードを受け取れば、同じ会員としてログインできる（レビューとお気に入りがつながる）。旧版のパスワードは移していない
+- ログインの状態は、クッキー（30 日。使っていれば延びる）と D1 の `sessions`。会員は `users`、Google とのつなぎは `accounts`、コードの控えは `verifications`（Better Auth の表）
+- ログインの画面は、ふつうのフォーム（JavaScript なしで動く）。ページからは `Astro.locals.user` で、ログインしている会員が分かる。会員だけのページは `memberOrRedirect()`（`src/lib/member-page.ts`）
+- **Better Auth の入り口（`/api/auth/*`）は、Google から帰ってくる所（`/api/auth/callback/google`）のほかは開けていない。** コードの送信や確認は、ログインの画面からサーバーの中で呼ぶ。全部開けると、下の制限を通らずにコードのメールを送らせることができる
+- コードのメールは、同じ宛先に続けて送らない（60 秒あける。控えは D1 の `login_code_sends`）。コードは 3 回間違えると使えなくなる。D1 には、コードそのものではなく、鍵つきのハッシュを持つ
+- 機械からの大量の送信（いろいろな宛先へコードを送らせる）を止める仕組みは、まだない。公開の前に、Turnstile か、Cloudflare のレート制限のルールを入れるかを決める（プランの「残っていること」）
+
+検証用・本番に出す前に：
+
+1. 表を足したので、マイグレーションを当てる：`node scripts/db.ts migrate --staging`（`0003_auth`・`0004_login_code_sends`）
+2. `BETTER_AUTH_SECRET` を入れる。`dip bash` の中で、`KEY=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))')` で作ってから、`npx cf workers secrets update BETTER_AUTH_SECRET --mode staging --type secret_text --text "$KEY"`。検証用と本番で、別の値にする。あとで変えると、全員がログアウトになる
+3. `RESEND_API_KEY` を入れる（[メール](#メール)。ないと、コードを送れない）
+
+Google でログインできるようにするとき（しなくても、メールのコードだけで動く）：
+
+1. Google Cloud の画面 → API とサービス → 認証情報 → OAuth クライアント ID を作る（種類は「ウェブ アプリケーション」。旧版で使っていたクライアントに、帰り先を足してもよい）。承認済みのリダイレクト URI に、`https://staging.beer-link.com/api/auth/callback/google`（本番は `https://beer-link.com/api/auth/callback/google`）を入れる。手元で試すなら `http://localhost:4331/api/auth/callback/google` も
+2. クライアント ID を、`src/lib/cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書く（秘密ではない）
+3. クライアント シークレットを secret に入れる：`npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"`。ID を書いたら secret が要る（ないと、デプロイが通らない）
+4. 検証用は、サイト全体を Access で閉じているので、Google から帰ってくるときにも Access のログインが要る（同じブラウザなら、済んでいる）
+- **Google のログインは、まだ実物で確かめていない**（クライアントがないので、手元では「設定がなければ、ボタンを出さず、帰ってくる所も閉じる」ことだけを確かめた）。設定したら、検証用で一度通して確かめる
+
 ## 検証用に出す
 
 2026-12-27 に、この手順で出した（`/healthz` まで確かめた）。1〜3 は最初の 1 回だけで、次からは 4（マイグレーションがあるとき）〜7。Cloudflare へのログインの情報はコンテナを消すと残らないので、`dip bash` でコンテナに入り、その中で続けて行う。
@@ -165,7 +204,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 1. ログインする：`npx cf auth login --device`
 2. D1 を作る：`npx cf d1 create --name beer-link-staging --primary-location-hint apac`。出てきた id を `src/lib/cloudflare-resources.ts` の `D1_IDS.staging` に書く
 3. Access のアプリを作る（まだなければ）：Zero Trust → Access controls → Applications → Add an application → Self-hosted。ドメインは `staging.beer-link.com`（パスは空。サイト全体を閉じる）。許可するのは自分のメールアドレスだけ。アプリの Additional settings の AUD と、チームのドメイン（`https://tsubakizz.cloudflareaccess.com`。チーム名はアカウントに 1 つで、kiyo-chihiro と同じ）を、`ACCESS.staging` に書く
-4. 表を作り、マスターデータを入れる：`node scripts/db.ts seed --staging`。secret（[メール](#メール)）を入れる
+4. 表を作り、マスターデータを入れる：`node scripts/db.ts seed --staging`。secret（[メール](#メール) の 2 つと、[ログイン](#ログイン) の `BETTER_AUTH_SECRET`）を入れる
 5. `dip check`・`dip test`・`dip e2e` を通す（`dip bash` の外で）
 6. デプロイする：`npm run deploy:staging`。**旧 Next.js 版の検証用（同じ名前の Worker）が、これで入れ替わる**
 7. `https://staging.beer-link.com/healthz` を開き、Access のログインのあとに `{"stage":"staging","db":"ok","media":"ok"}` が出ればよい。`/styles` などの一覧に、D1 のデータが出る
@@ -201,7 +240,7 @@ GitHub Actions（`.github/workflows/deploy.yml`）で出す。
 | `css-what`・`css-select`・`domutils`（深い入れ子で止まる・遅くなる） | `astro` → `svgo`（SVG の最適化） | そのまま。直すには astro を 5 系に下げるしかない。読ませるのは自分たちの SVG だけ |
 | `esbuild` 0.18（開発サーバーに、ほかのサイトから要求を送れる） | `drizzle-kit` → `@esbuild-kit/*` | そのまま。drizzle-kit は esbuild の開発サーバーを使わない |
 
-Worker に載る束（`.cloudflare/output/` のソースマップ）には、これらのパッケージは入っていないことを確かめた。依存を上げたら、あらためて `dip npm audit` を見る。
+Worker に載る束（`.cloudflare/output/` のソースマップ）には、これらのパッケージは入っていないことを確かめた。依存を上げたら、あらためて `dip npm audit` を見る。`better-auth` を足したあとも、指摘は増えていない（同じ 10 件）。
 
 ## legacy/
 

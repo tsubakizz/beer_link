@@ -1,0 +1,118 @@
+---
+// レビューのフォーム（書く・直す）。ふつうのフォーム（POST、画像つき）。
+import ImageField from "#/components/ImageField.astro";
+import { FLAVORS, flavorLevelLabel } from "#/lib/flavors.ts";
+import { REVIEW_COMMENT_MAX, type ReviewInput } from "#/lib/review-form.ts";
+
+type Props = {
+  action: string;
+  /** フォームに入れておく値（直すとき、送り直すとき） */
+  values?: Partial<ReviewInput> | null;
+  error?: string | null;
+  /** いま付いている写真のキー（直すとき） */
+  currentImageKey?: string | null;
+  submitLabel: string;
+  cancelHref: string;
+};
+
+const { action, values, error, currentImageKey, submitLabel, cancelHref } = Astro.props;
+const LEVELS = [1, 2, 3, 4, 5];
+---
+
+<form method="post" action={action} enctype="multipart/form-data" class="space-y-6">
+  {
+    error && (
+      <div class="alert alert-error" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <fieldset>
+    <legend class="text-lg font-bold mb-2">総合評価 *</legend>
+    <div class="rating rating-lg">
+      {
+        LEVELS.map((star) => (
+          <input
+            type="radio"
+            name="rating"
+            value={star}
+            class="mask mask-star-2 bg-amber-400"
+            aria-label={`星 ${star} つ`}
+            checked={values?.rating === star}
+            required
+          />
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="divider">味の評価（任意）</div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {
+      FLAVORS.map(({ key, label }) => (
+        <fieldset>
+          <legend class="font-medium mb-2">{label}</legend>
+          <div class="join w-full">
+            <input
+              type="radio"
+              name={key}
+              value=""
+              class="join-item btn btn-sm"
+              aria-label={`${label}：未評価`}
+              checked={!values?.[key]}
+            />
+            {LEVELS.map((level) => (
+              <input
+                type="radio"
+                name={key}
+                value={level}
+                class="join-item btn btn-sm flex-1"
+                aria-label={`${label}：${level}（${flavorLevelLabel(level)}）`}
+                checked={values?.[key] === level}
+              />
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+  </div>
+  <p class="text-xs text-base-content/60">左端は「未評価」。1 が弱め、5 が強め。</p>
+
+  <div class="divider"></div>
+
+  <div class="form-control">
+    <label class="label" for="review-comment">
+      <span class="label-text text-lg font-bold">コメント</span>
+    </label>
+    <textarea
+      id="review-comment"
+      name="comment"
+      class="textarea textarea-bordered h-32 w-full"
+      placeholder="このビールの感想を書いてください..."
+      maxlength={REVIEW_COMMENT_MAX}>{values?.comment ?? ""}</textarea
+    >
+    <p class="text-xs text-base-content/60 mt-1">{REVIEW_COMMENT_MAX}文字まで</p>
+  </div>
+
+  <div class="form-control">
+    <span class="text-lg font-bold mb-2">写真（任意）</span>
+    <ImageField name="image" currentKey={currentImageKey} removeName="remove_image" />
+    <p class="text-sm text-base-content/60 mt-2">投稿いただいた写真は、ビールの代表画像として使用させていただく場合があります。</p>
+  </div>
+
+  <div class="flex gap-4">
+    <a href={cancelHref} class="btn btn-ghost flex-1">キャンセル</a>
+    <button type="submit" class="btn btn-primary flex-1">{submitLabel}</button>
+  </div>
+</form>
+
+<style>
+  /* 選んだ段を、色で分かるようにする（DaisyUI のボタンの形をした radio） */
+  .join input[type="radio"]:checked {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    border-color: var(--color-primary);
+  }
+</style>

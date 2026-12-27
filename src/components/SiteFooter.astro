@@ -1,6 +1,6 @@
 ---
 // フッター。見た目は旧版（FooterClient）と同じ。
-// ログインしている人向けのリンク（管理画面・ログアウト）は、ログインの仕組みを入れるときに足す。
+// ログインしていれば、ログアウトのボタンも出す（フォームの POST）。
 import Bubbles from "#/components/Bubbles.astro";
 import { FOOTER_LINKS, SITE_NAME } from "#/lib/site.ts";
 
@@ -13,6 +13,15 @@ const currentYear = new Date().getFullYear();
   <div class="container mx-auto px-4 py-10 relative z-10">
     <nav class="flex flex-wrap justify-center gap-6 mb-6" aria-label="サイトの案内">
       {FOOTER_LINKS.map((link) => <a href={link.href} class="text-amber-900 hover:text-amber-700 transition-colors">{link.label}</a>)}
+      {
+        Astro.locals.user && (
+          <form method="post" action="/logout">
+            <button type="submit" class="text-amber-900 hover:text-amber-700 transition-colors cursor-pointer">
+              ログアウト
+            </button>
+          </form>
+        )
+      }
     </nav>
 
     <div class="text-center">

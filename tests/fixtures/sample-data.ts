@@ -1,7 +1,24 @@
 // 画面のテスト（dip e2e）用の見本データ。作りもの。node scripts/db.ts sample で、手元の D1 に入れる。
 // 何度入れても同じ結果になる。画面のテストは、ここにある数や名前を当てにしてよい。
 
-import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, breweries, reviews, STYLE_RELATION, users } from "#/lib/db/schema/index.ts";
+import { like, notInArray } from "drizzle-orm";
+import {
+  accounts,
+  beerFavorites,
+  beers,
+  beerStyleOtherNames,
+  beerStyleRelations,
+  beerStyleRequests,
+  beerStyles,
+  breweries,
+  contacts,
+  loginCodeSends,
+  reviews,
+  sessions,
+  STYLE_RELATION,
+  users,
+  verifications,
+} from "#/lib/db/schema/index.ts";
 import { excludedColumns, sqlBuilder, toStatement } from "#/lib/db/statements.ts";
 import type { Statement } from "#/lib/sql.ts";
 
@@ -40,8 +57,31 @@ export const SAMPLE_SHOP_BREWERY = { id: 2, name: "見本ショップ醸造", pr
 /** 見本のブルワリーの数（公開のもの）。ほかに、申請中のものが 1 つある */
 export const SAMPLE_BREWERY_COUNT = 3;
 
+/** 画面のテストが作る会員のメールアドレスの頭。入れ直すときに、この会員と、その人が作ったものを消す */
+export const E2E_EMAIL_PREFIX = "e2e-";
+
+/** 見本のレビューの番号。これ以外のレビューは、画面のテストが作ったもの */
+const SAMPLE_REVIEW_IDS = [1, 2];
+
+/** 見本のビールの番号（申請中のものも含む）。これ以外は、画面のテストが申請したもの */
+const SAMPLE_BEER_IDS = [1, 2, 3, 4, 5];
+const SAMPLE_BREWERY_IDS = [1, 2, 3, 4];
+
 export function sampleStatements(): Array<Statement> {
-  const statements: Array<Statement> = [];
+  // 前の回の画面のテストが作ったものを消す（毎回、同じ状態から始める）。参照している側から先に消す
+  const statements: Array<Statement> = [
+    toStatement(sqlBuilder.delete(reviews).where(notInArray(reviews.id, SAMPLE_REVIEW_IDS))),
+    toStatement(sqlBuilder.delete(beerFavorites)),
+    toStatement(sqlBuilder.delete(contacts)),
+    toStatement(sqlBuilder.delete(beerStyleRequests)),
+    toStatement(sqlBuilder.delete(beers).where(notInArray(beers.id, SAMPLE_BEER_IDS))),
+    toStatement(sqlBuilder.delete(breweries).where(notInArray(breweries.id, SAMPLE_BREWERY_IDS))),
+    toStatement(sqlBuilder.delete(sessions)),
+    toStatement(sqlBuilder.delete(accounts)),
+    toStatement(sqlBuilder.delete(verifications)),
+    toStatement(sqlBuilder.delete(loginCodeSends)),
+    toStatement(sqlBuilder.delete(users).where(like(users.email, `${E2E_EMAIL_PREFIX}%`))),
+  ];
 
   const styles = [
     {

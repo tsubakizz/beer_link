@@ -5,6 +5,8 @@ import Breadcrumb from "#/components/Breadcrumb.astro";
 import FavoriteButton from "#/components/FavoriteButton.astro";
 import FlavorRadar from "#/components/FlavorRadar.astro";
 import JsonLd from "#/components/JsonLd.astro";
+import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
+import ReviewActions from "#/components/ReviewActions.astro";
 import ReviewCard from "#/components/ReviewCard.astro";
 import ShopLinks from "#/components/ShopLinks.astro";
 import StarRating from "#/components/StarRating.astro";
@@ -12,6 +14,7 @@ import BaseLayout from "#/layouts/BaseLayout.astro";
 import { ABV_LEVELS, BITTERNESS_LEVELS, legacyBeerListPath, levelOf } from "#/lib/beer-filters.ts";
 import { formatAbv } from "#/lib/beer-format.ts";
 import { getBeerDetail, OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
+import { isFavorite } from "#/lib/db/reviews.ts";
 import { shopLinks } from "#/lib/external-url.ts";
 import { positiveId } from "#/lib/query.ts";
 import { db, imageUrl } from "#/lib/runtime.ts";
@@ -26,10 +29,13 @@ if (moved) {
 }
 
 const beerId = positiveId(id);
-const detail = beerId === null ? null : await getBeerDetail(db(), beerId);
+const database = db();
+const detail = beerId === null ? null : await getBeerDetail(database, beerId);
 if (!detail) {
   return Astro.rewrite("/404");
 }
+const user = Astro.locals.user;
+const favorited = user ? await isFavorite(database, user.id, detail.beer.id) : false;
 
 const { beer, brewery, prefecture, style, reviewCount, averageRating, averageFlavors, reviews } = detail;
 const path = `/beers/${beer.id}`;
@@ -97,7 +103,7 @@ const structured = {
       <div class="lg:col-span-2">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
           <h1 class="text-3xl md:text-4xl font-bold">{beer.name}</h1>
-          <FavoriteButton beerId={beer.id} />
+          <FavoriteButton beerId={beer.id} favorited={favorited} />
         </div>
 
         <a href={`/breweries/${brewery.id}`} class="text-lg text-base-content/60 hover:text-primary transition-colors">
@@ -164,7 +170,7 @@ const structured = {
         reviews.length > 0 ? (
           <div class="space-y-4">
             {reviews.map((review) => (
-              <ReviewCard review={review} />
+              <ReviewCard review={review}>{review.user.id === user?.id && <ReviewActions beerId={beer.id} reviewId={review.id} />}</ReviewCard>
             ))}
           </div>
         ) : (
@@ -176,6 +182,8 @@ const structured = {
         )
       }
     </div>
+
+    <ConfirmSubmit />
 
     <ShopLinks heading="このビールを購入" links={shops} />
 

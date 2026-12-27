@@ -1,21 +1,34 @@
 ---
-// お気に入りのボタン（ビールの詳細）。ログインしていなければ、「ログインが必要です」の窓を出す。
+// お気に入りのボタン（ビールの詳細）。ログインしていれば、押すと付く・外れる（フォームの POST）。
+// していなければ、「ログインが必要です」の窓を出す。
 import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
 
 type Props = {
   beerId: number;
+  /** いま、お気に入りに入っているか */
+  favorited: boolean;
 };
 
-const { beerId } = Astro.props;
+const { beerId, favorited } = Astro.props;
+const path = "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z";
 ---
 
-<AuthRequiredLink href={`/beers/${beerId}`} class="btn btn-lg btn-ghost shrink-0">
-  <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-    />
-  </svg>
-  <span class="ml-1">お気に入りに追加</span>
-</AuthRequiredLink>
+{
+  Astro.locals.user ? (
+    <form method="post" action={`/beers/${beerId}/favorite`} class="shrink-0">
+      <button type="submit" class:list={["btn btn-lg", favorited ? "btn-error" : "btn-ghost"]} aria-pressed={favorited ? "true" : "false"}>
+        <svg class="w-6 h-6" fill={favorited ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d={path} />
+        </svg>
+        <span class="ml-1">{favorited ? "お気に入り済み" : "お気に入りに追加"}</span>
+      </button>
+    </form>
+  ) : (
+    <AuthRequiredLink href={`/beers/${beerId}`} class="btn btn-lg btn-ghost shrink-0">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d={path} />
+      </svg>
+      <span class="ml-1">お気に入りに追加</span>
+    </AuthRequiredLink>
+  )
+}

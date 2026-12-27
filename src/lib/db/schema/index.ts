@@ -4,6 +4,7 @@
 export * from "#/lib/db/schema/columns.ts";
 export * from "#/lib/db/schema/prefectures.ts";
 export * from "#/lib/db/schema/users.ts";
+export * from "#/lib/db/schema/auth.ts";
 export * from "#/lib/db/schema/beer-styles.ts";
 export * from "#/lib/db/schema/breweries.ts";
 export * from "#/lib/db/schema/beers.ts";

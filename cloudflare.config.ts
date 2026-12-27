@@ -5,6 +5,8 @@ import {
   D1_IDS,
   D1_NAMES,
   DOMAINS,
+  GOOGLE_CLIENT_IDS,
+  LOCAL_AUTH_SECRET,
   MEDIA_BASE_URL,
   mediaBaseUrlOf,
   R2_BUCKETS,
@@ -28,6 +30,7 @@ function stageOf(mode: string | undefined): Stage {
 export default defineConfig(({ mode }) => {
   const stage = stageOf(mode);
   const access = ACCESS[stage];
+  const googleClientId = GOOGLE_CLIENT_IDS[stage];
 
   return {
     worker: {
@@ -57,6 +60,11 @@ export default defineConfig(({ mode }) => {
         MEDIA_BASE_URL: bindings.text(mediaBaseUrlOf(stage)),
         // 手元と検証用の /media で、バケットにない画像を取りに行く先（本番の公開用のドメイン）
         MEDIA_FALLBACK_URL: stage === "production" ? undefined : bindings.text(MEDIA_BASE_URL),
+        // ログインのクッキーに署名する鍵。手元は決まった値。検証用・本番は secret で渡す（README の「ログイン」）
+        BETTER_AUTH_SECRET: stage === "local" ? bindings.text(LOCAL_AUTH_SECRET) : bindings.secret(),
+        // Google でログインするための OAuth のクライアント。ID を書くまでは、Google のボタンを出さない（秘密のほうも要らない）
+        GOOGLE_CLIENT_ID: bindings.text(googleClientId ?? ""),
+        GOOGLE_CLIENT_SECRET: googleClientId ? bindings.secret() : bindings.text(""),
         // メールを送る Resend の鍵。手元は空（送らない）。検証用・本番は secret で渡す（README の「メール」）
         RESEND_API_KEY: stage === "local" ? bindings.text("") : bindings.secret(),
         // お問い合わせの知らせを受け取るメールアドレス。手元は空（送らない）。検証用・本番は secret で渡す

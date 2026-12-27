@@ -14,6 +14,7 @@ Beer Link - クラフトビール情報共有プラットフォーム（beer-lin
 - **ORM**: Drizzle ORM（SQLite 方言）
 - **画像**: Cloudflare R2
 - **管理画面と検証用の入り口**: Cloudflare Access（Worker の側でも JWT を確かめる）
+- **会員のログイン**: Better Auth（メールに届くコードと Google。パスワードは持たない）
 - **スタイリング**: Tailwind CSS 4 + DaisyUI 5
 - **テスト**: Vitest（unit・worker）、Playwright（e2e）
 - **開発環境**: Docker Compose + dip（Node 26）
@@ -88,6 +89,9 @@ src/
 ├── pages/                  # ページ（Astro）
 │   ├── styles/ breweries/ beers/  # 一覧・詳細・絞り込みの専用ページ
 │   ├── guides/ contact/    # ガイド、お問い合わせ（about・terms・privacy は直下）
+│   ├── login.astro register.astro logout.ts mypage.astro  # 会員のログインとマイページ
+│   ├── beers/[id]/review/ beers/[id]/favorite.ts          # レビューを書く・直す・消す、お気に入り
+│   ├── api/auth/callback/  # Google から帰ってくる所（Better Auth の入り口で、開けているのはここだけ）
 │   ├── sitemap.xml.ts robots.txt.ts
 │   ├── admin/              # 管理画面（Access で閉じる）
 │   ├── media/              # 手元と検証用で、R2 の画像を配る道
@@ -95,10 +99,15 @@ src/
 ├── layouts/                # ページの枠（head・ヘッダー・フッター）
 ├── components/             # ページの部品（.astro）
 ├── styles/                 # Tailwind + DaisyUI
-├── middleware.ts           # Access で閉じている所の入り口
+├── middleware.ts           # Access で閉じている所の入り口と、ログインしている会員の読み出し（Astro.locals.user）
 └── lib/
     ├── cloudflare-resources.ts  # Worker・D1・R2・Access の名前と id
     ├── access.ts           # Access の JWT の確かめ
+    ├── auth.ts             # 会員のログイン（Better Auth）の設定
+    ├── login.ts login-flow.ts  # ログインの画面の進め方、入力の確かめ、戻り先、コードのメール
+    ├── member-page.ts      # 会員だけのページの入り口（memberOrRedirect）
+    ├── *-form.ts           # フォームの入力の確かめ（レビュー、プロフィール）
+    ├── uploads.ts          # 会員が上げる画像の確かめと、R2 への保存
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
     ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
@@ -191,12 +200,23 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - ページを足したら、sitemap（`src/lib/db/sitemap.ts`）に載せるかを決める
 - 操作のある部品（画像のアップロード、検索つきの選択欄など）だけを、ブラウザ側で動かす。どれをそうするかは、移植のときに決める（プランの §4）
 
+### 会員の機能
+
+- ログインしている会員は `Astro.locals.user`（`src/middleware.ts` が入れる。していなければ null）。会員だけのページは、frontmatter の頭で `memberOrRedirect(Astro)`（`src/lib/member-page.ts`）を呼ぶ（していなければ、ログインの画面へ転送し、あとで戻ってくる）
+- 書き込みは、ふつうのフォームの POST で受ける（JavaScript なしで動く）。済んだら 303 で転送する。入力に不備があれば、400 で同じ画面を出し直す。別のサイトからの POST は、Astro が断る（`security.checkOrigin`）
+- 会員のデータを書き換える関数（`src/lib/db/reviews.ts` など）は、会員の id を引数に取り、WHERE で「その会員のもの」に絞る。ページの側の判定だけに頼らない
+- 画像は、`readImage()` で確かめてから `storeImage()` で R2 に置く（`src/lib/uploads.ts`）。種類は中身の先頭で決め、キーに人が付けたファイル名を使わない
+- Better Auth の入り口（`/api/auth/*`）を足さない。コードの送信・確認・ログアウトは、`src/lib/login-flow.ts` から、サーバーの中で `auth.api.*` を呼ぶ（入り口を開けると、コードのメールの送り直しの制限を通らずに呼べる）
+- Better Auth の表（`users` の一部・`sessions`・`accounts`・`verifications`）の列は、Better Auth の決まり。変えるときは、入れてあるパッケージの定義と見比べる
+- 手元のログインのコードは `000000`（メールは送らない）
+
 ### その他の規約
 
 - import は相対パス（`../lib/site.ts`）で書かず、`#/`（`src/`）と `#tests/`（`tests/`）で書く
 - DB を読む関数（`src/lib/db/*.ts`）は、`Db`（`createDb` の戻り値）を引数で受け取る。ページからは `db()`（`src/lib/runtime.ts`）を渡す
 - binding（`env.DB` など）は `import { env } from "cloudflare:workers"` で読む。Cloudflare 上の名前や id は `src/lib/cloudflare-resources.ts` に書く
 - 管理画面（`/admin` 以下）は、`src/middleware.ts` が Access の JWT を確かめてから通す。ページの側で管理者の判定を書かない
+- D1 は、1 つの文に渡せる値が 100 個まで。番号の並びを `inArray()` に渡すのは、数が決まっているとき（1 ページ分など）だけにして、それ以外は副問い合わせで絞る
 - 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
 
 ## Git & GitHub ワークフロー
