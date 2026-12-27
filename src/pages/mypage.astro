@@ -1,14 +1,16 @@
 ---
-// マイページ：プロフィール、自分のレビュー、お気に入り。ログインが要る。
+// マイページ：プロフィール、自分のレビュー、お気に入り、申請したもの。ログインが要る。
 import BeerCard from "#/components/BeerCard.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
 import FlavorBars from "#/components/FlavorBars.astro";
+import MySubmissions from "#/components/MySubmissions.astro";
 import ReviewActions from "#/components/ReviewActions.astro";
 import StarRating from "#/components/StarRating.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { formatDate } from "#/lib/beer-format.ts";
 import { listFavoriteBeers, listUserReviews } from "#/lib/db/reviews.ts";
+import { listMySubmissions } from "#/lib/db/submissions.ts";
 import { BIO_MAX, getUser, updateProfile } from "#/lib/db/users.ts";
 import { DISPLAY_NAME_MAX } from "#/lib/login.ts";
 import { memberOrRedirect } from "#/lib/member-page.ts";
@@ -37,8 +39,11 @@ const user = await getUser(database, sessionUser.id);
 if (!user) {
   return Astro.redirect("/login", 302);
 }
-const reviews = await listUserReviews(database, user.id);
-const favorites = await listFavoriteBeers(database, user.id);
+const [reviews, favorites, { submissions, truncated }] = await Promise.all([
+  listUserReviews(database, user.id),
+  listFavoriteBeers(database, user.id),
+  listMySubmissions(database, user.id),
+]);
 const saved = Astro.url.searchParams.has("saved");
 ---
 
@@ -233,6 +238,8 @@ const saved = Astro.url.searchParams.has("saved");
             }
           </div>
         </div>
+
+        <MySubmissions submissions={submissions} truncated={truncated} />
       </div>
     </div>
   </div>

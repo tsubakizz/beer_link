@@ -62,6 +62,9 @@ test("レビューを書いて、直して、消せる。人のレビューに�
   await expect(page).toHaveURL(/\/mypage$/);
   await expect(page.getByTestId("review-count")).toHaveText("0");
   await expect(page.getByText("まだレビューがありません")).toBeVisible();
+  // 申請していなければ、申請への入り口を出す
+  await expect(page.getByText("まだ申請はありません")).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "ビールを追加" })).toHaveAttribute("href", "/submit/beer");
 });
 
 test("評価を選ばないレビューと、人のレビューの編集は通らない", async ({ page }, testInfo) => {

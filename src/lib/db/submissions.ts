@@ -1,8 +1,9 @@
 // 申請（会員が足す、ビール・ブルワリー・スタイル）。申請中（pending）で入れる。公開のページに出るのは、管理画面で公開にしたあと。
 
-import { and, asc, count, eq, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, or, type SQL } from "drizzle-orm";
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
+import type { ReviewStatus } from "#/lib/db/schema/columns.ts";
 import { beers, beerStyleOtherNames, beerStyles, breweries } from "#/lib/db/schema/index.ts";
 import type { BeerSubmitInput } from "#/lib/submit-form.ts";
 
@@ -103,4 +104,76 @@ export async function submitStyle(db: Db, userId: string, name: string): Promise
   }
   const [row] = await db.insert(beerStyles).values({ name, status: "pending", submittedBy: userId }).onConflictDoNothing().returning({ id: beerStyles.id });
   return row ? { ok: true, id: row.id } : { ok: false, error: "同じ名前のスタイルが既に登録（または申請）されています" };
+}
+
+/** マイページに出す、自分の申請の数（新しいものから） */
+export const MY_SUBMISSIONS_MAX = 30;
+
+export type SubmissionKind = "beer" | "brewery" | "style";
+
+/** 会員が申請したもの 1 件（マイページに出す） */
+export type MySubmission = {
+  kind: SubmissionKind;
+  id: number;
+  name: string;
+  /** ビールのときだけ：ブルワリーの名前 */
+  breweryName: string | null;
+  /** 会員に見せる状態。ビールは、ブルワリーも公開になるまで、公開にならない */
+  status: ReviewStatus;
+  /** 公開のページ。公開になっていなければ null */
+  href: string | null;
+  createdAt: Date;
+};
+
+/** 公開のページに出るのは、どちらも公開のときだけ。片方が公開でなければ、そちらの状態を見せる */
+function beerSubmissionStatus(beerStatus: ReviewStatus, breweryStatus: ReviewStatus): ReviewStatus {
+  return beerStatus === "approved" ? breweryStatus : beerStatus;
+}
+
+/**
+ * その会員が申請したもの（ビール・ブルワリー・スタイル）。新しい順に MY_SUBMISSIONS_MAX 件まで。
+ * 管理画面で消されたものは、出ない。truncated は、もっと古いものがあるとき
+ */
+export async function listMySubmissions(db: Db, userId: string): Promise<{ submissions: Array<MySubmission>; truncated: boolean }> {
+  // 表ごとに、上限より 1 つ多く読む（合わせて並べ直したあと、上限を超える分があるかが分かる）
+  const take = MY_SUBMISSIONS_MAX + 1;
+  const [beerRows, breweryRows, styleRows] = await Promise.all([
+    db
+      .select({ id: beers.id, name: beers.name, status: beers.status, createdAt: beers.createdAt, breweryName: breweries.name, breweryStatus: breweries.status })
+      .from(beers)
+      .innerJoin(breweries, eq(beers.breweryId, breweries.id))
+      .where(eq(beers.submittedBy, userId))
+      .orderBy(desc(beers.createdAt), desc(beers.id))
+      .limit(take),
+    db
+      .select({ id: breweries.id, name: breweries.name, status: breweries.status, createdAt: breweries.createdAt })
+      .from(breweries)
+      .where(eq(breweries.submittedBy, userId))
+      .orderBy(desc(breweries.createdAt), desc(breweries.id))
+      .limit(take),
+    db
+      .select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status, createdAt: beerStyles.createdAt })
+      .from(beerStyles)
+      .where(eq(beerStyles.submittedBy, userId))
+      .orderBy(desc(beerStyles.createdAt), desc(beerStyles.id))
+      .limit(take),
+  ]);
+
+  const submission = (kind: SubmissionKind, path: string, row: { id: number; name: string; createdAt: Date }, status: ReviewStatus, breweryName: string | null): MySubmission => ({
+    kind,
+    id: row.id,
+    name: row.name,
+    breweryName,
+    status,
+    href: status === "approved" ? `${path}/${row.id}` : null,
+    createdAt: row.createdAt,
+  });
+  const all = [
+    ...beerRows.map((row) => submission("beer", "/beers", row, beerSubmissionStatus(row.status, row.breweryStatus), row.breweryName)),
+    ...breweryRows.map((row) => submission("brewery", "/breweries", row, row.status, null)),
+    ...styleRows.map((row) => submission("style", "/styles", row, row.status, null)),
+  ];
+  // 新しい順。同じ時刻なら、種類と番号で決める（読むたびに並びが変わらないように）
+  all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.kind.localeCompare(b.kind) || b.id - a.id);
+  return { submissions: all.slice(0, MY_SUBMISSIONS_MAX), truncated: all.length > MY_SUBMISSIONS_MAX };
 }

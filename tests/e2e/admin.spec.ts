@@ -156,6 +156,12 @@ test("会員が申請したブルワリーは、未確認の一覧に出る。�
   await page.getByRole("button", { name: "追加する" }).click();
   await expect(page.getByRole("heading", { name: "ブルワリーの追加を受け付けました" })).toBeVisible();
 
+  // 申請した会員のマイページに、確認待ちで出る（まだ公開のページがないので、リンクにならない）
+  const mine = page.getByTestId("my-submission").filter({ hasText: name });
+  await page.goto("/mypage");
+  await expect(mine).toContainText("確認待ち");
+  await expect(mine.getByRole("link")).toHaveCount(0);
+
   await page.goto("/admin/breweries?status=pending");
   const row = rowOf(page, name);
   await expect(row).toContainText("未確認");
@@ -177,10 +183,18 @@ test("会員が申請したブルワリーは、未確認の一覧に出る。�
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expect(page.getByRole("link", { name: "公式ショップ" })).toHaveAttribute("href", "https://example.com/shop");
 
-  // 消す
+  // マイページでは、公開中になって、公開のページへ行ける
+  await page.goto("/mypage");
+  await expect(mine).toContainText("公開中");
+  await expect(mine.getByRole("link", { name })).toHaveAttribute("href", /^\/breweries\/\d+$/);
+
+  // 消す。マイページからも消える
   await page.goto(`/admin/breweries?q=${encodeURIComponent(name)}`);
   await deleteRow(page, name);
   await expect(page.getByText("該当するブルワリーがありません")).toBeVisible();
+  await page.goto("/mypage");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("マイページ");
+  await expect(mine).toHaveCount(0);
   await page.goto("/breweries");
   await expect(page.getByTestId("total-count")).toHaveText(`全${SAMPLE_BREWERY_COUNT}件`);
 });

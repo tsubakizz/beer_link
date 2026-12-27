@@ -7,7 +7,7 @@ import { listBeers } from "#/lib/db/beers.ts";
 import { listBreweries } from "#/lib/db/breweries.ts";
 import { createDb } from "#/lib/db/client.ts";
 import { beers, beerStyles, breweries } from "#/lib/db/schema/index.ts";
-import { listSubmitOptions, PENDING_SUBMISSIONS_MAX, submitBeer, submitBrewery, submitStyle } from "#/lib/db/submissions.ts";
+import { listMySubmissions, listSubmitOptions, MY_SUBMISSIONS_MAX, PENDING_SUBMISSIONS_MAX, submitBeer, submitBrewery, submitStyle } from "#/lib/db/submissions.ts";
 import { NO_BEER_CONDITIONS } from "#/lib/beer-filters.ts";
 
 const db = createDb(env.DB);
@@ -120,5 +120,58 @@ describe("申請の数", () => {
 
     await db.update(breweries).set({ status: "approved" }).where(eq(breweries.name, "たくさんの醸造所 0"));
     expect((await submitBrewery(db, "u3", "もう 1 つ")).ok).toBe(true);
+  });
+});
+
+describe("自分の申請の一覧（マイページ）", () => {
+  beforeAll(async () => {
+    await env.DB.batch(
+      [
+        "INSERT INTO users (id, email) VALUES ('u4', 'u4@example.com'), ('u5', 'u5@example.com'), ('u6', 'u6@example.com')",
+        `INSERT INTO breweries (id, name, status, submitted_by, created_at) VALUES
+          (101, 'u4 の確認待ちの醸造所', 'pending', 'u4', 1000),
+          (102, 'u4 の公開の醸造所', 'approved', 'u4', 2000),
+          (103, 'u4 の見送りの醸造所', 'rejected', 'u4', 3000),
+          (104, 'u5 の醸造所', 'pending', 'u5', 4000)`,
+        "INSERT INTO beer_styles (id, name, status, submitted_by, created_at) VALUES (101, 'u4 のスタイル', 'approved', 'u4', 5000)",
+        `INSERT INTO beers (id, name, brewery_id, status, submitted_by, created_at) VALUES
+          (101, '公開のビール', 102, 'approved', 'u4', 6000),
+          (102, 'ブルワリーが確認待ちのビール', 101, 'approved', 'u4', 7000),
+          (103, 'ブルワリーが見送りのビール', 103, 'approved', 'u4', 8000),
+          (104, '確認待ちのビール', 102, 'pending', 'u4', 9000),
+          (105, 'u5 のビール', 102, 'pending', 'u5', 9500)`,
+      ].map((statement) => env.DB.prepare(statement)),
+    );
+  });
+
+  it("自分が申請したものだけが、新しい順に出る。公開のページへ行けるのは、公開のものだけ", async () => {
+    const { submissions, truncated } = await listMySubmissions(db, "u4");
+    expect(truncated).toBe(false);
+    expect(submissions.map(({ kind, name, breweryName, status, href }) => ({ kind, name, breweryName, status, href }))).toEqual([
+      { kind: "beer", name: "確認待ちのビール", breweryName: "u4 の公開の醸造所", status: "pending", href: null },
+      // ビールは確認済みでも、ブルワリーが公開でなければ、公開のページには出ない。ブルワリーの状態を見せる
+      { kind: "beer", name: "ブルワリーが見送りのビール", breweryName: "u4 の見送りの醸造所", status: "rejected", href: null },
+      { kind: "beer", name: "ブルワリーが確認待ちのビール", breweryName: "u4 の確認待ちの醸造所", status: "pending", href: null },
+      { kind: "beer", name: "公開のビール", breweryName: "u4 の公開の醸造所", status: "approved", href: "/beers/101" },
+      { kind: "style", name: "u4 のスタイル", breweryName: null, status: "approved", href: "/styles/101" },
+      { kind: "brewery", name: "u4 の見送りの醸造所", breweryName: null, status: "rejected", href: null },
+      { kind: "brewery", name: "u4 の公開の醸造所", breweryName: null, status: "approved", href: "/breweries/102" },
+      { kind: "brewery", name: "u4 の確認待ちの醸造所", breweryName: null, status: "pending", href: null },
+    ]);
+    expect(submissions[0]?.createdAt.getTime()).toBe(9000 * 1000);
+  });
+
+  it("申請していなければ、空", async () => {
+    expect(await listMySubmissions(db, "u6")).toEqual({ submissions: [], truncated: false });
+  });
+
+  it("新しいものから上限まで。もっと古いものがあれば、truncated", async () => {
+    const values = Array.from({ length: MY_SUBMISSIONS_MAX + 1 }, (_, index) => `('u6 のスタイル ${index}', 'pending', 'u6', ${10_000 + index})`).join(", ");
+    await env.DB.prepare(`INSERT INTO beer_styles (name, status, submitted_by, created_at) VALUES ${values}`).run();
+    const { submissions, truncated } = await listMySubmissions(db, "u6");
+    expect(submissions).toHaveLength(MY_SUBMISSIONS_MAX);
+    expect(truncated).toBe(true);
+    expect(submissions[0]?.name).toBe(`u6 のスタイル ${MY_SUBMISSIONS_MAX}`);
+    expect(submissions.at(-1)?.name).toBe("u6 のスタイル 1");
   });
 });
