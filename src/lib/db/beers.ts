@@ -1,6 +1,6 @@
 // ビールの読み出し。公開のページに出すのは、公開（approved）のビールで、ブルワリーも公開のものだけ。
 
-import { and, asc, avg, count, desc, eq, gt, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, gt, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { ABV_LEVELS, BITTERNESS_LEVELS, findLevel, type BeerConditions, type BeerFilters, type Level } from "#/lib/beer-filters.ts";
 import type { Db } from "#/lib/db/client.ts";
@@ -17,6 +17,7 @@ import {
 } from "#/lib/db/schema/index.ts";
 import { contains } from "#/lib/db/search.ts";
 import { FLAVORS, type FlavorValues } from "#/lib/flavors.ts";
+import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
 /** スタイルが一覧にないビールのための入れ物の名前 */
@@ -40,12 +41,8 @@ export type BeerSummary = {
 /** 公開のページに出してよいビール（ブルワリーとつないだうえで使う） */
 export const publishedBeer = and(eq(beers.status, "approved"), eq(breweries.status, "approved"));
 
-/** カードに出す形で、ビールを読む。条件に、公開のものだけ、を足す */
-export async function selectBeerSummaries(
-  db: Db,
-  where: SQL | undefined,
-  options: { orderBy?: SQL; limit: number; offset?: number },
-): Promise<Array<BeerSummary>> {
+/** カードに出す形で、ビールを読む（番号の順で、limit 件まで）。条件に、公開のものだけ、を足す */
+export async function selectBeerSummaries(db: Db, where: SQL | undefined, limit: number): Promise<Array<BeerSummary>> {
   return db
     .select({
       id: beers.id,
@@ -63,9 +60,45 @@ export async function selectBeerSummaries(
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .leftJoin(beerStyles, and(eq(beers.styleId, beerStyles.id), eq(beerStyles.status, "approved")))
     .where(and(where, publishedBeer))
-    .orderBy(options.orderBy ?? asc(beers.id))
-    .limit(options.limit)
-    .offset(options.offset ?? 0);
+    .orderBy(asc(beers.id))
+    .limit(limit);
+}
+
+/** ビールの並べ方。名前の順か、数字（度数・IBU）の小さい順 */
+export type BeerOrder = "name" | "abv" | "ibu";
+
+/** 数字の小さい順。数字のないものは最後 */
+function byNumber(a: number | null, b: number | null): number {
+  if (a === null || b === null) {
+    return Number(a === null) - Number(b === null);
+  }
+  return a - b;
+}
+
+/**
+ * 条件に合う公開のビールを、並べたうえで、1 ページ分読む。条件に合う数も返す。
+ * 並べるのは Worker の側（読み方は src/lib/name-order.ts の頭）。数字の順のときも、同じ数字どうしは名前の順
+ */
+export async function selectBeerPage(
+  db: Db,
+  where: SQL | undefined,
+  options: { order?: BeerOrder; page?: number; perPage: number },
+): Promise<{ beers: Array<BeerSummary>; totalCount: number }> {
+  const keys = await db
+    .select({ id: beers.id, name: beers.name, abv: beers.abv, ibu: beers.ibu })
+    .from(beers)
+    .innerJoin(breweries, eq(beers.breweryId, breweries.id))
+    .where(and(where, publishedBeer))
+    .orderBy(asc(beers.id));
+  const sorted = sortByName(keys);
+  const order = options.order ?? "name";
+  if (order !== "name") {
+    // sort は、同じ順位のものの並びを変えない（名前の順が残る）
+    sorted.sort((a, b) => byNumber(a[order], b[order]));
+  }
+  const ids = pageIds(sorted, options.page ?? 1, options.perPage);
+  const list = ids.length > 0 ? await selectBeerSummaries(db, inArray(beers.id, ids), ids.length) : [];
+  return { beers: inOrderOf(ids, list), totalCount: keys.length };
 }
 
 /** 数字が、その段階に入っている */
@@ -98,20 +131,16 @@ function conditionsOf(filters: BeerConditions): Array<SQL | undefined> {
   return conditions;
 }
 
-/** ビールの一覧。名前の順で、1 ページ分 */
-export async function listBeers(db: Db, filters: BeerFilters): Promise<{ beers: Array<BeerSummary>; totalCount: number }> {
-  const where = and(...conditionsOf(filters));
-  const [total] = await db
-    .select({ value: count() })
-    .from(beers)
-    .innerJoin(breweries, eq(beers.breweryId, breweries.id))
-    .where(and(where, publishedBeer));
-  const list = await selectBeerSummaries(db, where, {
-    orderBy: asc(beers.name),
-    limit: ITEMS_PER_PAGE,
-    offset: (filters.page - 1) * ITEMS_PER_PAGE,
-  });
-  return { beers: list, totalCount: total?.value ?? 0 };
+/**
+ * ビールの一覧。1 ページ分。並べ方を渡さなければ、名前の順。
+ * 度数の段階のページは度数の小さい順、苦味の段階のページは IBU の小さい順で出す（旧版と同じ）
+ */
+export async function listBeers(
+  db: Db,
+  filters: BeerFilters,
+  order: BeerOrder = "name",
+): Promise<{ beers: Array<BeerSummary>; totalCount: number }> {
+  return selectBeerPage(db, and(...conditionsOf(filters)), { order, page: filters.page, perPage: ITEMS_PER_PAGE });
 }
 
 export type NamedOption = { id: number; name: string };
@@ -125,6 +154,7 @@ export type BeerFilterOptions = {
   abv: Array<Level>;
 };
 
+/** スタイルとブルワリーは名前の順、都道府県は都道府県コードの順 */
 export async function listBeerFilterOptions(db: Db): Promise<BeerFilterOptions> {
   const styles = await db
     .selectDistinct({ id: beerStyles.id, name: beerStyles.name })
@@ -132,13 +162,13 @@ export async function listBeerFilterOptions(db: Db): Promise<BeerFilterOptions> 
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .innerJoin(beerStyles, eq(beers.styleId, beerStyles.id))
     .where(and(publishedBeer, eq(beerStyles.status, "approved"), ne(beerStyles.name, OTHER_STYLE_NAME)))
-    .orderBy(asc(beerStyles.name));
+    .orderBy(asc(beerStyles.id));
   const breweryOptions = await db
     .selectDistinct({ id: breweries.id, name: breweries.name })
     .from(beers)
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .where(publishedBeer)
-    .orderBy(asc(breweries.name));
+    .orderBy(asc(breweries.id));
   const prefectureOptions = await db
     .selectDistinct({ id: prefectures.id, name: prefectures.name })
     .from(beers)
@@ -156,8 +186,8 @@ export async function listBeerFilterOptions(db: Db): Promise<BeerFilterOptions> 
   const [found] = await db.select(flags).from(beers).innerJoin(breweries, eq(beers.breweryId, breweries.id)).where(publishedBeer);
 
   return {
-    styles,
-    breweries: breweryOptions,
+    styles: sortByName(styles),
+    breweries: sortByName(breweryOptions),
     prefectures: prefectureOptions,
     bitterness: BITTERNESS_LEVELS.filter((level) => found?.[`bitterness_${level.value}`] === 1),
     abv: ABV_LEVELS.filter((level) => found?.[`abv_${level.value}`] === 1),

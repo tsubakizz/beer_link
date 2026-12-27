@@ -1,13 +1,13 @@
 // ビアスタイルの読み出し。公開のページに出すのは、公開（approved）のものだけ。
 // 「その他」（スタイルが一覧にないビールのための入れ物）は、一覧にも詳細にも出さない。
 
-import { and, asc, count, eq, exists, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
-import { OTHER_STYLE_NAME, selectBeerSummaries, type BeerSummary } from "#/lib/db/beers.ts";
+import { and, asc, eq, exists, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { OTHER_STYLE_NAME, selectBeerPage, type BeerSummary } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, STYLE_RELATION, type BeerStyle } from "#/lib/db/schema/index.ts";
 import { contains } from "#/lib/db/search.ts";
 import { FLAVORS } from "#/lib/flavors.ts";
-import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
+import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import type { StyleFilters } from "#/lib/style-filters.ts";
 
 /** スタイルの詳細に並べるビールの数 */
@@ -45,18 +45,22 @@ function conditionsOf(db: Db, filters: Pick<StyleFilters, "q" | "ranges">): Arra
   return conditions;
 }
 
-/** スタイルの一覧。名前の順で、1 ページ分 */
+/** スタイルの一覧。名前の順で、1 ページ分（読み方は src/lib/name-order.ts の頭） */
 export async function listStyles(db: Db, filters: StyleFilters): Promise<{ styles: Array<BeerStyle>; totalCount: number }> {
-  const where = and(...conditionsOf(db, filters));
-  const [total] = await db.select({ value: count() }).from(beerStyles).where(where);
-  const styles = await db
-    .select()
+  const names = await db
+    .select({ id: beerStyles.id, name: beerStyles.name })
     .from(beerStyles)
-    .where(where)
-    .orderBy(asc(beerStyles.name))
-    .limit(ITEMS_PER_PAGE)
-    .offset((filters.page - 1) * ITEMS_PER_PAGE);
-  return { styles, totalCount: total?.value ?? 0 };
+    .where(and(...conditionsOf(db, filters)))
+    .orderBy(asc(beerStyles.id));
+  const ids = pageIds(sortByName(names), filters.page);
+  const styles =
+    ids.length > 0
+      ? await db
+          .select()
+          .from(beerStyles)
+          .where(and(inArray(beerStyles.id, ids), published))
+      : [];
+  return { styles: inOrderOf(ids, styles), totalCount: names.length };
 }
 
 export type StyleLink = { id: number; name: string };
@@ -67,7 +71,7 @@ export type StyleDetail = {
   parents: Array<StyleLink>;
   children: Array<StyleLink>;
   siblings: Array<StyleLink>;
-  /** このスタイルのビール（STYLE_BEERS_LIMIT 件まで） */
+  /** このスタイルのビール（名前の順で、STYLE_BEERS_LIMIT 件まで） */
   beers: Array<BeerSummary>;
 };
 
@@ -107,7 +111,8 @@ export async function getStyleDetail(db: Db, id: number): Promise<StyleDetail | 
     return related.filter((link) => ids.has(link.id));
   };
 
-  const styleBeers = await selectBeerSummaries(db, eq(beers.styleId, id), { limit: STYLE_BEERS_LIMIT });
+  // 並びは、このスタイルのビールの一覧（/beers/style/<番号>）の頭と同じ
+  const { beers: styleBeers } = await selectBeerPage(db, eq(beers.styleId, id), { perPage: STYLE_BEERS_LIMIT });
 
   return {
     style,

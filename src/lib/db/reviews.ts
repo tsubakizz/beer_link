@@ -5,6 +5,7 @@ import { publishedBeer, selectBeerSummaries, type BeerSummary } from "#/lib/db/b
 import type { Db } from "#/lib/db/client.ts";
 import { beerFavorites, beers, breweries, reviews, type Review } from "#/lib/db/schema/index.ts";
 import type { FlavorValues } from "#/lib/flavors.ts";
+import { inOrderOf } from "#/lib/name-order.ts";
 import type { ReviewInput } from "#/lib/review-form.ts";
 
 /** 公開のビールか（レビューやお気に入りを付けてよいか） */
@@ -123,9 +124,7 @@ export async function listFavoriteBeers(db: Db, userId: string): Promise<Array<B
   const ids = favorites.map((favorite) => favorite.beerId);
   // 番号を並べて渡さず、副問い合わせで絞る（D1 は、1 つの文に渡せる値が 100 個まで）
   const favoriteIds = db.select({ beerId: beerFavorites.beerId }).from(beerFavorites).where(eq(beerFavorites.userId, userId));
-  const summaries = await selectBeerSummaries(db, inArray(beers.id, favoriteIds), { limit: ids.length });
-  const byId = new Map(summaries.map((beer) => [beer.id, beer]));
-  return ids.flatMap((id) => byId.get(id) ?? []);
+  return inOrderOf(ids, await selectBeerSummaries(db, inArray(beers.id, favoriteIds), ids.length));
 }
 
 export async function countUserReviews(db: Db, userId: string): Promise<number> {

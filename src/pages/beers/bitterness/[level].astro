@@ -1,5 +1,5 @@
 ---
-// 苦味（IBU）の段階ごとのビールの一覧。ビールがなければ 404。
+// 苦味（IBU）の段階ごとのビールの一覧。IBU の小さい順（旧版と同じ）。ビールがなければ 404。
 import BeerListPage from "#/components/BeerListPage.astro";
 import { NO_BEER_CONDITIONS, BITTERNESS_LEVELS, findLevel } from "#/lib/beer-filters.ts";
 import { listBeerFilterOptions, listBeers } from "#/lib/db/beers.ts";
@@ -21,7 +21,7 @@ if (destination !== null) {
 }
 
 const filters = { ...NO_BEER_CONDITIONS, ...condition, page: pageNumber(Astro.url.searchParams.get("page")) };
-const { beers, totalCount } = await listBeers(database, filters);
+const { beers, totalCount } = await listBeers(database, filters, "ibu");
 if (totalCount === 0 || filters.page > paginate(filters.page, totalCount).totalPages) {
   return Astro.rewrite("/404");
 }

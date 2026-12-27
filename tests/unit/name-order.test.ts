@@ -1,0 +1,159 @@
+// 名前の並べ方（src/lib/name-order.ts）。
+// 例に使っている名前は、本番にあるスタイル・ブルワリー・ビールの名前。本番（旧版）の並びと比べて確かめたもの（2026-12-28）。
+
+import { describe, expect, it } from "vitest";
+import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
+
+const namesOf = (rows: Array<{ name: string }>): Array<string> => rows.map((row) => row.name);
+
+/** この並びが、名前の順であること。どの順で渡しても、この並びになる */
+function expectOrder(expected: Array<string>): void {
+  const rows = expected.map((name) => ({ name }));
+  const everyOther = [...rows.filter((_, index) => index % 2 === 1), ...rows.filter((_, index) => index % 2 === 0)];
+  expect(namesOf(sortByName([...rows].reverse()))).toEqual(expected);
+  expect(namesOf(sortByName(everyOther))).toEqual(expected);
+}
+
+describe("名前の順", () => {
+  it("ひらがなとカタカナを区別しない", () => {
+    expectOrder([
+      "あわぢびーる",
+      "ウッドミルブルワリー・京都",
+      "オラホビール",
+      "くじゅう高原ビール",
+      "クラフトバンク",
+      "さがみビール",
+      "スワンレイクビール",
+      "つくばブルワリー",
+    ]);
+  });
+
+  it("濁点・半濁点のあるなしを区別しない。「ヴ」は「ウ」の所に来る", () => {
+    expectOrder(["インペリアルスタウト", "ヴァイツェン", "ヴァイツェンボック", "ウィーヘヴィー", "ウィンナーラガー", "ウエストコーストIPA"]);
+    expectOrder([
+      "バーレイワイン",
+      "バルチックポーター",
+      "ビエール・ド・ギャルド",
+      "ピルスナー",
+      "フォーリン・エクストラスタウト",
+      "ブラゴット",
+      "ブラックIPA",
+      "フランダース・レッドエール",
+      "フランボワーズ",
+      "ブリュットIPA",
+      "フルーツビール",
+      "フルーツランビック",
+    ]);
+    expectOrder(["デュッベル", "デュンケル", "デュンケルヴァイツェン", "ドッペルボック", "トリペル", "ドルトムンダー・エクスポート", "トロピカルスタウト"]);
+  });
+
+  it("大文字と小文字を区別しない。空白と記号は、ないものとして読む", () => {
+    expectOrder(["DD4D BREWING", "DistantShoresBrewing", "FUJI PREMIUM BREWING"]);
+    expectOrder(["HINO BREWING", "HOJO Brewing", "HOPDOG BREWING", "HORSEHEAD LABS"]);
+    expectOrder(["TOSACO", "VectorBrewing", "VOYAGER BREWING", "Y.MARKET BREWING", "Y.Y.G. BREWERY"]);
+    expectOrder(["チェコ・アンバーラガー", "チェコ・ダークラガー"]);
+  });
+
+  it("小さい字（ァ・ッ・ャ）は、大きい字として読む", () => {
+    expectOrder(["ジャーマン・ピルスナー", "シュバルツビア", "スタウト", "セゾン", "セッションIPA", "セツナ"]);
+  });
+
+  it("長音「ー」は、前の字の母音として読む（辞書と同じ。旧版は、どのかなよりも前に置いていた）", () => {
+    // 旧版：オートミール → オールド → オイスター
+    expectOrder(["ウエストコーストIPA", "オイスタースタウト", "オートミールスタウト", "オールドエール", "カタリナサワー"]);
+    // 旧版：グーズ → クアドルペル
+    expectOrder(["クアドルペル", "グーズ", "クリーク", "クリームエール", "クリスタルヴァイツェン", "クワス"]);
+    // 旧版：ペールエール → ヘイジーIPA
+    expectOrder(["ヘイジーIPA", "ペールエール", "ベストビター", "ペストリースタウト"]);
+    // ここは旧版と同じ
+    expectOrder(["ゴーゼ", "コールドIPA"]);
+    expectOrder(["ヘレス", "ポーター", "ボック", "ホワイトIPA"]);
+    expectOrder(["ライIPA", "ラオホビア", "ラガー", "ランビック", "レッドIPA"]);
+  });
+
+  it("「ん」のあとの「ー」は「ん」。かなの後ろにない「ー」は、ないものとして読む", () => {
+    // 「コンー」は「こんん」（ないものとして読むなら、「コンロ」より前に来る）
+    expectOrder(["コンロ", "コンン", "コンー"]);
+    expectOrder(["A", "ーB", "C"]);
+  });
+
+  it("英数字 → かな → 漢字の順。漢字は、文字コードの順", () => {
+    expectOrder([
+      "#006 KOJI【こうじ】",
+      "#008 DATE【デーツ】",
+      "#074 LA・FRANCE【ラ・フランス】",
+      "FaRM TO YOU DDH Hazy IPA",
+      "FaRM TO YOU DDH IPA",
+      "Small World",
+      "あわぢびーる",
+      "ホップガーデンブルワリー",
+      "三浦ブルワリー",
+      "八ヶ岳ビールタッチダウン",
+      "六甲ビール",
+      "六甲ビール WEST COAST SESSION",
+      "大山Gビール",
+      "大沼ビール",
+    ]);
+  });
+
+  it("全角の英数字と半角のカタカナは、ふつうの字として読む。アクセントは、ないものとして読む", () => {
+    expectOrder(["ＡＢＣ", "abd", "エール 1", "ｴｰﾙ ２", "ｶﾞｰｽﾞ", "カール"]);
+    expectOrder(["Kolm", "Köln", "Kolo"]);
+  });
+
+  it("骨組みが同じなら、濁点なし → 濁点 → 半濁点。かなの種類より先に、これで決める", () => {
+    expectOrder(["ハス", "バス", "パス"]);
+    expectOrder(["コールド", "ごーるど"]);
+    expectOrder(["Kolsch", "Kölsch"]);
+  });
+
+  it("それも同じなら、もとの名前の文字コードの順", () => {
+    expectOrder(["IPA", "ipa", "ＩＰＡ"]);
+    expectOrder(["えーる", "エール"]);
+    expectOrder(["ヘイジーA", "ヘイジー IPA", "ヘイジーIPA"]);
+  });
+
+  it("同じ名前どうしは、渡された順のまま。渡した配列は変えない", () => {
+    const rows = [
+      { id: 3, name: "ラガー" },
+      { id: 2, name: "エール" },
+      { id: 1, name: "エール" },
+    ];
+    expect(sortByName(rows).map((row) => row.id)).toEqual([2, 1, 3]);
+    expect(rows.map((row) => row.id)).toEqual([3, 2, 1]);
+  });
+});
+
+describe("1 ページ分の番号", () => {
+  const rows = Array.from({ length: 65 }, (_, index) => ({ id: 100 - index }));
+
+  it("並びの順のまま、そのページの分を取り出す", () => {
+    expect(pageIds(rows, 1)).toHaveLength(30);
+    expect(pageIds(rows, 1).slice(0, 3)).toEqual([100, 99, 98]);
+    expect(pageIds(rows, 2)[0]).toBe(70);
+    expect(pageIds(rows, 3)).toEqual([40, 39, 38, 37, 36]);
+  });
+
+  it("最後のページより先は、空", () => {
+    expect(pageIds(rows, 4)).toEqual([]);
+    expect(pageIds([], 1)).toEqual([]);
+  });
+
+  it("1 ページの件数を変えられる", () => {
+    expect(pageIds(rows, 1, 12)).toHaveLength(12);
+    expect(pageIds(rows, 6, 12)).toEqual([40, 39, 38, 37, 36]);
+  });
+});
+
+describe("番号の並びの順にする", () => {
+  it("読み直した行を、番号の並びの順にする。読めなかった番号は飛ばす", () => {
+    const rows = [
+      { id: 1, name: "一" },
+      { id: 2, name: "二" },
+      { id: 3, name: "三" },
+    ];
+    expect(inOrderOf([3, 1, 2], rows).map((row) => row.name)).toEqual(["三", "一", "二"]);
+    expect(inOrderOf([2, 9, 1], rows).map((row) => row.name)).toEqual(["二", "一"]);
+    expect(inOrderOf([], rows)).toEqual([]);
+  });
+});

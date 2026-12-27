@@ -5,6 +5,7 @@ import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import type { ReviewStatus } from "#/lib/db/schema/columns.ts";
 import { beers, beerStyleOtherNames, beerStyles, breweries } from "#/lib/db/schema/index.ts";
+import { sortByName } from "#/lib/name-order.ts";
 import type { BeerSubmitInput } from "#/lib/submit-form.ts";
 
 /** 1 人の会員が、確認待ちにしておける申請の数（ビール・ブルワリー・スタイルの合計）。確認が済めば、また申請できる */
@@ -27,13 +28,14 @@ function selectable(table: typeof breweries | typeof beerStyles, userId: string)
 /** ビールの申請のフォームに出す、ブルワリーとスタイル。名前の順。「その他」のスタイルは最後 */
 export async function listSubmitOptions(db: Db, userId: string): Promise<SubmitOptions> {
   const [breweryRows, styleRows] = await Promise.all([
-    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).where(selectable(breweries, userId)).orderBy(asc(breweries.name)),
-    db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).where(selectable(beerStyles, userId)).orderBy(asc(beerStyles.name)),
+    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).where(selectable(breweries, userId)).orderBy(asc(breweries.id)),
+    db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).where(selectable(beerStyles, userId)).orderBy(asc(beerStyles.id)),
   ]);
   const option = (row: { id: number; name: string; status: string }): SubmitOption => ({ id: row.id, name: row.name, pending: row.status === "pending" });
+  const styles = sortByName(styleRows);
   return {
-    breweries: breweryRows.map(option),
-    styles: [...styleRows.filter((row) => row.name !== OTHER_STYLE_NAME), ...styleRows.filter((row) => row.name === OTHER_STYLE_NAME)].map(option),
+    breweries: sortByName(breweryRows).map(option),
+    styles: [...styles.filter((row) => row.name !== OTHER_STYLE_NAME), ...styles.filter((row) => row.name === OTHER_STYLE_NAME)].map(option),
   };
 }
 

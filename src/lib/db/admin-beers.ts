@@ -8,6 +8,7 @@ import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beers, beerStyles, breweries, users, type Beer, type ReviewStatus } from "#/lib/db/schema/index.ts";
 import { contains } from "#/lib/db/search.ts";
+import { sortByName } from "#/lib/name-order.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
 const DUPLICATE = "このブルワリーには、同じ名前のビールが既に登録されています";
@@ -77,12 +78,13 @@ export type BeerFormOptions = { breweries: Array<FormOption>; styles: Array<Form
 /** ビールのフォームに出す、ブルワリーとスタイル。状態にかかわらず、すべて。名前の順で、「その他」のスタイルは最後 */
 export async function listBeerFormOptions(db: Db): Promise<BeerFormOptions> {
   const [breweryRows, styleRows] = await Promise.all([
-    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).orderBy(asc(breweries.name)),
-    db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).orderBy(asc(beerStyles.name)),
+    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).orderBy(asc(breweries.id)),
+    db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).orderBy(asc(beerStyles.id)),
   ]);
+  const styles = sortByName(styleRows);
   return {
-    breweries: breweryRows,
-    styles: [...styleRows.filter((style) => style.name !== OTHER_STYLE_NAME), ...styleRows.filter((style) => style.name === OTHER_STYLE_NAME)],
+    breweries: sortByName(breweryRows),
+    styles: [...styles.filter((style) => style.name !== OTHER_STYLE_NAME), ...styles.filter((style) => style.name === OTHER_STYLE_NAME)],
   };
 }
 

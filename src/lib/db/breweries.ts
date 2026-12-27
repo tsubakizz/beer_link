@@ -2,11 +2,11 @@
 
 import { and, asc, count, eq, inArray, or, type SQL } from "drizzle-orm";
 import type { BreweryFilters } from "#/lib/brewery-filters.ts";
-import { publishedBeer, selectBeerSummaries, type BeerSummary } from "#/lib/db/beers.ts";
+import { publishedBeer, selectBeerPage, type BeerSummary } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beers, breweries, prefectures, type Brewery, type Prefecture } from "#/lib/db/schema/index.ts";
 import { contains } from "#/lib/db/search.ts";
-import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
+import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 
 /** ブルワリーの詳細に並べるビールの数 */
 export const BREWERY_BEERS_LIMIT = 12;
@@ -39,7 +39,7 @@ async function beerCounts(db: Db, breweryIds: Array<number>): Promise<Map<number
   return new Map(rows.map((row) => [row.breweryId, row.value]));
 }
 
-/** ブルワリーの一覧。名前の順で、1 ページ分 */
+/** ブルワリーの一覧。名前の順で、1 ページ分（読み方は src/lib/name-order.ts の頭） */
 export async function listBreweries(
   db: Db,
   filters: BreweryFilters,
@@ -51,32 +51,33 @@ export async function listBreweries(
   if (filters.q) {
     conditions.push(or(contains(breweries.name, filters.q), contains(breweries.description, filters.q)));
   }
-  const where = and(...conditions);
 
-  const [total] = await db.select({ value: count() }).from(breweries).where(where);
-  const rows = await db
-    .select({
-      id: breweries.id,
-      name: breweries.name,
-      shortDescription: breweries.shortDescription,
-      description: breweries.description,
-      imageKey: breweries.imageKey,
-      prefecture: prefectures,
-    })
+  const names = await db
+    .select({ id: breweries.id, name: breweries.name })
     .from(breweries)
-    .leftJoin(prefectures, eq(breweries.prefectureId, prefectures.id))
-    .where(where)
-    .orderBy(asc(breweries.name))
-    .limit(ITEMS_PER_PAGE)
-    .offset((filters.page - 1) * ITEMS_PER_PAGE);
+    .where(and(...conditions))
+    .orderBy(asc(breweries.id));
+  const ids = pageIds(sortByName(names), filters.page);
+  const rows =
+    ids.length > 0
+      ? await db
+          .select({
+            id: breweries.id,
+            name: breweries.name,
+            shortDescription: breweries.shortDescription,
+            description: breweries.description,
+            imageKey: breweries.imageKey,
+            prefecture: prefectures,
+          })
+          .from(breweries)
+          .leftJoin(prefectures, eq(breweries.prefectureId, prefectures.id))
+          .where(and(inArray(breweries.id, ids), published))
+      : [];
 
-  const counts = await beerCounts(
-    db,
-    rows.map((row) => row.id),
-  );
+  const counts = await beerCounts(db, ids);
   return {
-    breweries: rows.map((row) => ({ ...row, beerCount: counts.get(row.id) ?? 0 })),
-    totalCount: total?.value ?? 0,
+    breweries: inOrderOf(ids, rows).map((row) => ({ ...row, beerCount: counts.get(row.id) ?? 0 })),
+    totalCount: names.length,
   };
 }
 
@@ -95,7 +96,7 @@ export type BreweryDetail = {
   prefecture: Prefecture | null;
   /** 公開のビールの数 */
   beerCount: number;
-  /** このブルワリーのビール（BREWERY_BEERS_LIMIT 件まで） */
+  /** このブルワリーのビール（名前の順で、BREWERY_BEERS_LIMIT 件まで） */
   beers: Array<BeerSummary>;
 };
 
@@ -110,7 +111,7 @@ export async function getBreweryDetail(db: Db, id: number): Promise<BreweryDetai
   if (!row) {
     return null;
   }
-  const counts = await beerCounts(db, [id]);
-  const breweryBeers = await selectBeerSummaries(db, eq(beers.breweryId, id), { orderBy: asc(beers.name), limit: BREWERY_BEERS_LIMIT });
-  return { brewery: row.brewery, prefecture: row.prefecture, beerCount: counts.get(id) ?? 0, beers: breweryBeers };
+  // 並びは、このブルワリーのビールの一覧（/beers/brewery/<番号>）の頭と同じ
+  const { beers: breweryBeers, totalCount } = await selectBeerPage(db, eq(beers.breweryId, id), { perPage: BREWERY_BEERS_LIMIT });
+  return { brewery: row.brewery, prefecture: row.prefecture, beerCount: totalCount, beers: breweryBeers };
 }
