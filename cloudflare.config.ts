@@ -57,6 +57,10 @@ export default defineConfig(({ mode }) => {
         MEDIA_BASE_URL: bindings.text(mediaBaseUrlOf(stage)),
         // 手元と検証用の /media で、バケットにない画像を取りに行く先（本番の公開用のドメイン）
         MEDIA_FALLBACK_URL: stage === "production" ? undefined : bindings.text(MEDIA_BASE_URL),
+        // メールを送る Resend の鍵。手元は空（送らない）。検証用・本番は secret で渡す（README の「メール」）
+        RESEND_API_KEY: stage === "local" ? bindings.text("") : bindings.secret(),
+        // お問い合わせの知らせを受け取るメールアドレス。手元は空（送らない）。検証用・本番は secret で渡す
+        CONTACT_EMAIL: stage === "local" ? bindings.text("") : bindings.secret(),
       },
     },
   };

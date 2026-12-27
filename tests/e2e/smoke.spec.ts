@@ -3,28 +3,16 @@
 
 import { expect, test } from "@playwright/test";
 
-test("トップが開き、D1 から読んだ都道府県の数が出る", async ({ page }) => {
-  const response = await page.goto("/");
-  expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("Beer Link - 知って繋がる、ビールの楽しさ");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beer Link");
-  await expect(page.getByTestId("stage")).toHaveText("local");
-  await expect(page.getByTestId("prefecture-count")).toHaveText("47");
-});
-
-test("土台のページは、検索に載せない", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
-});
-
 test("スタイル（Tailwind・旧版の色・DaisyUI）が当たっている", async ({ page }) => {
   await page.goto("/");
   // 旧版の背景色（global.css の --background）
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 253, 247)");
-  // Tailwind のクラスと、旧版の金色（--color-gold-700）
-  await expect(page.getByText("知って繋がる、ビールの楽しさ")).toHaveCSS("color", "rgb(161, 98, 7)");
-  // DaisyUI のボタン
-  await expect(page.getByRole("link", { name: /つながりを確かめる/ })).toHaveCSS("display", "inline-flex");
+  // Tailwind のクラス（amber-600）と、DaisyUI のボタン
+  const button = page.getByRole("link", { name: "ビール一覧を見る" });
+  // 並べる枠（flex）の中にあるので、inline-flex は flex として読める
+  await expect(button).toHaveCSS("display", /flex$/);
+  const color = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(color).not.toBe("rgba(0, 0, 0, 0)");
 });
 
 test("端末がダークモードでも、明るいテーマのまま（部品だけが暗くならない）", async ({ page }) => {

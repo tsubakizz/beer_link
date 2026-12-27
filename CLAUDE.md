@@ -86,6 +86,9 @@ node scripts/db.ts migrate --production
 ```
 src/
 ├── pages/                  # ページ（Astro）
+│   ├── styles/ breweries/ beers/  # 一覧・詳細・絞り込みの専用ページ
+│   ├── guides/ contact/    # ガイド、お問い合わせ（about・terms・privacy は直下）
+│   ├── sitemap.xml.ts robots.txt.ts
 │   ├── admin/              # 管理画面（Access で閉じる）
 │   ├── media/              # 手元と検証用で、R2 の画像を配る道
 │   └── healthz.ts          # D1・R2 につながっているかの確認
@@ -98,6 +101,10 @@ src/
     ├── access.ts           # Access の JWT の確かめ
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
+    ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
+    ├── *-filters.ts        # 一覧ごとの絞り込み（読む・URL にする・転送先を決める）
+    ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
+    ├── mail.ts contact.ts  # メールの送信（Resend）、お問い合わせの入力と文面
     └── db/
         ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
         ├── client.ts       # DB接続（createDb）
@@ -178,7 +185,10 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`
-- 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する
+- 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
+- 人が書いた URL（Web サイト、購入先）は、`externalUrl()`・`shopLinks()`（`src/lib/external-url.ts`）を通してからリンクにする
+- ログインが要る所へのリンクは `AuthRequiredLink.astro`
+- ページを足したら、sitemap（`src/lib/db/sitemap.ts`）に載せるかを決める
 - 操作のある部品（画像のアップロード、検索つきの選択欄など）だけを、ブラウザ側で動かす。どれをそうするかは、移植のときに決める（プランの §4）
 
 ### その他の規約

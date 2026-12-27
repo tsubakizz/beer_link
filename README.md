@@ -7,9 +7,9 @@
 **作り直しの途中**（このブランチ `renewal`）。本番はまだ、`main` ブランチの Next.js 版（Worker `beer-link-production`、Supabase）が出ている。
 
 - 改修の計画と進み具合：[docs/renewal-plan.md](./docs/renewal-plan.md)
-- いまあるのは**土台だけ**（プランの §6 の 2）。Astro 7 の雛形、Docker と dip、D1（Drizzle）と R2 のつなぎ、Access の確かめ、テストの枠。ページは、土台の確認ページ（`/`）と、仮の管理画面（`/admin`）と、`/healthz` だけ
-- 手元では動く（型の検査・自動テスト・画面のテストが通る）。検証用（`https://staging.beer-link.com`。Access で閉じてある）にも出してある（2026-12-27。[検証用に出す](#検証用に出す)）
-- 移植の途中（プランの §6 の 3）。テーブルと、旧版のデータを入れる道具、共通の枠（ヘッダー・フッター）、スタイルの一覧と詳細（`/styles`）まで。トップはまだ土台の確認ページ。ビール・ブルワリー・会員の機能・管理画面は、これから
+- 土台（プランの §6 の 2）：Astro 7、Docker と dip、D1（Drizzle）と R2 のつなぎ、Access の確かめ、テストの枠
+- 移植の途中（プランの §6 の 3）。**公開ページは一通り移した**：トップ、スタイル・ブルワリー・ビールの一覧と詳細、絞り込みの専用ページ、ガイド、サイトについて・利用規約・プライバシーポリシー、お問い合わせ、`sitemap.xml`、`robots.txt`。会員の機能（ログイン・レビュー・お気に入り・申請）と管理画面は、これから（ログインが要るボタンは、いまは「ログインが必要です」を出す）
+- 手元では動く（型の検査・自動テスト・画面のテストが通る）。検証用（`https://staging.beer-link.com`。Access で閉じてある）に出してあるのは、土台まで（2026-12-27。[検証用に出す](#検証用に出す)）
 - 旧 Next.js 版のコードは、参照用に `legacy/` に移してある（[legacy/](#legacy)）
 
 ## 動かす
@@ -91,6 +91,8 @@ binding（Worker から使う資源）：
 | `MEDIA` | R2。画像の置き場所。検証用・本番は、旧版と同じバケット（`beer-link-staging-public`・`beer-link-production-public`） |
 | `MEDIA_BASE_URL` | 画像の URL の頭。本番は R2 の公開用のドメイン（`https://r2.beer-link.com`）、手元と検証用は Worker の `/media`。DB には R2 のキーだけを持ち、表示のときに組み合わせる |
 | `MEDIA_FALLBACK_URL` | 手元と検証用だけ。`/media` で、バケットにない画像（本番のデータを写してきたときの画像）を転送する先（本番の公開用のドメイン） |
+| `RESEND_API_KEY` | メールを送る Resend の鍵。手元は空（送らない）。検証用・本番は secret（[メール](#メール)） |
+| `CONTACT_EMAIL` | お問い合わせの知らせを受け取るメールアドレス。手元は空（送らない）。検証用・本番は secret |
 | `ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` | サイト（検証用）と管理画面（本番）を閉じている Access。JWT を確かめるのに使う。書くまでは、閉じている所は開けない（403） |
 
 コードからは `import { env } from "cloudflare:workers"` で `env.DB` のように使う。
@@ -140,9 +142,21 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 | 種類 | 場所 | 確かめること |
 |---|---|---|
-| unit | `tests/unit/` | Access の JWT の確かめ（ほかのアプリ・ほかの鍵・期限切れを通さない）、閉じる URL の決め方、画像の URL とキー、SQL の組み立て、応答へのヘッダーの足し方、設定どうしの食い違い（ドメイン・ポート・検証用と本番の取り違え）、テーブルの定義とマイグレーションのずれ |
-| worker | `tests/worker/` | D1 の読み出し（Drizzle 経由）、マスターデータの入れ直し、表の制約、`/healthz` と `/media`。本番と同じ workerd で、テストのファイルごとに空の D1・R2 にマイグレーションとマスターデータを入れて動かす |
-| e2e | `tests/e2e/` | 開発サーバーの上で、ページが描け、D1・R2・スタイルが届いていること（スマホと PC の幅）。開発サーバーは、手元のものとは別の D1 とポートで立てる |
+| unit | `tests/unit/` | 絞り込みの URL の読み書きと転送先、苦味・度数の段階、外へのリンク、sitemap・robots、メールの送信、お問い合わせの入力、Access の JWT の確かめ（ほかのアプリ・ほかの鍵・期限切れを通さない）、閉じる URL の決め方、画像の URL とキー、SQL の組み立て、応答へのヘッダーの足し方、設定どうしの食い違い（ドメイン・ポート・検証用と本番の取り違え）、テーブルの定義とマイグレーションのずれ |
+| worker | `tests/worker/` | スタイル・ブルワリー・ビールの読み出し（公開のものだけ、絞り込み、集計）、sitemap に載せるページ、D1 の読み出し（Drizzle 経由）、マスターデータの入れ直し、表の制約、`/healthz` と `/media`。本番と同じ workerd で、テストのファイルごとに空の D1・R2 にマイグレーションとマスターデータを入れて動かす |
+| e2e | `tests/e2e/` | 開発サーバーの上で、公開ページが描け、絞り込み・転送・404・構造化データ・お問い合わせが動くこと（スマホと PC の幅）。データは見本（`tests/fixtures/sample-data.ts`）。開発サーバーは、手元のものとは別の D1 とポートで立てる |
+
+## メール
+
+お問い合わせを受けたときに、Resend（`https://api.resend.com/emails`）から 2 通送る：管理者への知らせ（中身は書かない。管理画面で読む）と、送った人への受け付けの知らせ。差出人は `noreply@beer-link.com`（旧版と同じ。Resend で認証済みのドメイン）。
+
+- お問い合わせは、先に D1（`contacts`）に保存する。メールが送れなくても、受け付けは済む（ログに残る）
+- 手元では送らない（鍵が空）
+- 検証用・本番は、**デプロイの前に** secret を 2 つ入れる（設定に secret と書いてあるので、ないとデプロイが通らない）。`dip bash` の中で、`read -rs KEY` で値を貼ってから（画面にも履歴にも残らない）：
+  - `npx cf workers secrets update RESEND_API_KEY --mode staging --type secret_text --text "$KEY"`（Resend の API キー。旧版の Worker に入れてあるものと同じ値でよい）
+  - `npx cf workers secrets update CONTACT_EMAIL --mode staging --type secret_text --text "$KEY"`（知らせを受け取るメールアドレス）
+  - 本番は `--mode production`。Worker がまだないうちは、このコマンドは使えない。初回のデプロイで、`.secrets.production`（git には入らない）に `RESEND_API_KEY=…` と `CONTACT_EMAIL=…` を書いて、`npx cf deploy --mode production --secrets-file .secrets.production`
+- フォームは、別のサイトからの POST を断る（Astro の `security.checkOrigin`）。人には見えない欄を機械が埋めてきたら、保存しない
 
 ## 検証用に出す
 
@@ -151,10 +165,10 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 1. ログインする：`npx cf auth login --device`
 2. D1 を作る：`npx cf d1 create --name beer-link-staging --primary-location-hint apac`。出てきた id を `src/lib/cloudflare-resources.ts` の `D1_IDS.staging` に書く
 3. Access のアプリを作る（まだなければ）：Zero Trust → Access controls → Applications → Add an application → Self-hosted。ドメインは `staging.beer-link.com`（パスは空。サイト全体を閉じる）。許可するのは自分のメールアドレスだけ。アプリの Additional settings の AUD と、チームのドメイン（`https://tsubakizz.cloudflareaccess.com`。チーム名はアカウントに 1 つで、kiyo-chihiro と同じ）を、`ACCESS.staging` に書く
-4. 表を作り、マスターデータを入れる：`node scripts/db.ts seed --staging`
+4. 表を作り、マスターデータを入れる：`node scripts/db.ts seed --staging`。secret（[メール](#メール)）を入れる
 5. `dip check`・`dip test`・`dip e2e` を通す（`dip bash` の外で）
 6. デプロイする：`npm run deploy:staging`。**旧 Next.js 版の検証用（同じ名前の Worker）が、これで入れ替わる**
-7. `https://staging.beer-link.com/healthz` を開き、Access のログインのあとに `{"stage":"staging","db":"ok","media":"ok"}` が出ればよい。`/` には、D1 から読んだ都道府県の数（47 件）が出る
+7. `https://staging.beer-link.com/healthz` を開き、Access のログインのあとに `{"stage":"staging","db":"ok","media":"ok"}` が出ればよい。`/styles` などの一覧に、D1 のデータが出る
 
 - 3 を書かずに出すと、検証用はどのページも 403 になる（閉じ忘れで開かないようにしてある）。Access のアプリがないままでも、外からは見えない
 - 旧版の検証用に戻したいときは、旧版のコードで、旧版の GitHub Actions を流し直す（旧版の手順は、`staging` への push か、`main` へのプルリクエストで、検証用に出る）
