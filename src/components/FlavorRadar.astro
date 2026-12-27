@@ -1,6 +1,7 @@
 ---
 // 味の特性のレーダーチャート。サーバーで SVG にする（旧版はブラウザの側で recharts が描いていた）。
-// 色と形は旧版に合わせてある。数字は、同じページの表（味の特性の棒）にも文字で出す。
+// 色と形は、本番で実際に描かれているもの（旧版）に合わせてある（数値は src/lib/radar.ts の頭）。
+// 旧版にあった、開いたときに広がる動きはない。数字は、同じページの表（味の特性の棒）にも文字で出す。
 import { FLAVOR_MAX, FLAVORS, type FlavorValues } from "#/lib/flavors.ts";
 import { radar } from "#/lib/radar.ts";
 
@@ -10,11 +11,15 @@ type Props = {
   size?: number;
 };
 
+/** 目盛りの多角形を描く値。旧版（recharts）が描いていたのと同じ、2・4 と、いちばん外 */
+const RING_VALUES = [2, 4, FLAVOR_MAX];
+
 const { values, size = 280 } = Astro.props;
 const chart = radar(
   FLAVORS.map(({ key, label }) => ({ label, value: values[key] })),
   size,
   FLAVOR_MAX,
+  RING_VALUES,
 );
 const summary = FLAVORS.map(({ key, label }) => `${label} ${values[key] ?? "-"}`).join("、");
 ---
@@ -30,10 +35,10 @@ const summary = FLAVORS.map(({ key, label }) => `${label} ${values[key] ?? "-"}`
 >
   {chart.rings.map((points) => <polygon points={points} fill="none" stroke="#e5e7eb" />)}
   {chart.axes.map((axis) => <line x1={chart.center.x} y1={chart.center.y} x2={axis.end.x} y2={axis.end.y} stroke="#e5e7eb" />)}
-  <polygon points={chart.shape} fill="#f59e0b" fill-opacity="0.5" stroke="#d97706" stroke-width="2" stroke-linejoin="round"></polygon>
+  <polygon points={chart.shape} fill="#f59e0b" fill-opacity="0.5" stroke="#d97706" stroke-width="2"></polygon>
   {
     chart.axes.map((axis) => (
-      <text x={axis.labelAt.x} y={axis.labelAt.y} text-anchor={axis.anchor} dominant-baseline="central" font-size="14" fill="#6b7280">
+      <text x={axis.labelAt.x} y={axis.labelAt.y} dy={axis.dy} text-anchor={axis.anchor} font-size="14" fill="#6b7280">
         {axis.label}
       </text>
     ))

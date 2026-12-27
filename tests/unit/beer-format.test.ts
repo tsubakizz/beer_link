@@ -46,11 +46,11 @@ describe("レーダーチャート", () => {
     { label: "香り", value: 5 },
     { label: "酸味", value: 5 },
   ];
-  const chart = radar(values, 200, 5);
+  const chart = radar(values, 200, 5, [2, 4, 5]);
 
-  it("1 つ目の軸は真上。外側の半径は、枠の 70%", () => {
+  it("1 つ目の軸は真上。外側の半径は、枠から周りの余白（5px ずつ）を引いた残りの 70%", () => {
     expect(chart.center).toEqual({ x: 100, y: 100 });
-    expect(chart.axes[0]?.end).toEqual({ x: 100, y: 30 });
+    expect(chart.axes[0]?.end).toEqual({ x: 100, y: 33.5 });
     expect(chart.axes[0]?.anchor).toBe("middle");
   });
 
@@ -63,13 +63,39 @@ describe("レーダーチャート", () => {
 
   it("値がいちばん上なら軸の先、0 と空は真ん中", () => {
     const points = chart.shape.split(" ");
-    expect(points[0]).toBe("100,30");
+    expect(points[0]).toBe("100,33.5");
     expect(points[1]).toBe("100,100");
     expect(points[2]).toBe("100,100");
   });
 
-  it("目盛りは 4 つ。いちばん外は、軸の先を通る", () => {
-    expect(chart.rings).toHaveLength(4);
-    expect(chart.rings[3]?.split(" ")[0]).toBe("100,30");
+  it("目盛りは、渡した値の所に描く。いちばん外は、軸の先を通る", () => {
+    expect(chart.rings).toHaveLength(3);
+    expect(chart.rings[0]?.split(" ")[0]).toBe("100,73.4");
+    expect(chart.rings[2]?.split(" ")[0]).toBe("100,33.5");
+  });
+
+  it("名前は、軸の先から 8px 外。真上は点の上、下側は点の下、横は点の高さの真ん中に置く", () => {
+    expect(chart.axes[0]?.labelAt).toEqual({ x: 100, y: 25.5 });
+    expect(chart.axes.map((axis) => axis.dy)).toEqual(["0", "0.355em", "0.71em", "0.71em", "0.355em"]);
+  });
+
+  it("280px の枠では、本番の旧版（recharts）が描いていた形と同じ数値になる", () => {
+    // 2026-12-28 に、本番の /styles/43 の SVG から読んだ値（小数 2 桁に丸めた）
+    const real = radar(values, 280, 5, [2, 4, 5]);
+    expect(real.axes.map((axis) => axis.end)).toEqual([
+      { x: 140, y: 45.5 },
+      { x: 229.87, y: 110.8 },
+      { x: 195.55, y: 216.45 },
+      { x: 84.45, y: 216.45 },
+      { x: 50.13, y: 110.8 },
+    ]);
+    expect(real.axes.map((axis) => axis.labelAt)).toEqual([
+      { x: 140, y: 37.5 },
+      { x: 237.48, y: 108.33 },
+      { x: 200.25, y: 222.92 },
+      { x: 79.75, y: 222.92 },
+      { x: 42.52, y: 108.33 },
+    ]);
+    expect(real.rings.map((ring) => ring.split(" ")[0])).toEqual(["140,102.2", "140,64.4", "140,45.5"]);
   });
 });
