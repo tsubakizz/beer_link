@@ -1,0 +1,164 @@
+---
+// 管理画面の、ブルワリーのフォーム（新規作成・編集）。欄と文言は旧版（BreweryForm.tsx）と同じ。
+// 旧版との違い：公式ショップの欄と、状態の欄を足した。画像の参照元 URL の欄は外した
+// （ロゴは、公式サイトから取ってこない。使ってよいと確かめたものだけを上げる。プランの §7）。
+import Field from "#/components/admin/Field.astro";
+import FormActions from "#/components/admin/FormActions.astro";
+import StatusFieldset from "#/components/admin/StatusFieldset.astro";
+import ImageField from "#/components/ImageField.astro";
+import { ADDRESS_MAX, type BreweryFormValues } from "#/lib/admin-forms.ts";
+import type { Submitter } from "#/lib/db/admin.ts";
+import type { Prefecture } from "#/lib/db/schema/prefectures.ts";
+import { SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
+
+type Props = {
+  action: string;
+  values: BreweryFormValues;
+  error: string | null;
+  prefectures: Array<Prefecture>;
+  submitLabel: "作成" | "保存";
+  /** いま付いている画像（編集のとき） */
+  currentImageKey?: string | null;
+  /** 申請した会員（編集のとき） */
+  submitter?: Submitter | null;
+  /** いま保存されている状態が、未確認か（編集のとき） */
+  pending?: boolean;
+};
+
+const { action, values, error, prefectures, submitLabel, currentImageKey, submitter, pending } = Astro.props;
+const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを入力";
+---
+
+<form method="post" action={action} enctype="multipart/form-data" class="space-y-6 max-w-3xl">
+  {
+    error && (
+      <div class="alert alert-error" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">基本情報</legend>
+
+    <div class="space-y-4">
+      <Field
+        id="brewery-name"
+        name="name"
+        label="ブルワリー名 *"
+        value={values.name}
+        placeholder="例: よなよなエール醸造所"
+        maxlength={SUBMIT_NAME_MAX}
+        required
+      />
+
+      <div>
+        <label for="brewery-prefecture" class="label">
+          <span class="text-base label-text">都道府県</span>
+        </label>
+        <select id="brewery-prefecture" name="prefecture_id" class="w-full select select-bordered">
+          <option value="">選択しない</option>
+          {
+            prefectures.map((prefecture) => (
+              <option value={prefecture.id} selected={String(prefecture.id) === values.prefectureId}>
+                {prefecture.name}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      <Field
+        id="brewery-address"
+        name="address"
+        label="住所（都道府県以降）"
+        value={values.address}
+        maxlength={ADDRESS_MAX}
+        placeholder="渋谷区恵比寿南1-1-1"
+        help="都道府県は上で選択してください。表示時に自動で結合されます。"
+      />
+      <Field
+        id="brewery-website-url"
+        name="website_url"
+        type="url"
+        label="公式サイト URL"
+        value={values.websiteUrl}
+        placeholder="https://..."
+        help="詳細ページに「Website」として表示されます"
+      />
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">説明</legend>
+
+    <div class="space-y-4">
+      <Field
+        id="brewery-short-description"
+        name="short_description"
+        label="短い説明"
+        value={values.shortDescription}
+        maxlength={SHORT_DESCRIPTION_MAX}
+        placeholder="一覧ページやOGPに表示される短い説明..."
+        help={`一覧・メタデータ用、${SHORT_DESCRIPTION_MAX}文字以内`}
+      />
+      <Field id="brewery-description" name="description" label="詳細説明" value={values.description} rows={4} placeholder="ブルワリーの詳細説明を入力..." />
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">画像</legend>
+
+    <div class="space-y-4">
+      <ImageField name="image" currentKey={currentImageKey} removeName="remove_image" />
+      <p class="text-sm text-base-content/60">ロゴは、公式サイトから取らず、使ってよいと確かめたものだけを上げてください。</p>
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">購入リンク</legend>
+
+    <div class="space-y-4">
+      <Field
+        id="brewery-official-shop-url"
+        name="official_shop_url"
+        type="url"
+        label="公式ショップ URL"
+        value={values.officialShopUrl}
+        placeholder="https://..."
+        help="詳細ページの「このブルワリーのビールを購入」に、「公式ショップ」ボタンとして表示されます"
+      />
+      <Field
+        id="brewery-amazon-url"
+        name="amazon_url"
+        type="url"
+        label="Amazon URL"
+        value={values.amazonUrl}
+        placeholder="https://www.amazon.co.jp/..."
+        help={AFFILIATE_HELP}
+      />
+      <Field
+        id="brewery-rakuten-url"
+        name="rakuten_url"
+        type="url"
+        label="楽天 URL"
+        value={values.rakutenUrl}
+        placeholder="https://item.rakuten.co.jp/..."
+        help={AFFILIATE_HELP}
+      />
+      <Field
+        id="brewery-other-shop-url"
+        name="other_shop_url"
+        type="url"
+        label="その他のサイト URL"
+        value={values.otherShopUrl}
+        placeholder="https://..."
+      />
+    </div>
+  </fieldset>
+
+  <StatusFieldset idPrefix="brewery" value={values.status} submitter={submitter} />
+
+  <FormActions cancelHref="/admin/breweries" submitLabel={submitLabel} pending={pending} />
+</form>

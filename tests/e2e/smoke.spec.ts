@@ -44,7 +44,7 @@ test("管理画面は、手元では Access なしで開き、どこにも残さ
   expect(response?.status()).toBe(200);
   expect(response?.headers()["cache-control"]).toBe("no-store");
   expect(response?.headers()["x-robots-tag"]).toBe("noindex");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("管理画面");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ダッシュボード");
   await expect(page.getByTestId("admin-user")).toHaveText("local@localhost");
 });
 

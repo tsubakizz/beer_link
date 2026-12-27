@@ -1,7 +1,7 @@
 // 画面のテスト（dip e2e）用の見本データ。作りもの。node scripts/db.ts sample で、手元の D1 に入れる。
 // 何度入れても同じ結果になる。画面のテストは、ここにある数や名前を当てにしてよい。
 
-import { isNotNull, like, notInArray } from "drizzle-orm";
+import { like, notInArray } from "drizzle-orm";
 import {
   accounts,
   beerFavorites,
@@ -63,9 +63,17 @@ export const E2E_EMAIL_PREFIX = "e2e-";
 /** 見本のレビューの番号。これ以外のレビューは、画面のテストが作ったもの */
 const SAMPLE_REVIEW_IDS = [1, 2];
 
-/** 見本のビールの番号（申請中のものも含む）。これ以外は、画面のテストが申請したもの */
+/** 見本のビールの番号（申請中のものも含む）。これ以外は、画面のテストが作ったもの（申請したもの、管理画面から足したもの） */
 const SAMPLE_BEER_IDS = [1, 2, 3, 4, 5];
 const SAMPLE_BREWERY_IDS = [1, 2, 3, 4];
+
+/** 「その他」のスタイル（スタイルが一覧にないビールのための入れ物）の番号 */
+const OTHER_STYLE_ID = 100;
+
+/** 見本のスタイルの番号（「その他」も含む）と、その別名・関係の番号 */
+const SAMPLE_STYLE_IDS = [...Array.from({ length: SAMPLE_STYLE_COUNT }, (_, index) => index + 1), OTHER_STYLE_ID];
+const SAMPLE_OTHER_NAME_IDS = [1];
+const SAMPLE_RELATION_IDS = [1, 2, 3];
 
 export function sampleStatements(): Array<Statement> {
   // 前の回の画面のテストが作ったものを消す（毎回、同じ状態から始める）。参照している側から先に消す
@@ -76,8 +84,10 @@ export function sampleStatements(): Array<Statement> {
     toStatement(sqlBuilder.delete(beerStyleRequests)),
     toStatement(sqlBuilder.delete(beers).where(notInArray(beers.id, SAMPLE_BEER_IDS))),
     toStatement(sqlBuilder.delete(breweries).where(notInArray(breweries.id, SAMPLE_BREWERY_IDS))),
-    // 見本のスタイルには、申請した会員がいない
-    toStatement(sqlBuilder.delete(beerStyles).where(isNotNull(beerStyles.submittedBy))),
+    // 消すスタイルの別名と関係は、スタイルと一緒に消える。見本のスタイルに足されたものは、ここで消す
+    toStatement(sqlBuilder.delete(beerStyleOtherNames).where(notInArray(beerStyleOtherNames.id, SAMPLE_OTHER_NAME_IDS))),
+    toStatement(sqlBuilder.delete(beerStyleRelations).where(notInArray(beerStyleRelations.id, SAMPLE_RELATION_IDS))),
+    toStatement(sqlBuilder.delete(beerStyles).where(notInArray(beerStyles.id, SAMPLE_STYLE_IDS))),
     toStatement(sqlBuilder.delete(sessions)),
     toStatement(sqlBuilder.delete(accounts)),
     toStatement(sqlBuilder.delete(verifications)),
@@ -152,7 +162,7 @@ export function sampleStatements(): Array<Statement> {
     })),
     // スタイルが一覧にないビールのための入れ物。スタイルの一覧には出ない（SAMPLE_STYLE_COUNT に数えない）
     {
-      id: 100,
+      id: OTHER_STYLE_ID,
       name: "その他",
       shortDescription: null,
       description: null,
@@ -305,7 +315,7 @@ export function sampleStatements(): Array<Statement> {
       shortDescription: null,
       description: null,
       breweryId: 3,
-      styleId: 100,
+      styleId: OTHER_STYLE_ID,
       customStyleText: SAMPLE_OTHER_STYLE_BEER.customStyleText,
       abv: null,
       ibu: null,

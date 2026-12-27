@@ -1,0 +1,15 @@
+---
+// 状態（未確認・確認済み・却下）の印。
+import { STATUS_BADGES, STATUS_LABELS } from "#/lib/admin.ts";
+import type { ReviewStatus } from "#/lib/db/schema/columns.ts";
+
+type Props = {
+  status: ReviewStatus;
+  /** ほかの欄に添える小さな印なら xs */
+  size?: "sm" | "xs";
+};
+
+const { status, size = "sm" } = Astro.props;
+---
+
+<span class:list={["badge whitespace-nowrap", size === "xs" ? "badge-xs" : "badge-sm", STATUS_BADGES[status]]}>{STATUS_LABELS[status]}</span>

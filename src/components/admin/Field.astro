@@ -1,0 +1,48 @@
+---
+// 管理画面のフォームの欄 1 つ（見出し・入力・補足）。rows を書くと、複数行の欄になる。
+type Props = {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  type?: "text" | "url" | "number";
+  placeholder?: string;
+  /** 欄の下に出す補足 */
+  help?: string;
+  required?: boolean;
+  maxlength?: number;
+  min?: number;
+  max?: number;
+  step?: string;
+  /** 複数行の欄の行数 */
+  rows?: number;
+};
+
+const { id, name, label, value, type = "text", placeholder, help, required = false, maxlength, min, max, step, rows } = Astro.props;
+---
+
+<div>
+  <label for={id} class="label">
+    <span class="text-base label-text">{label}</span>
+  </label>
+  {
+    rows ? (
+      <textarea id={id} name={name} class="w-full textarea textarea-bordered" rows={rows} placeholder={placeholder} maxlength={maxlength} required={required}>{value}</textarea>
+    ) : (
+      <input
+        id={id}
+        type={type}
+        name={name}
+        value={value}
+        class="w-full input input-bordered"
+        placeholder={placeholder}
+        required={required}
+        maxlength={maxlength}
+        min={min}
+        max={max}
+        step={step}
+      />
+    )
+  }
+  {help && <p class="text-sm text-base-content/60 mt-1">{help}</p>}
+</div>

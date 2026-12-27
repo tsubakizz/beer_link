@@ -11,7 +11,7 @@ import {
   parseBeerFilters,
   structuredBeerPath,
 } from "#/lib/beer-filters.ts";
-import { formatDate } from "#/lib/beer-format.ts";
+import { formatDate, formatDateTime } from "#/lib/beer-format.ts";
 
 const parse = (query: string) => parseBeerFilters(new URLSearchParams(query));
 const redirect = (query: string) => beerListRedirect(new URLSearchParams(query));
@@ -129,5 +129,11 @@ describe("日付", () => {
   it("日本の時刻で、年月日にする", () => {
     expect(formatDate(new Date("2025-01-02T03:04:05Z"))).toBe("2025年1月2日");
     expect(formatDate(new Date("2025-01-02T15:00:00Z"))).toBe("2025年1月3日");
+  });
+
+  it("日本の時刻で、年月日と時刻にする（24 時間）", () => {
+    expect(formatDateTime(new Date("2025-01-02T03:04:05Z"))).toBe("2025年1月2日 12:04");
+    expect(formatDateTime(new Date("2025-01-02T15:00:00Z"))).toBe("2025年1月3日 00:00");
+    expect(formatDateTime(new Date("2025-01-02T23:59:59Z"))).toBe("2025年1月3日 08:59");
   });
 });

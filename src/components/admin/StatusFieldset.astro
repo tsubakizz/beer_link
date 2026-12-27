@@ -1,0 +1,46 @@
+---
+// 管理画面のフォームの「状態」の欄。旧版になかった（旧版は、一覧の「確認」で確認済みにするだけ。却下にできたのは、メニューにない申請の画面から、ビールだけ）。
+// 申請されたものなら、申請した会員も出す。
+import { STATUS_LABELS } from "#/lib/admin.ts";
+import type { Submitter } from "#/lib/db/admin.ts";
+import { REVIEW_STATUSES } from "#/lib/db/schema/columns.ts";
+
+type Props = {
+  /** 欄の id の頭（beer・brewery・style） */
+  idPrefix: string;
+  value: string;
+  submitter?: Submitter | null;
+};
+
+const { idPrefix, value, submitter } = Astro.props;
+---
+
+<fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+  <legend class="fieldset-legend">状態</legend>
+
+  <div class="space-y-4">
+    <div>
+      <label for={`${idPrefix}-status`} class="label">
+        <span class="text-base label-text">状態</span>
+      </label>
+      <select id={`${idPrefix}-status`} name="status" class="w-full select select-bordered">
+        {
+          REVIEW_STATUSES.map((status) => (
+            <option value={status} selected={status === value}>
+              {STATUS_LABELS[status]}
+            </option>
+          ))
+        }
+      </select>
+      <p class="text-sm text-base-content/60 mt-1">公開のページに出るのは「確認済み」のものだけです。</p>
+    </div>
+
+    {
+      submitter && (
+        <p class="text-sm" data-testid="submitter">
+          申請した会員：{submitter.displayName || "（表示名なし）"}（{submitter.email}）
+        </p>
+      )
+    }
+  </div>
+</fieldset>

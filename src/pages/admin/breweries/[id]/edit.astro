@@ -1,0 +1,53 @@
+---
+// 管理画面：ブルワリーを直す。申請されたもの（未確認）は名前しかないので、ここで中身を足してから、確認済みにする。
+import { env } from "cloudflare:workers";
+import BreweryForm from "#/components/admin/BreweryForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { saveWithImage } from "#/lib/admin-actions.ts";
+import { breweryFormValues, parseBreweryForm, readBreweryFormValues } from "#/lib/admin-forms.ts";
+import { getAdminBrewery, updateAdminBrewery } from "#/lib/db/admin-breweries.ts";
+import { listPrefectures } from "#/lib/db/prefectures.ts";
+import { positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/breweries";
+const database = db();
+const id = positiveId(Astro.params.id);
+const found = id === null ? null : await getAdminBrewery(database, id);
+if (!found) {
+  return Astro.rewrite("/404");
+}
+const { brewery, submitter } = found;
+let values = breweryFormValues(brewery);
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  values = readBreweryFormValues(form);
+  const parsed = parseBreweryForm(values);
+  const result = parsed.ok
+    ? await saveWithImage(form, env.MEDIA, "breweries", brewery.imageKey, (imageKey) => updateAdminBrewery(database, brewery.id, parsed.input, imageKey))
+    : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+
+const prefectures = await listPrefectures(database);
+---
+
+<AdminLayout title="ブルワリーを編集" trail={[{ label: "ブルワリー管理", href: LIST }, { label: "編集" }]}>
+  <h1 class="text-3xl font-bold mb-8">ブルワリーを編集</h1>
+  <BreweryForm
+    action={`${LIST}/${brewery.id}/edit`}
+    values={values}
+    error={error}
+    prefectures={prefectures}
+    submitLabel="保存"
+    currentImageKey={brewery.imageKey}
+    submitter={submitter}
+    pending={brewery.status === "pending"}
+  />
+</AdminLayout>

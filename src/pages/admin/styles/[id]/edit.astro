@@ -1,0 +1,43 @@
+---
+// 管理画面：ビアスタイルを直す。申請されたもの（未確認）は名前しかないので、ここで中身を足してから、確認済みにする。
+import StyleForm from "#/components/admin/StyleForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { parseStyleForm, readStyleFormValues, styleFormValues } from "#/lib/admin-forms.ts";
+import { getAdminStyle, updateAdminStyle } from "#/lib/db/admin-styles.ts";
+import { positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/styles";
+const database = db();
+const id = positiveId(Astro.params.id);
+const found = id === null ? null : await getAdminStyle(database, id);
+if (!found) {
+  return Astro.rewrite("/404");
+}
+const { style, otherNames, submitter } = found;
+let values = styleFormValues(style, otherNames);
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  values = readStyleFormValues(await Astro.request.formData());
+  const parsed = parseStyleForm(values);
+  const result = parsed.ok ? await updateAdminStyle(database, style.id, parsed.input) : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+---
+
+<AdminLayout title="スタイルを編集" trail={[{ label: "スタイル管理", href: LIST }, { label: "編集" }]}>
+  <h1 class="text-3xl font-bold mb-8">スタイルを編集</h1>
+  <StyleForm
+    action={`${LIST}/${style.id}/edit`}
+    values={values}
+    error={error}
+    submitLabel="保存"
+    submitter={submitter}
+    pending={style.status === "pending"}
+  />
+</AdminLayout>

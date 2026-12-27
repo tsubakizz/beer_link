@@ -17,11 +17,11 @@ export const EMPTY_BEER_SUBMIT: BeerSubmitValues = { name: "", breweryId: "", st
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
-// 改行やタブなど、名前に入るはずのない文字（1 行の欄からは入らないが、作られた送信には入れられる）
-const CONTROL = /[\u0000-\u001f\u007f]/;
+/** 改行やタブなど、名前に入るはずのない文字（1 行の欄からは入らないが、作られた送信には入れられる） */
+export const CONTROL = /[\u0000-\u001f\u007f]/;
 
-/** 名前を確かめる。label は「ビール名」など */
-function checkName(name: string, label: string): string | null {
+/** 名前を確かめる。label は「ビール名」など。不備があれば、その文言。管理画面のフォーム（src/lib/admin-forms.ts）も使う */
+export function checkName(name: string, label: string): string | null {
   if (!name) {
     return `${label}を入力してください`;
   }

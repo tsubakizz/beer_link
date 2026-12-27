@@ -94,11 +94,11 @@ src/
 │   ├── submit/             # 申請（ビール・ブルワリー・スタイルの追加）
 │   ├── api/auth/callback/  # Google から帰ってくる所（Better Auth の入り口で、開けているのはここだけ）
 │   ├── sitemap.xml.ts robots.txt.ts
-│   ├── admin/              # 管理画面（Access で閉じる）
+│   ├── admin/              # 管理画面（Access で閉じる）。ダッシュボード、beers/ breweries/ styles/（一覧・new・[id]/edit）、contacts/
 │   ├── media/              # 手元と検証用で、R2 の画像を配る道
 │   └── healthz.ts          # D1・R2 につながっているかの確認
-├── layouts/                # ページの枠（head・ヘッダー・フッター）
-├── components/             # ページの部品（.astro）
+├── layouts/                # ページの枠（head・ヘッダー・フッター）。管理画面は AdminLayout.astro
+├── components/             # ページの部品（.astro）。管理画面だけで使うものは admin/
 ├── styles/                 # Tailwind + DaisyUI
 ├── middleware.ts           # Access で閉じている所の入り口と、ログインしている会員の読み出し（Astro.locals.user）
 └── lib/
@@ -108,6 +108,7 @@ src/
     ├── login.ts login-flow.ts  # ログインの画面の進め方、入力の確かめ、戻り先、コードのメール
     ├── member-page.ts      # 会員だけのページの入り口（memberOrRedirect）
     ├── *-form.ts           # フォームの入力の確かめ（レビュー、プロフィール、申請）
+    ├── admin.ts admin-forms.ts admin-actions.ts  # 管理画面：メニューと状態の名前・絞り込み、フォームの入力の確かめ、一覧のボタンと画像つきの保存
     ├── uploads.ts          # 会員が上げる画像の確かめと、R2 への保存
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
@@ -119,7 +120,8 @@ src/
         ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
         ├── client.ts       # DB接続（createDb）
         ├── master.ts       # マスターデータ
-        └── *.ts            # テーブルごとの読み書き
+        ├── admin.ts admin-*.ts  # 管理画面からの読み書き（状態にかかわらず全部を読む）
+        └── *.ts            # テーブルごとの読み書き（公開のページと会員の機能）
 migrations/                 # D1 のマイグレーション（定義から作る。手で直さない）
 scripts/db.ts               # D1 の準備（generate / migrate / seed）
 tests/
@@ -212,12 +214,22 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 手元のログインのコードは `000000`（メールは送らない）
 - 会員が足すもの（申請）は、`status` を `pending`、`submitted_by` をその会員にして入れる（`src/lib/db/submissions.ts`）。公開のページに出るのは、管理画面で `approved` にしたあと。申請中のものを人に見せるのは、申請した本人にだけ（フォームの選択肢）
 
+### 管理画面
+
+- 入れるかどうかは Access が決める。`src/middleware.ts` が Access の JWT を確かめてから通すので、ページの側で管理者の判定を書かない（会員の `role` も見ない）
+- ページの枠は `AdminLayout.astro`（`noindex`）。部品は `src/components/admin/`
+- 読み書きは `src/lib/db/admin*.ts`。公開のページ用の関数（`db/beers.ts` など。公開のものだけを返す）を、管理画面から使い回さない。逆も同じ
+- 書き込みは、会員の機能と同じ形（フォームの POST → 済んだら 303、不備は 400 で同じ画面）。一覧の行のボタン（確認・削除）は `runRowAction()`、画像つきの保存は `saveWithImage()`（`src/lib/admin-actions.ts`）
+- フォームの入力の確かめは `src/lib/admin-forms.ts`。欄を足したら、ここと、DB の関数と、フォームの部品の 3 か所をそろえる
+- 名前の重なりは、表の制約（UNIQUE）に任せる。作るときは `onConflictDoNothing()` で入らなかったことを見て、直すときはエラーを見分ける（`isUniqueError`）。スタイルの名前と別名の重なりだけは、表をまたぐので、先に調べる（`nameConflict`）
+- 消せないもの（レビューの付いたビールなど）は、外部キーのエラーを見分ける（`isForeignKeyError`）。先に数えてから消す書き方にしない（数えたあとに足されると、すり抜ける）
+- 「その他」のスタイル（`OTHER_STYLE_NAME`）は、名前と状態を変えさせず、消させない
+
 ### その他の規約
 
 - import は相対パス（`../lib/site.ts`）で書かず、`#/`（`src/`）と `#tests/`（`tests/`）で書く
 - DB を読む関数（`src/lib/db/*.ts`）は、`Db`（`createDb` の戻り値）を引数で受け取る。ページからは `db()`（`src/lib/runtime.ts`）を渡す
 - binding（`env.DB` など）は `import { env } from "cloudflare:workers"` で読む。Cloudflare 上の名前や id は `src/lib/cloudflare-resources.ts` に書く
-- 管理画面（`/admin` 以下）は、`src/middleware.ts` が Access の JWT を確かめてから通す。ページの側で管理者の判定を書かない
 - D1 は、1 つの文に渡せる値が 100 個まで。番号の並びを `inArray()` に渡すのは、数が決まっているとき（1 ページ分など）だけにして、それ以外は副問い合わせで絞る
 - 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
 

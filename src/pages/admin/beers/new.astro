@@ -1,0 +1,36 @@
+---
+// 管理画面：ビールを新しく作る。管理画面から足すものは、はじめから確認済み（公開）。
+import { env } from "cloudflare:workers";
+import BeerForm from "#/components/admin/BeerForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { saveWithImage } from "#/lib/admin-actions.ts";
+import { EMPTY_BEER_FORM, parseBeerForm, readBeerFormValues } from "#/lib/admin-forms.ts";
+import { createAdminBeer, listBeerFormOptions } from "#/lib/db/admin-beers.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/beers";
+const database = db();
+let values = EMPTY_BEER_FORM;
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  values = readBeerFormValues(form);
+  const parsed = parseBeerForm(values);
+  const result = parsed.ok
+    ? await saveWithImage(form, env.MEDIA, "beers", null, (imageKey) => createAdminBeer(database, parsed.input, imageKey ?? null))
+    : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+
+const options = await listBeerFormOptions(database);
+---
+
+<AdminLayout title="ビールを新規作成" trail={[{ label: "ビール管理", href: LIST }, { label: "新規作成" }]}>
+  <h1 class="text-3xl font-bold mb-8">ビールを新規作成</h1>
+  <BeerForm action={`${LIST}/new`} values={values} error={error} options={options} submitLabel="作成" />
+</AdminLayout>

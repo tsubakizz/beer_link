@@ -1,0 +1,17 @@
+---
+// ビールのフォーム（申請・管理画面）で、「その他」のスタイルを選んだときだけ、スタイル名の欄を出す。
+// 使い方：スタイルの select に data-other-style="<「その他」の番号>" を、出し入れする欄に data-custom-style を付ける。
+// スクリプトが動かなければ、欄はいつも出ている（「その他」のほかでは、書いても使わない）。
+---
+
+<script>
+  const select = document.querySelector("select[data-other-style]");
+  const field = document.querySelector("[data-custom-style]");
+  if (select instanceof HTMLSelectElement && field instanceof HTMLElement) {
+    const update = () => {
+      field.hidden = !select.dataset.otherStyle || select.value !== select.dataset.otherStyle;
+    };
+    select.addEventListener("change", update);
+    update();
+  }
+</script>

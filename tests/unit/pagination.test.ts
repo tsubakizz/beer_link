@@ -1,7 +1,7 @@
 // 一覧のページ送り（src/lib/pagination.ts）。
 
 import { describe, expect, it } from "vitest";
-import { pageUrl, paginate } from "#/lib/pagination.ts";
+import { lastPage, pageUrl, paginate } from "#/lib/pagination.ts";
 
 describe("ページ送り", () => {
   it("83 件は 3 ページ。1 ページ目は 1-30 件", () => {
@@ -20,6 +20,13 @@ describe("ページ送り", () => {
 
   it("0 件でも 1 ページ", () => {
     expect(paginate(1, 0).totalPages).toBe(1);
+  });
+
+  it("最後のページの番号", () => {
+    expect(lastPage(0)).toBe(1);
+    expect(lastPage(30)).toBe(1);
+    expect(lastPage(31)).toBe(2);
+    expect(lastPage(83)).toBe(3);
   });
 });
 

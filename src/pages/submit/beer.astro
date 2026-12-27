@@ -1,6 +1,7 @@
 ---
 // ビールの追加の申請。ログインが要る。申請中として入り、管理画面で公開にすると、一覧に出る。
 import Breadcrumb from "#/components/Breadcrumb.astro";
+import OtherStyleToggle from "#/components/OtherStyleToggle.astro";
 import SubmitDone from "#/components/SubmitDone.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
@@ -154,17 +155,5 @@ const label = (option: { name: string; pending: boolean }) => (option.pending ? 
       </div>
     </div>
   </div>
+  <OtherStyleToggle />
 </BaseLayout>
-
-<script>
-  // 「その他」のスタイルを選んだときだけ、スタイル名の欄を出す
-  const select = document.querySelector("select[data-other-style]");
-  const field = document.querySelector("[data-custom-style]");
-  if (select instanceof HTMLSelectElement && field instanceof HTMLElement) {
-    const update = () => {
-      field.hidden = !select.dataset.otherStyle || select.value !== select.dataset.otherStyle;
-    };
-    select.addEventListener("change", update);
-    update();
-  }
-</script>

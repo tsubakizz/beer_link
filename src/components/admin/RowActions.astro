@@ -1,0 +1,33 @@
+---
+// 一覧の行のボタン：確認（未確認のものだけ）、編集、削除。確認と削除は、いまの一覧の URL へ POST する
+// （受ける側は src/lib/admin-actions.ts の runRowAction）。削除の前の確かめは、ページに置いた ConfirmSubmit がする。
+import type { ReviewStatus } from "#/lib/db/schema/columns.ts";
+
+type Props = {
+  id: number;
+  status: ReviewStatus;
+  editHref: string;
+};
+
+const { id, status, editHref } = Astro.props;
+---
+
+<div class="flex gap-1">
+  {
+    status === "pending" && (
+      <form method="post">
+        <input type="hidden" name="action" value="approve" />
+        <input type="hidden" name="id" value={id} />
+        <button type="submit" class="btn btn-success btn-xs">
+          確認
+        </button>
+      </form>
+    )
+  }
+  <a href={editHref} class="btn btn-ghost btn-xs">編集</a>
+  <form method="post" data-confirm="本当に削除しますか？この操作は取り消せません。">
+    <input type="hidden" name="action" value="delete" />
+    <input type="hidden" name="id" value={id} />
+    <button type="submit" class="btn btn-error btn-outline btn-xs">削除</button>
+  </form>
+</div>

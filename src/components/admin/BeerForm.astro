@@ -1,0 +1,180 @@
+---
+// 管理画面の、ビールのフォーム（新規作成・編集）。欄と文言は旧版（BeerForm.tsx）と同じ。
+// 旧版との違い：ブルワリーとスタイルは、ふつうの選択欄（旧版は、検索つきの選択欄）。状態の欄を足した。
+import Field from "#/components/admin/Field.astro";
+import FormActions from "#/components/admin/FormActions.astro";
+import StatusFieldset from "#/components/admin/StatusFieldset.astro";
+import ImageField from "#/components/ImageField.astro";
+import OtherStyleToggle from "#/components/OtherStyleToggle.astro";
+import { STATUS_LABELS } from "#/lib/admin.ts";
+import { ABV_SPEC, IBU_SPEC, type BeerFormValues } from "#/lib/admin-forms.ts";
+import type { Submitter } from "#/lib/db/admin.ts";
+import type { BeerFormOptions, FormOption } from "#/lib/db/admin-beers.ts";
+import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
+import { CUSTOM_STYLE_TEXT_MAX } from "#/lib/db/schema/beers.ts";
+import { SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
+
+type Props = {
+  action: string;
+  values: BeerFormValues;
+  error: string | null;
+  options: BeerFormOptions;
+  submitLabel: "作成" | "保存";
+  /** いま付いている画像（編集のとき） */
+  currentImageKey?: string | null;
+  /** 申請した会員（編集のとき） */
+  submitter?: Submitter | null;
+  /** いま保存されている状態が、未確認か（編集のとき） */
+  pending?: boolean;
+};
+
+const { action, values, error, options, submitLabel, currentImageKey, submitter, pending } = Astro.props;
+const otherStyleId = options.styles.find((style) => style.name === OTHER_STYLE_NAME)?.id;
+// 公開でないものには、印を付ける
+const label = (option: FormOption) => (option.status === "approved" ? option.name : `${option.name}（${STATUS_LABELS[option.status]}）`);
+const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを入力";
+---
+
+<form method="post" action={action} enctype="multipart/form-data" class="space-y-6 max-w-3xl">
+  {
+    error && (
+      <div class="alert alert-error" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">基本情報</legend>
+
+    <div class="space-y-4">
+      <Field id="beer-name" name="name" label="ビール名 *" value={values.name} placeholder="例: よなよなエール" maxlength={SUBMIT_NAME_MAX} required />
+
+      <div>
+        <label for="beer-brewery" class="label">
+          <span class="text-base label-text">ブルワリー *</span>
+        </label>
+        <select id="beer-brewery" name="brewery_id" class="w-full select select-bordered" required>
+          <option value="">選択してください</option>
+          {
+            options.breweries.map((brewery) => (
+              <option value={brewery.id} selected={String(brewery.id) === values.breweryId}>
+                {label(brewery)}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="beer-style" class="label">
+          <span class="text-base label-text">スタイル</span>
+        </label>
+        <select id="beer-style" name="style_id" class="w-full select select-bordered" data-other-style={otherStyleId}>
+          <option value="">指定しない</option>
+          {
+            options.styles.map((style) => (
+              <option value={style.id} selected={String(style.id) === values.styleId}>
+                {label(style)}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      {/* 「その他」を選んだときだけ出す（OtherStyleToggle）。「その他」のほかでは、書いても持たない */}
+      <div data-custom-style>
+        <Field
+          id="beer-custom-style"
+          name="custom_style_text"
+          label="スタイル名（任意）"
+          value={values.customStyleText}
+          maxlength={CUSTOM_STYLE_TEXT_MAX}
+          placeholder="例：フルーツサワーエール、スモークドラガー"
+          help="分類が難しいスタイルの場合は入力してください"
+        />
+      </div>
+
+      <Field
+        id="beer-abv"
+        name="abv"
+        type="number"
+        label="ABV (%)"
+        value={values.abv}
+        min={ABV_SPEC.min}
+        max={ABV_SPEC.max}
+        step="0.01"
+        placeholder="5.0"
+        help="アルコール度数"
+      />
+      <Field
+        id="beer-ibu"
+        name="ibu"
+        type="number"
+        label="IBU"
+        value={values.ibu}
+        min={IBU_SPEC.min}
+        max={IBU_SPEC.max}
+        step="1"
+        placeholder="40"
+        help="苦味の指標（International Bitterness Units）"
+      />
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">説明</legend>
+
+    <div class="space-y-4">
+      <Field
+        id="beer-short-description"
+        name="short_description"
+        label="短い説明"
+        value={values.shortDescription}
+        maxlength={SHORT_DESCRIPTION_MAX}
+        placeholder="一覧ページやOGPに表示される短い説明..."
+        help={`一覧・メタデータ用、${SHORT_DESCRIPTION_MAX}文字以内`}
+      />
+      <Field id="beer-description" name="description" label="詳細説明" value={values.description} rows={4} placeholder="ビールの詳細説明を入力..." />
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">画像</legend>
+    <ImageField name="image" currentKey={currentImageKey} removeName="remove_image" />
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">購入リンク</legend>
+
+    <div class="space-y-4">
+      <Field id="beer-official-url" name="official_url" type="url" label="公式サイト URL" value={values.officialUrl} placeholder="https://..." />
+      <Field
+        id="beer-amazon-url"
+        name="amazon_url"
+        type="url"
+        label="Amazon URL"
+        value={values.amazonUrl}
+        placeholder="https://www.amazon.co.jp/..."
+        help={AFFILIATE_HELP}
+      />
+      <Field
+        id="beer-rakuten-url"
+        name="rakuten_url"
+        type="url"
+        label="楽天 URL"
+        value={values.rakutenUrl}
+        placeholder="https://item.rakuten.co.jp/..."
+        help={AFFILIATE_HELP}
+      />
+      <Field id="beer-other-shop-url" name="other_shop_url" type="url" label="その他のサイト URL" value={values.otherShopUrl} placeholder="https://..." />
+    </div>
+  </fieldset>
+
+  <StatusFieldset idPrefix="beer" value={values.status} submitter={submitter} />
+
+  <FormActions cancelHref="/admin/beers" submitLabel={submitLabel} pending={pending} />
+</form>
+
+<OtherStyleToggle />

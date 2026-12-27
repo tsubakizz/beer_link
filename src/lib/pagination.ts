@@ -16,8 +16,13 @@ export type Pagination = {
   endItem: number;
 };
 
+/** 最後のページの番号。1 件もなければ 1 */
+export function lastPage(totalCount: number, perPage: number = ITEMS_PER_PAGE): number {
+  return Math.max(1, Math.ceil(totalCount / perPage));
+}
+
 export function paginate(currentPage: number, totalCount: number, perPage: number = ITEMS_PER_PAGE): Pagination {
-  const totalPages = Math.max(1, Math.ceil(totalCount / perPage));
+  const totalPages = lastPage(totalCount, perPage);
   let start = Math.max(1, currentPage - Math.floor(MAX_VISIBLE / 2));
   const end = Math.min(totalPages, start + MAX_VISIBLE - 1);
   if (end - start + 1 < MAX_VISIBLE) {

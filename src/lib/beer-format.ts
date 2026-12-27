@@ -46,3 +46,13 @@ const DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "
 export function formatDate(date: Date): string {
   return DATE_FORMAT.format(date);
 }
+
+const TIME_PARTS = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Tokyo" });
+
+/** 日付と時刻（「2025年1月2日 12:04」）。日本の時刻で、24 時間で数える。管理画面のお問い合わせに使う */
+export function formatDateTime(date: Date): string {
+  // 区切りや 0 埋めが、動かす場所（Node・Workers）の書式のデータで変わらないように、数字だけを取り出して組み立てる
+  const parts = TIME_PARTS.formatToParts(date);
+  const part = (type: "hour" | "minute") => (parts.find((item) => item.type === type)?.value ?? "").padStart(2, "0");
+  return `${formatDate(date)} ${part("hour")}:${part("minute")}`;
+}

@@ -1,0 +1,79 @@
+---
+// 一覧（ビール・ブルワリー・スタイル）の頭：見出し、新規作成、件数、状態の絞り込み、検索。見た目は旧版と同じ。
+// 旧版になかった「却下」の絞り込みを足した（却下にしたものを、あとから探せるように）。
+import { adminListParams, STATUS_LABELS, type AdminListQuery } from "#/lib/admin.ts";
+import type { StatusCounts } from "#/lib/db/admin.ts";
+import { REVIEW_STATUSES } from "#/lib/db/schema/columns.ts";
+import { withQuery } from "#/lib/query.ts";
+
+type Props = {
+  title: string;
+  /** 一覧のパス（/admin/beers など） */
+  basePath: string;
+  counts: StatusCounts;
+  query: AdminListQuery;
+  searchPlaceholder: string;
+  /** 行のボタン（確認・削除）ができなかったときの理由 */
+  error: string | null;
+};
+
+const { title, basePath, counts, query, searchPlaceholder, error } = Astro.props;
+const tabs = [null, ...REVIEW_STATUSES].map((status) => ({
+  label: status ? STATUS_LABELS[status] : "すべて",
+  href: withQuery(basePath, adminListParams({ status, q: query.q }).toString()),
+  active: status === query.status,
+}));
+---
+
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-3xl font-bold">{title}</h1>
+  <a href={`${basePath}/new`} class="btn btn-primary">新規作成</a>
+</div>
+
+{
+  error && (
+    <div class="alert alert-error mb-6" role="alert">
+      <span>{error}</span>
+    </div>
+  )
+}
+
+<div class="grid grid-cols-3 gap-4 mb-8">
+  <div class="stat bg-base-100 rounded-lg shadow">
+    <div class="stat-title">総数</div>
+    <div class="stat-value text-2xl" data-testid="count-total">{counts.total}</div>
+  </div>
+  <div class="stat bg-base-100 rounded-lg shadow">
+    <div class="stat-title">未確認</div>
+    <div class="stat-value text-2xl text-warning" data-testid="count-pending">{counts.pending}</div>
+  </div>
+  <div class="stat bg-base-100 rounded-lg shadow">
+    <div class="stat-title">確認済み</div>
+    <div class="stat-value text-2xl text-success" data-testid="count-approved">{counts.approved}</div>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-4 mb-6">
+  <nav class="tabs tabs-box" aria-label="状態で絞り込む">
+    {
+      tabs.map((tab) => (
+        <a href={tab.href} class:list={["tab", tab.active && "tab-active"]} aria-current={tab.active ? "page" : undefined}>
+          {tab.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <form method="get" action={basePath} class="flex gap-2 w-full sm:w-auto sm:ml-auto" role="search">
+    {query.status && <input type="hidden" name="status" value={query.status} />}
+    <input
+      type="search"
+      name="q"
+      value={query.q ?? ""}
+      placeholder={searchPlaceholder}
+      aria-label={searchPlaceholder}
+      class="input input-bordered input-sm flex-1 sm:flex-none sm:w-64"
+    />
+    <button type="submit" class="btn btn-sm btn-primary">検索</button>
+  </form>
+</div>

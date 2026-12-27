@@ -1,0 +1,52 @@
+---
+// 管理画面：ビールを直す。申請されたもの（未確認）は、ここで中身を足してから、確認済みにする。
+import { env } from "cloudflare:workers";
+import BeerForm from "#/components/admin/BeerForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { saveWithImage } from "#/lib/admin-actions.ts";
+import { beerFormValues, parseBeerForm, readBeerFormValues } from "#/lib/admin-forms.ts";
+import { getAdminBeer, listBeerFormOptions, updateAdminBeer } from "#/lib/db/admin-beers.ts";
+import { positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/beers";
+const database = db();
+const id = positiveId(Astro.params.id);
+const found = id === null ? null : await getAdminBeer(database, id);
+if (!found) {
+  return Astro.rewrite("/404");
+}
+const { beer, submitter } = found;
+let values = beerFormValues(beer);
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  values = readBeerFormValues(form);
+  const parsed = parseBeerForm(values);
+  const result = parsed.ok
+    ? await saveWithImage(form, env.MEDIA, "beers", beer.imageKey, (imageKey) => updateAdminBeer(database, beer.id, parsed.input, imageKey))
+    : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+
+const options = await listBeerFormOptions(database);
+---
+
+<AdminLayout title="ビールを編集" trail={[{ label: "ビール管理", href: LIST }, { label: "編集" }]}>
+  <h1 class="text-3xl font-bold mb-8">ビールを編集</h1>
+  <BeerForm
+    action={`${LIST}/${beer.id}/edit`}
+    values={values}
+    error={error}
+    options={options}
+    submitLabel="保存"
+    currentImageKey={beer.imageKey}
+    submitter={submitter}
+    pending={beer.status === "pending"}
+  />
+</AdminLayout>
