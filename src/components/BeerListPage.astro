@@ -1,0 +1,92 @@
+---
+// ビールの一覧のページ（枠ごと）。/beers と、専用のページ（/beers/style/<番号> など）で使う。
+// 転送と 404 は、ページの側（frontmatter）で先に済ませておく。
+import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
+import BeerCard from "#/components/BeerCard.astro";
+import BeerFilter from "#/components/BeerFilter.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import Pagination from "#/components/Pagination.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { beerFilterParams, type BeerFilters } from "#/lib/beer-filters.ts";
+import type { BeerFilterOptions, BeerSummary } from "#/lib/db/beers.ts";
+import { pageUrl } from "#/lib/pagination.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+type Props = {
+  heading: string;
+  /** 見出しの下の案内文 */
+  lead: string;
+  description: string;
+  /** ページ送りと canonical の土台 */
+  basePath: string;
+  /** 専用のページなら true（絞り込みは basePath に入っているので、? の後ろには page だけを付ける） */
+  structured?: boolean;
+  /** パンくずの最後の項目。書かなければ「ビール」で終わる */
+  crumb?: string;
+  /** 見出しの下のボタン（「◯◯について詳しく見る →」など） */
+  link?: { href: string; label: string };
+  /** 件数の横に出す言葉。絞り込みがなければ書かない */
+  filterNote?: string;
+  noindex?: boolean;
+  filters: BeerFilters;
+  beers: Array<BeerSummary>;
+  totalCount: number;
+  options: BeerFilterOptions;
+};
+
+const { heading, lead, description, basePath, structured = false, crumb, link, filterNote, noindex, filters, beers, totalCount, options } =
+  Astro.props;
+const params = structured ? new URLSearchParams() : beerFilterParams(filters);
+---
+
+<BaseLayout
+  title={pageTitle(filters.page > 1 ? `${heading}（${filters.page}ページ目）` : heading)}
+  description={description}
+  canonicalPath={pageUrl(basePath, params, filters.page)}
+  noindex={noindex}
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={crumb ? [{ label: "ビール", href: "/beers" }, { label: crumb }] : [{ label: "ビール" }]} />
+
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold mb-4">{heading}</h1>
+      <p class:list={["text-lg text-base-content/70 max-w-2xl mx-auto", link && "mb-4"]}>{lead}</p>
+      {
+        link && (
+          <a href={link.href} class="btn btn-outline btn-sm">
+            {link.label}
+          </a>
+        )
+      }
+    </div>
+
+    <BeerFilter options={options} conditions={filters} />
+
+    <div class="mb-6 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="badge badge-lg badge-primary" data-testid="total-count">全{totalCount}件</span>
+        {filterNote && <span class="text-sm text-base-content/60">{filterNote}</span>}
+      </div>
+      <AuthRequiredLink href="/submit/beer" class="btn btn-primary btn-sm">+ ビールを追加</AuthRequiredLink>
+    </div>
+
+    {
+      beers.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {beers.map((beer) => (
+            <BeerCard beer={beer} />
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-20">
+          <div class="text-6xl mb-4">🍺</div>
+          <p class="text-lg text-base-content/60">
+            {filterNote ? "条件に合うビールが見つかりませんでした" : "ビールがまだ登録されていません"}
+          </p>
+        </div>
+      )
+    }
+
+    <Pagination currentPage={filters.page} totalCount={totalCount} basePath={basePath} params={params} />
+  </div>
+</BaseLayout>

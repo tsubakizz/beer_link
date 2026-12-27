@@ -1,0 +1,28 @@
+---
+// 味の特性の棒（レビューのカードに出す小さなもの）。書かれていない味は出さない。
+import { FLAVOR_MAX, FLAVORS, type FlavorValues } from "#/lib/flavors.ts";
+
+type Props = {
+  values: FlavorValues;
+};
+
+const { values } = Astro.props;
+const rows = FLAVORS.flatMap(({ key, label }) => {
+  const value = values[key];
+  return value ? [{ label, value }] : [];
+});
+---
+
+{
+  rows.length > 0 && (
+    <div class="max-w-sm space-y-1">
+      {rows.map((row) => (
+        <div class="flex items-center gap-2">
+          <span class="text-xs w-12 shrink-0">{row.label}</span>
+          <progress class="progress progress-primary flex-1 h-2" value={row.value} max={FLAVOR_MAX} aria-label={row.label} />
+          <span class="text-xs w-4 text-right">{row.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}

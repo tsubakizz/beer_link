@@ -1,0 +1,47 @@
+---
+// ブルワリーごとのビールの一覧。ビールがなければ 404。
+import BeerListPage from "#/components/BeerListPage.astro";
+import { NO_BEER_CONDITIONS } from "#/lib/beer-filters.ts";
+import { listBeerFilterOptions, listBeers, getPublishedBreweryName } from "#/lib/db/beers.ts";
+import { paginate } from "#/lib/pagination.ts";
+import { pageNumber, pageOnlyRedirect, positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+import { SITE_NAME } from "#/lib/site.ts";
+
+const database = db();
+const breweryId = positiveId(Astro.params.id);
+const name = breweryId === null ? null : await getPublishedBreweryName(database, breweryId);
+if (breweryId === null || name === null) {
+  return Astro.rewrite("/404");
+}
+const basePath = `/beers/brewery/${breweryId}`;
+const condition = { breweryId };
+
+const destination = pageOnlyRedirect(basePath, Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = { ...NO_BEER_CONDITIONS, ...condition, page: pageNumber(Astro.url.searchParams.get("page")) };
+const { beers, totalCount } = await listBeers(database, filters);
+if (totalCount === 0 || filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const options = await listBeerFilterOptions(database);
+---
+
+<BeerListPage
+  heading={`${name}のビール一覧`}
+  lead={`${name}が醸造するクラフトビールを探索しよう。`}
+  description={`${name}が醸造するクラフトビール一覧。${SITE_NAME}で${name}のビールを見つけよう。`}
+  crumb={name}
+  link={{ href: `/breweries/${breweryId}`, label: `${name}について詳しく見る →` }}
+  filterNote="ブルワリーで絞り込み中"
+  basePath={basePath}
+  structured
+  filters={filters}
+  beers={beers}
+  totalCount={totalCount}
+  options={options}
+/>

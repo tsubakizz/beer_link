@@ -1,0 +1,39 @@
+---
+// ビールの一覧。絞り込み（キーワード、スタイル、ブルワリー、都道府県、苦味、アルコール度数）とページ送り。
+import BeerListPage from "#/components/BeerListPage.astro";
+import { beerListRedirect, hasBeerConditions, parseBeerFilters } from "#/lib/beer-filters.ts";
+import { listBeerFilterOptions, listBeers } from "#/lib/db/beers.ts";
+import { paginate } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+
+// 空の欄の付いた URL は整えた URL へ。1 つだけの絞り込みは、専用のページへ
+const destination = beerListRedirect(Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = parseBeerFilters(Astro.url.searchParams);
+const database = db();
+const { beers, totalCount } = await listBeers(database, filters);
+
+// ないページ番号は 404（1 ページ目は、0 件でも出す）
+if (filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const options = await listBeerFilterOptions(database);
+const hasFilters = hasBeerConditions(filters);
+---
+
+<BeerListPage
+  heading="ビール一覧"
+  lead="様々なクラフトビールを探索しよう。 スタイルやブルワリーで絞り込んで、あなたの好みのビールを見つけてください。"
+  description="クラフトビールを探索。ビアスタイル、ブルワリーで絞り込んでお気に入りのビールを見つけよう。"
+  basePath="/beers"
+  filterNote={hasFilters ? "フィルター適用中" : undefined}
+  noindex={hasFilters}
+  filters={filters}
+  beers={beers}
+  totalCount={totalCount}
+  options={options}
+/>

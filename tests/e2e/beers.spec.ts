@@ -1,0 +1,210 @@
+// ビールの一覧・専用の一覧（スタイル別など）・詳細。データは見本（tests/fixtures/sample-data.ts）。
+
+import { expect, test } from "@playwright/test";
+import {
+  SAMPLE_BEER,
+  SAMPLE_BEER_COUNT,
+  SAMPLE_BREWERY,
+  SAMPLE_LIGHT_BEER,
+  SAMPLE_OTHER_STYLE_BEER,
+  SAMPLE_STYLE,
+  SAMPLE_USER,
+} from "#tests/fixtures/sample-data.ts";
+
+const cards = 'main a[href^="/beers/"] h3';
+
+test("ビールの一覧が開き、公開のものだけが、名前の順に並ぶ", async ({ page }) => {
+  const response = await page.goto("/beers");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle("ビール一覧 | Beer Link");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ビール一覧");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://beer-link.com/beers");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.getByTestId("total-count")).toHaveText(`全${SAMPLE_BEER_COUNT}件`);
+  await expect(page.locator(cards)).toHaveText([SAMPLE_BEER.name, SAMPLE_OTHER_STYLE_BEER.name, SAMPLE_LIGHT_BEER.name]);
+  await expect(page.getByRole("main")).not.toContainText("申請中");
+  // 「その他」のスタイルは、自分で書いた名前で出る
+  await expect(page.locator(`main a[href="/beers/${SAMPLE_OTHER_STYLE_BEER.id}"]`)).toContainText(SAMPLE_OTHER_STYLE_BEER.customStyleText);
+});
+
+test("選択肢は、ビールのあるものだけ。「その他」のスタイルは出ない", async ({ page }) => {
+  await page.goto("/beers");
+  await expect(page.getByLabel("スタイル").locator("option")).toHaveText(["すべて", SAMPLE_STYLE.name, "見本スタイル 01"]);
+  await expect(page.getByLabel("都道府県").locator("option")).toHaveText(["すべて", SAMPLE_BREWERY.prefectureName]);
+  await expect(page.getByLabel("苦味").locator("option")).toHaveText(["すべて", "弱め", "強め"]);
+  await expect(page.getByLabel("アルコール度数").locator("option")).toHaveText(["すべて", "弱め", "普通"]);
+});
+
+test("1 つだけ選ぶと、専用のページへ進む（検索に載せるページ）。2 つ目を選ぶと、絞り込みの一覧に戻る", async ({ page }) => {
+  await page.goto("/beers");
+  await page.getByLabel("スタイル").selectOption({ label: SAMPLE_STYLE.name });
+  await expect(page).toHaveURL(new RegExp(`/beers/style/${SAMPLE_STYLE.id}$`));
+  await expect(page).toHaveTitle(`${SAMPLE_STYLE.name}のビール一覧 | Beer Link`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${SAMPLE_STYLE.name}のビール一覧`);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://beer-link.com/beers/style/${SAMPLE_STYLE.id}`);
+  await expect(page.getByText("スタイルで絞り込み中")).toBeVisible();
+  await expect(page.locator(cards)).toHaveText([SAMPLE_BEER.name]);
+  await expect(page.getByRole("link", { name: `${SAMPLE_STYLE.name}について詳しく見る →` })).toHaveAttribute("href", `/styles/${SAMPLE_STYLE.id}`);
+  await expect(page.getByLabel("スタイル")).toHaveValue(String(SAMPLE_STYLE.id));
+
+  await page.getByLabel("アルコール度数").selectOption({ label: "普通" });
+  await expect(page).toHaveURL(new RegExp(`/beers\\?style=${SAMPLE_STYLE.id}&abv=medium$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ビール一覧");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+  await expect(page.getByText("フィルター適用中")).toBeVisible();
+  await expect(page.locator(cards)).toHaveText([SAMPLE_BEER.name]);
+
+  await page.getByRole("link", { name: "クリア" }).click();
+  await expect(page).toHaveURL(/\/beers$/);
+});
+
+test("専用のページ（ブルワリー・都道府県・苦味・度数）が、それぞれの見出しで開く", async ({ page }) => {
+  const pages = [
+    { path: `/beers/brewery/${SAMPLE_BREWERY.id}`, heading: `${SAMPLE_BREWERY.name}のビール一覧`, note: "ブルワリーで絞り込み中", count: 2 },
+    {
+      path: `/beers/prefecture/${SAMPLE_BREWERY.prefectureId}`,
+      heading: `${SAMPLE_BREWERY.prefectureName}のビール一覧`,
+      note: "都道府県で絞り込み中",
+      count: 2,
+    },
+    { path: "/beers/bitterness/strong", heading: "苦味強めのビール一覧", note: "苦味で絞り込み中", count: 1 },
+    { path: "/beers/abv/light", heading: "アルコール度数弱めのビール一覧", note: "アルコール度数で絞り込み中", count: 1 },
+  ];
+  for (const { path, heading, note, count } of pages) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page).toHaveTitle(`${heading} | Beer Link`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://beer-link.com${path}`);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.getByText(note)).toBeVisible();
+    await expect(page.getByTestId("total-count")).toHaveText(`全${count}件`);
+  }
+});
+
+test("キーワードで絞り込むと、検索に載せない。空の欄は URL に残らない", async ({ page }) => {
+  await page.goto("/beers");
+  await page.getByLabel("キーワード検索").fill("ライト");
+  await page.getByRole("button", { name: "検索" }).click();
+  await expect(page).toHaveURL(/\/beers\?q=[^&]+$/);
+  await expect(page.locator(cards)).toHaveText([SAMPLE_LIGHT_BEER.name]);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+
+  await page.goto("/beers?q=" + encodeURIComponent("どこにもないビール"));
+  await expect(page.getByText("条件に合うビールが見つかりませんでした")).toBeVisible();
+});
+
+test("ビールのない専用のページ、ない番号、ないページ番号は 404。旧版の一覧の URL は、いまの URL へ", async ({ request }) => {
+  const missing = [
+    "/beers/style/2",
+    "/beers/style/100",
+    "/beers/style/999999",
+    "/beers/brewery/2",
+    "/beers/brewery/4",
+    "/beers/prefecture/47",
+    "/beers/bitterness/medium",
+    "/beers/bitterness/bitter",
+    "/beers/abv/strong",
+    "/beers?page=99",
+    "/beers/999999",
+    "/beers/4",
+    "/beers/5",
+    "/beers/abc",
+  ];
+  for (const path of missing) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  const moved = await request.get(`/beers/style-${SAMPLE_STYLE.id}`, { maxRedirects: 0 });
+  expect(moved.status()).toBe(301);
+  expect(moved.headers().location).toBe(`/beers/style/${SAMPLE_STYLE.id}`);
+});
+
+test("ログインが要る所を押すと、ログインが必要なことを出す", async ({ page }) => {
+  await page.goto("/beers");
+  const dialog = page.getByRole("dialog", { name: "ログインが必要です" });
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "+ ビールを追加" }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "ログイン" })).toHaveAttribute("href", "/login");
+  await expect(dialog.getByRole("link", { name: "会員登録" })).toHaveAttribute("href", "/register");
+  await dialog.getByRole("button", { name: "キャンセル" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("詳細に、紹介・スペック・味の特性・レビュー・購入先・関連する一覧が出る", async ({ page }) => {
+  await page.goto("/beers");
+  await page.locator(`main a[href="/beers/${SAMPLE_BEER.id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/beers/${SAMPLE_BEER.id}$`));
+  await expect(page).toHaveTitle(`${SAMPLE_BEER.name} | ${SAMPLE_BREWERY.name} | Beer Link`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SAMPLE_BEER.name);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://beer-link.com/beers/${SAMPLE_BEER.id}`);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: SAMPLE_BREWERY.name, exact: true })).toHaveAttribute("href", `/breweries/${SAMPLE_BREWERY.id}`);
+  await expect(main.getByRole("link", { name: SAMPLE_STYLE.name, exact: true })).toHaveAttribute("href", `/styles/${SAMPLE_STYLE.id}`);
+  await expect(main).toContainText("ABV: 6.50%");
+  await expect(main).toContainText("IBU: 55");
+
+  await expect(page.getByTestId("average-rating")).toContainText(SAMPLE_BEER.averageRating);
+  await expect(page.getByTestId("average-rating")).toContainText(`(${SAMPLE_BEER.reviewCount} レビュー)`);
+  await expect(page.getByRole("heading", { name: `${SAMPLE_STYLE.name}の典型的な味わい` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ユーザーレビュー平均" })).toBeVisible();
+  await expect(page.getByTestId("flavor-radar")).toHaveCount(2);
+
+  await expect(page.getByRole("heading", { name: `レビュー (${SAMPLE_BEER.reviewCount})` })).toBeVisible();
+  const reviews = page.getByTestId("review");
+  await expect(reviews).toHaveCount(SAMPLE_BEER.reviewCount);
+  // 新しい順。名前のない会員は「匿名ユーザー」
+  await expect(reviews.nth(0)).toContainText("匿名ユーザー");
+  await expect(reviews.nth(0)).toContainText("2025年3月4日");
+  await expect(reviews.nth(1)).toContainText(SAMPLE_USER.displayName);
+  await expect(reviews.nth(1)).toContainText("また飲みたい。");
+
+  const shops = page.getByTestId("shop-links");
+  await expect(shops.getByRole("heading", { name: "このビールを購入" })).toBeVisible();
+  await expect(shops.getByRole("link")).toHaveText(["公式サイト", "楽天"]);
+
+  await expect(main.getByRole("link", { name: "苦味強めのビール一覧 →" })).toHaveAttribute("href", "/beers/bitterness/strong");
+  await expect(main.getByRole("link", { name: "アルコール度数普通のビール一覧 →" })).toHaveAttribute("href", "/beers/abv/medium");
+  await expect(main.getByRole("link", { name: `${SAMPLE_STYLE.name}のビール一覧 →` })).toHaveAttribute("href", `/beers/style/${SAMPLE_STYLE.id}`);
+});
+
+test("レビューがなければ、まだないことを出す。「その他」のスタイルには、リンクも味の図も付けない", async ({ page }) => {
+  await page.goto(`/beers/${SAMPLE_OTHER_STYLE_BEER.id}`);
+  await expect(page.getByText("まだレビューがありません")).toBeVisible();
+  await expect(page.getByRole("button", { name: "最初のレビューを書く" })).toBeVisible();
+  await expect(page.getByTestId("average-rating")).toHaveCount(0);
+  await expect(page.getByTestId("flavor-radar")).toHaveCount(0);
+  await expect(page.getByTestId("shop-links")).toHaveCount(0);
+  const main = page.getByRole("main");
+  await expect(main).toContainText(SAMPLE_OTHER_STYLE_BEER.customStyleText);
+  await expect(main.locator('a[href^="/styles/"]')).toHaveCount(0);
+  await expect(main.locator('a[href^="/beers/style/"]')).toHaveCount(0);
+  await expect(main.locator('a[href^="/beers/prefecture/"]')).toHaveCount(0);
+});
+
+test("詳細に、構造化データ（パンくずと商品。レビューがあれば評価の集計）が出る", async ({ page }) => {
+  await page.goto(`/beers/${SAMPLE_BEER.id}`);
+  const data = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")));
+  expect(data.map((item) => item["@type"]).sort()).toEqual(["BreadcrumbList", "Product"]);
+  const product = data.find((item) => item["@type"] === "Product");
+  expect(product.brand.name).toBe(SAMPLE_BREWERY.name);
+  expect(product.aggregateRating.reviewCount).toBe(SAMPLE_BEER.reviewCount);
+  expect(product.aggregateRating.ratingValue).toBe(Number(SAMPLE_BEER.averageRating));
+
+  await page.goto(`/beers/${SAMPLE_LIGHT_BEER.id}`);
+  const light = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")).find((item) => item["@type"] === "Product"));
+  expect(light.aggregateRating).toBeUndefined();
+});
+
+test("横にはみ出さない", async ({ page }) => {
+  for (const path of ["/beers", `/beers/${SAMPLE_BEER.id}`, `/beers/style/${SAMPLE_STYLE.id}`]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});

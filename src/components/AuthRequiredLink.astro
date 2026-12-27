@@ -1,0 +1,57 @@
+---
+// ログインが要る所へのリンク。ログインしていなければ、ボタンにして「ログインが必要です」の窓を出す。
+type Props = {
+  href: string;
+  class?: string;
+  /** ログインしているか */
+  authenticated?: boolean;
+  "aria-label"?: string;
+};
+
+const { href, class: className, authenticated = false, "aria-label": ariaLabel } = Astro.props;
+---
+
+{
+  authenticated ? (
+    <a href={href} class={className} aria-label={ariaLabel}>
+      <slot />
+    </a>
+  ) : (
+    <>
+      <button type="button" class={className} aria-label={ariaLabel} data-auth-required>
+        <slot />
+      </button>
+      <dialog class="modal" aria-label="ログインが必要です">
+        <div class="modal-box">
+          <h3 class="font-bold text-lg">ログインが必要です</h3>
+          <p class="py-4">この機能を使うには、ログインまたは会員登録が必要です。</p>
+          <div class="modal-action">
+            <form method="dialog">
+              <button class="btn btn-ghost">キャンセル</button>
+            </form>
+            <a href="/register" class="btn btn-outline btn-primary">
+              会員登録
+            </a>
+            <a href="/login" class="btn btn-primary">
+              ログイン
+            </a>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+          <button>閉じる</button>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
+<script>
+  for (const button of document.querySelectorAll("[data-auth-required]")) {
+    button.addEventListener("click", () => {
+      const dialog = button.nextElementSibling;
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.showModal();
+      }
+    });
+  }
+</script>

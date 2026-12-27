@@ -1,7 +1,7 @@
 // 画面のテスト（dip e2e）用の見本データ。作りもの。node scripts/db.ts sample で、手元の D1 に入れる。
 // 何度入れても同じ結果になる。画面のテストは、ここにある数や名前を当てにしてよい。
 
-import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, breweries, STYLE_RELATION } from "#/lib/db/schema/index.ts";
+import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, breweries, reviews, STYLE_RELATION, users } from "#/lib/db/schema/index.ts";
 import { excludedColumns, sqlBuilder, toStatement } from "#/lib/db/statements.ts";
 import type { Statement } from "#/lib/sql.ts";
 
@@ -16,10 +16,23 @@ export const SAMPLE_STYLE = { id: 1, name: "見本IPA", otherName: "見本イン
 /** 酸味が 5 のスタイル（絞り込みのテストに使う） */
 export const SAMPLE_SOUR_STYLE = { id: 2, name: "見本ランビック" } as const;
 
-export const SAMPLE_BEER = { id: 1, name: "見本のIPA" } as const;
+/** 中身のそろったビール（スタイル・度数・IBU・購入先・レビュー 2 件がある）。苦味は強め、度数は普通 */
+export const SAMPLE_BEER = { id: 1, name: "見本のIPA", reviewCount: 2, averageRating: "4.5" } as const;
 
-/** ビールが 1 つあり、Web サイトだけを持つブルワリー（購入の枠は出ない） */
-export const SAMPLE_BREWERY = { id: 1, name: "見本ブルワリー", prefectureId: 13, prefectureName: "東京都" } as const;
+/** 苦味も度数も弱めのビール。レビューはない */
+export const SAMPLE_LIGHT_BEER = { id: 2, name: "見本のライトラガー" } as const;
+
+/** スタイルが「その他」のビール（スタイルの名前を自分で書いたもの）。所在地のないブルワリーのもの */
+export const SAMPLE_OTHER_STYLE_BEER = { id: 3, name: "見本のフルーツエール", customStyleText: "見本フルーツエール" } as const;
+
+/** 見本のビールの数（公開のもの）。ほかに、申請中のものと、申請中のブルワリーのものが 1 つずつある */
+export const SAMPLE_BEER_COUNT = 3;
+
+/** レビューを書いた会員 */
+export const SAMPLE_USER = { id: "sample-user-1", displayName: "見本の会員" } as const;
+
+/** ビールが 2 つあり、Web サイトだけを持つブルワリー（購入の枠は出ない） */
+export const SAMPLE_BREWERY = { id: 1, name: "見本ブルワリー", prefectureId: 13, prefectureName: "東京都", beerCount: 2 } as const;
 
 /** ビールがなく、公式ショップと Amazon を持つブルワリー */
 export const SAMPLE_SHOP_BREWERY = { id: 2, name: "見本ショップ醸造", prefectureId: 1, prefectureName: "北海道" } as const;
@@ -95,6 +108,28 @@ export function sampleStatements(): Array<Statement> {
       servingTempMin: 4,
       servingTempMax: 8,
     })),
+    // スタイルが一覧にないビールのための入れ物。スタイルの一覧には出ない（SAMPLE_STYLE_COUNT に数えない）
+    {
+      id: 100,
+      name: "その他",
+      shortDescription: null,
+      description: null,
+      history: null,
+      origin: null,
+      bitterness: null,
+      sweetness: null,
+      body: null,
+      aroma: null,
+      sourness: null,
+      abvMin: null,
+      abvMax: null,
+      ibuMin: null,
+      ibuMax: null,
+      srmMin: null,
+      srmMax: null,
+      servingTempMin: null,
+      servingTempMax: null,
+    },
   ];
   for (const style of styles) {
     statements.push(
@@ -193,25 +228,142 @@ export function sampleStatements(): Array<Statement> {
     );
   }
 
-  statements.push(
-    toStatement(
-      sqlBuilder
-        .insert(beers)
-        .values({
-          id: SAMPLE_BEER.id,
-          name: SAMPLE_BEER.name,
-          shortDescription: "見本のビール。",
-          breweryId: SAMPLE_BREWERY.id,
-          styleId: SAMPLE_STYLE.id,
-          abv: 6.5,
-          ibu: 55,
-          status: "approved",
-          createdAt: AT,
-          updatedAt: AT,
-        })
-        .onConflictDoUpdate({ target: beers.id, set: excludedColumns(beers) }),
-    ),
-  );
+  const sampleBeers = [
+    {
+      id: SAMPLE_BEER.id,
+      name: SAMPLE_BEER.name,
+      shortDescription: "見本のビール。",
+      description: "見本のビールです。\nホップの香りが強く、苦味もしっかりしています。",
+      breweryId: SAMPLE_BREWERY.id,
+      styleId: SAMPLE_STYLE.id,
+      customStyleText: null,
+      abv: 6.5,
+      ibu: 55,
+      officialUrl: "https://brewery.example.com/beers/ipa",
+      rakutenUrl: "https://item.rakuten.co.jp/example/ipa",
+      status: "approved" as const,
+    },
+    {
+      id: SAMPLE_LIGHT_BEER.id,
+      name: SAMPLE_LIGHT_BEER.name,
+      shortDescription: "軽い、見本のビール。",
+      description: null,
+      breweryId: SAMPLE_BREWERY.id,
+      styleId: 3,
+      customStyleText: null,
+      abv: 4.5,
+      ibu: 15,
+      officialUrl: null,
+      rakutenUrl: null,
+      status: "approved" as const,
+    },
+    {
+      id: SAMPLE_OTHER_STYLE_BEER.id,
+      name: SAMPLE_OTHER_STYLE_BEER.name,
+      shortDescription: null,
+      description: null,
+      breweryId: 3,
+      styleId: 100,
+      customStyleText: SAMPLE_OTHER_STYLE_BEER.customStyleText,
+      abv: null,
+      ibu: null,
+      officialUrl: null,
+      rakutenUrl: null,
+      status: "approved" as const,
+    },
+    {
+      id: 4,
+      name: "見本の申請中ビール",
+      shortDescription: null,
+      description: null,
+      breweryId: SAMPLE_BREWERY.id,
+      styleId: SAMPLE_STYLE.id,
+      customStyleText: null,
+      abv: 9,
+      ibu: 30,
+      officialUrl: null,
+      rakutenUrl: null,
+      status: "pending" as const,
+    },
+    {
+      id: 5,
+      name: "見本の申請中醸造のビール",
+      shortDescription: null,
+      description: null,
+      breweryId: 4,
+      styleId: SAMPLE_STYLE.id,
+      customStyleText: null,
+      abv: 9,
+      ibu: 30,
+      officialUrl: null,
+      rakutenUrl: null,
+      status: "approved" as const,
+    },
+  ];
+  for (const beer of sampleBeers) {
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beers)
+          .values({ ...beer, createdAt: AT, updatedAt: AT })
+          .onConflictDoUpdate({ target: beers.id, set: excludedColumns(beers) }),
+      ),
+    );
+  }
+
+  const sampleUsers = [
+    { id: SAMPLE_USER.id, email: "sample-user-1@example.com", displayName: SAMPLE_USER.displayName },
+    { id: "sample-user-2", email: "sample-user-2@example.com", displayName: null },
+  ];
+  for (const user of sampleUsers) {
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(users)
+          .values({ ...user, createdAt: AT, updatedAt: AT })
+          .onConflictDoUpdate({ target: users.id, set: excludedColumns(users) }),
+      ),
+    );
+  }
+
+  const sampleReviews = [
+    {
+      id: 1,
+      userId: SAMPLE_USER.id,
+      beerId: SAMPLE_BEER.id,
+      rating: 5,
+      bitterness: 5,
+      sweetness: 2,
+      body: 3,
+      aroma: 5,
+      sourness: 1,
+      comment: "見本のレビューです。\n香りがよく、また飲みたい。",
+      createdAt: new Date("2025-02-03T04:05:06Z"),
+    },
+    {
+      id: 2,
+      userId: "sample-user-2",
+      beerId: SAMPLE_BEER.id,
+      rating: 4,
+      bitterness: null,
+      sweetness: null,
+      body: null,
+      aroma: null,
+      sourness: null,
+      comment: null,
+      createdAt: new Date("2025-03-04T05:06:07Z"),
+    },
+  ];
+  for (const review of sampleReviews) {
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(reviews)
+          .values({ ...review, updatedAt: review.createdAt })
+          .onConflictDoUpdate({ target: reviews.id, set: excludedColumns(reviews) }),
+      ),
+    );
+  }
 
   return statements;
 }

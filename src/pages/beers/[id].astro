@@ -1,0 +1,195 @@
+---
+// ビールの詳細：紹介、スペック、味の特性（スタイルの典型と、レビューの平均）、レビュー、購入先、関連する一覧。
+import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import FavoriteButton from "#/components/FavoriteButton.astro";
+import FlavorRadar from "#/components/FlavorRadar.astro";
+import JsonLd from "#/components/JsonLd.astro";
+import ReviewCard from "#/components/ReviewCard.astro";
+import ShopLinks from "#/components/ShopLinks.astro";
+import StarRating from "#/components/StarRating.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { ABV_LEVELS, BITTERNESS_LEVELS, legacyBeerListPath, levelOf } from "#/lib/beer-filters.ts";
+import { formatAbv } from "#/lib/beer-format.ts";
+import { getBeerDetail, OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
+import { shopLinks } from "#/lib/external-url.ts";
+import { positiveId } from "#/lib/query.ts";
+import { db, imageUrl } from "#/lib/runtime.ts";
+import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
+
+const { id = "" } = Astro.params;
+
+// /beers/style-12・/beers/brewery-3 の形（旧版にあった一覧の URL）は、いまの URL へ
+const moved = legacyBeerListPath(id);
+if (moved) {
+  return Astro.redirect(moved, 301);
+}
+
+const beerId = positiveId(id);
+const detail = beerId === null ? null : await getBeerDetail(db(), beerId);
+if (!detail) {
+  return Astro.rewrite("/404");
+}
+
+const { beer, brewery, prefecture, style, reviewCount, averageRating, averageFlavors, reviews } = detail;
+const path = `/beers/${beer.id}`;
+const reviewPath = `${path}/review`;
+const description =
+  beer.shortDescription ||
+  beer.description ||
+  `${beer.name}の詳細情報とレビュー。${brewery.name}が醸造するクラフトビール。${SITE_NAME}でビールの味わいをチェック。`;
+const isOtherStyle = style?.name === OTHER_STYLE_NAME;
+const namedStyle = style && !isOtherStyle ? style : null;
+const bitternessLevel = levelOf(BITTERNESS_LEVELS, beer.ibu);
+const abvLevel = levelOf(ABV_LEVELS, beer.abv);
+const image = beer.imageKey ? imageUrl(beer.imageKey) : null;
+
+const shops = shopLinks([
+  { label: "公式サイト", url: beer.officialUrl },
+  { label: "Amazon", url: beer.amazonUrl },
+  { label: "楽天", url: beer.rakutenUrl },
+  { label: "その他", url: beer.otherShopUrl },
+]);
+
+const related = [
+  namedStyle && { href: `/beers/style/${namedStyle.id}`, label: `${namedStyle.name}のビール一覧 →` },
+  { href: `/beers/brewery/${brewery.id}`, label: `${brewery.name}のビール一覧 →` },
+  prefecture && { href: `/beers/prefecture/${prefecture.id}`, label: `${prefecture.name}のビール一覧 →` },
+  bitternessLevel && { href: `/beers/bitterness/${bitternessLevel.value}`, label: `苦味${bitternessLevel.label}のビール一覧 →` },
+  abvLevel && { href: `/beers/abv/${abvLevel.value}`, label: `アルコール度数${abvLevel.label}のビール一覧 →` },
+].filter((link) => !!link);
+
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: beer.name,
+  description,
+  url: absoluteUrl(path),
+  category: namedStyle ? namedStyle.name : beer.customStyleText || "クラフトビール",
+  brand: { "@type": "Brand", name: brewery.name, url: absoluteUrl(`/breweries/${brewery.id}`) },
+  ...(image ? { image: new URL(image, absoluteUrl("/")).toString() } : {}),
+  ...(averageRating !== null
+    ? { aggregateRating: { "@type": "AggregateRating", ratingValue: averageRating, reviewCount, bestRating: 5, worstRating: 1 } }
+    : {}),
+};
+---
+
+<BaseLayout title={pageTitle(beer.name, brewery.name)} description={description} canonicalPath={path} ogType="article">
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ビール", href: "/beers" }, { label: beer.name }]} />
+    <JsonLd data={structured} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+      <div class="lg:col-span-1">
+        {
+          image ? (
+            <img src={image} alt={beer.name} width="400" height="400" class="rounded-xl w-full h-auto min-h-64 object-contain shadow-lg bg-base-200" />
+          ) : (
+            <div class="rounded-xl w-full aspect-square bg-base-200 flex items-center justify-center shadow-lg">
+              <svg class="w-24 h-24 text-base-content/30" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
+          <h1 class="text-3xl md:text-4xl font-bold">{beer.name}</h1>
+          <FavoriteButton beerId={beer.id} />
+        </div>
+
+        <a href={`/breweries/${brewery.id}`} class="text-lg text-base-content/60 hover:text-primary transition-colors">
+          {brewery.name}
+        </a>
+
+        {
+          averageRating !== null && (
+            <div class="flex items-center gap-2 mt-4" data-testid="average-rating">
+              <StarRating value={averageRating} />
+              <span class="text-xl font-bold">{averageRating.toFixed(1)}</span>
+              <span class="text-base-content/60">({reviewCount} レビュー)</span>
+            </div>
+          )
+        }
+
+        {beer.description && <p class="text-base-content/80 whitespace-pre-wrap mt-4">{beer.description}</p>}
+
+        <div class="flex flex-wrap gap-3 mt-6">
+          {isOtherStyle && <span class="badge badge-primary badge-lg">{beer.customStyleText || "その他"}</span>}
+          {
+            namedStyle && (
+              <a href={`/styles/${namedStyle.id}`} class="badge badge-primary badge-lg hover:badge-primary/80">
+                {namedStyle.name}
+              </a>
+            )
+          }
+          {beer.abv && <span class="badge badge-outline badge-lg">ABV: {formatAbv(beer.abv)}%</span>}
+          {beer.ibu && <span class="badge badge-outline badge-lg">IBU: {beer.ibu}</span>}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+      {
+        namedStyle && (
+          <div class="card bg-base-100 shadow">
+            <div class="card-body items-center">
+              <h2 class="card-title">{namedStyle.name}の典型的な味わい</h2>
+              <FlavorRadar values={namedStyle} />
+            </div>
+          </div>
+        )
+      }
+      {
+        reviewCount > 0 && (
+          <div class="card bg-base-100 shadow">
+            <div class="card-body items-center">
+              <h2 class="card-title">ユーザーレビュー平均</h2>
+              <FlavorRadar values={averageFlavors} />
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold">レビュー ({reviewCount})</h2>
+        <AuthRequiredLink href={reviewPath} class="btn btn-primary">レビューを書く</AuthRequiredLink>
+      </div>
+
+      {
+        reviews.length > 0 ? (
+          <div class="space-y-4">
+            {reviews.map((review) => (
+              <ReviewCard review={review} />
+            ))}
+          </div>
+        ) : (
+          <div class="text-center py-12 bg-base-200 rounded-lg">
+            <div class="text-5xl mb-4">📝</div>
+            <p class="text-base-content/60 mb-4">まだレビューがありません</p>
+            <AuthRequiredLink href={reviewPath} class="btn btn-primary">最初のレビューを書く</AuthRequiredLink>
+          </div>
+        )
+      }
+    </div>
+
+    <ShopLinks heading="このビールを購入" links={shops} />
+
+    <div class="mt-12 pt-8 border-t border-base-300">
+      <h2 class="text-xl font-bold mb-4">関連するビール一覧</h2>
+      <div class="flex flex-wrap gap-3">
+        {
+          related.map((link) => (
+            <a href={link.href} class="btn btn-outline btn-sm">
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

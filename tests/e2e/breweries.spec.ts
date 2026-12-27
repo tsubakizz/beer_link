@@ -17,7 +17,7 @@ test("ブルワリーの一覧が開き、公開のものだけが並ぶ", async
   await expect(page.getByRole("main")).not.toContainText("申請中");
   const card = page.locator(`main a[href="/breweries/${SAMPLE_BREWERY.id}"]`);
   await expect(card).toContainText(SAMPLE_BREWERY.prefectureName);
-  await expect(card).toContainText("1 ビール");
+  await expect(card).toContainText(`${SAMPLE_BREWERY.beerCount} ビール`);
 });
 
 test("都道府県を選ぶと、都道府県ごとの一覧へ進む（検索に載せるページ）", async ({ page }) => {
@@ -75,7 +75,7 @@ test("詳細に、紹介・所在地・Web サイト・製造ビールが出る�
   const main = page.getByRole("main");
   await expect(main).toContainText(`${SAMPLE_BREWERY.prefectureName}見本区見本町1-2-3`);
   await expect(page.getByRole("link", { name: "https://brewery.example.com" })).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(page.getByTestId("beer-count")).toHaveText("1 ビール");
+  await expect(page.getByTestId("beer-count")).toHaveText(`${SAMPLE_BREWERY.beerCount} ビール`);
   await expect(page.getByRole("heading", { name: "製造ビール" })).toBeVisible();
   await expect(page.locator(`main a[href="/beers/${SAMPLE_BEER.id}"]`)).toContainText(SAMPLE_BEER.name);
   await expect(page.getByRole("link", { name: "すべて見る →" })).toHaveAttribute("href", `/beers/brewery/${SAMPLE_BREWERY.id}`);

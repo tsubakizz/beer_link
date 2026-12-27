@@ -39,3 +39,10 @@ export function srmColor(min: number | null, max: number | null): string {
 export function srmTextColor(min: number | null, max: number | null): string {
   return srmOf(min, max) > SRM_LIGHT_TEXT_FROM ? "#FFFFFF" : "#1A1A1A";
 }
+
+const DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo" });
+
+/** 日付（「2025年1月2日」）。日本の時刻で数える */
+export function formatDate(date: Date): string {
+  return DATE_FORMAT.format(date);
+}

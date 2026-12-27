@@ -38,3 +38,14 @@ export function cleanedQuery(params: URLSearchParams, cleaned: URLSearchParams):
 export function withQuery(path: string, query: string): string {
   return query ? `${path}?${query}` : path;
 }
+
+/** ? の後ろに page しか持たないページ（都道府県ごとの一覧など）の、行き先を返す。そのままでよければ null */
+export function pageOnlyRedirect(path: string, params: URLSearchParams): string | null {
+  const page = pageNumber(params.get("page"));
+  const cleaned = new URLSearchParams();
+  if (page > 1) {
+    cleaned.set("page", String(page));
+  }
+  const query = cleanedQuery(params, cleaned);
+  return query === null ? null : withQuery(path, query);
+}

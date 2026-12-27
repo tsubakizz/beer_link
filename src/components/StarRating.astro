@@ -1,0 +1,14 @@
+---
+// 星（1〜5）。見るだけのもの。値は四捨五入して、その数だけ星を塗る。
+type Props = {
+  value: number;
+  size?: "sm" | "md";
+};
+
+const { value, size = "md" } = Astro.props;
+const filled = Math.round(value);
+---
+
+<div class:list={["rating", size === "sm" ? "rating-sm" : "rating-md"]} role="img" aria-label={`5段階中 ${value}`}>
+  {[1, 2, 3, 4, 5].map((star) => <div class="mask mask-star-2 bg-amber-400" aria-current={star === filled ? "true" : undefined} />)}
+</div>

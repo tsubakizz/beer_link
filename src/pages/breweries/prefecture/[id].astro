@@ -3,11 +3,11 @@
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import BreweryList from "#/components/BreweryList.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
-import { breweryPrefecturePath, pageOnlyRedirect } from "#/lib/brewery-filters.ts";
+import { breweryPrefecturePath } from "#/lib/brewery-filters.ts";
 import { listBreweries, listBreweryPrefectures } from "#/lib/db/breweries.ts";
 import { getPrefecture } from "#/lib/db/prefectures.ts";
 import { pageUrl, paginate } from "#/lib/pagination.ts";
-import { pageNumber, positiveId } from "#/lib/query.ts";
+import { pageNumber, pageOnlyRedirect, positiveId } from "#/lib/query.ts";
 import { db } from "#/lib/runtime.ts";
 import { pageTitle, SITE_NAME } from "#/lib/site.ts";
 

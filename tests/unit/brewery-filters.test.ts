@@ -1,7 +1,8 @@
 // ブルワリー一覧の絞り込み（src/lib/brewery-filters.ts）と、外へのリンク（src/lib/external-url.ts）。
 
 import { describe, expect, it } from "vitest";
-import { breweryFilterParams, breweryListRedirect, pageOnlyRedirect, parseBreweryFilters } from "#/lib/brewery-filters.ts";
+import { breweryFilterParams, breweryListRedirect, parseBreweryFilters } from "#/lib/brewery-filters.ts";
+import { pageOnlyRedirect } from "#/lib/query.ts";
 import { externalUrl, shopLinks } from "#/lib/external-url.ts";
 
 const redirect = (query: string) => breweryListRedirect(new URLSearchParams(query));
