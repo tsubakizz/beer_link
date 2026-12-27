@@ -2,7 +2,7 @@
 // 例に使っている名前は、本番にあるスタイル・ブルワリー・ビールの名前。本番（旧版）の並びと比べて確かめたもの（2026-12-28）。
 
 import { describe, expect, it } from "vitest";
-import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
+import { inOrderOf, pageIds, similarityKey, sortByName } from "#/lib/name-order.ts";
 
 const namesOf = (rows: Array<{ name: string }>): Array<string> => rows.map((row) => row.name);
 
@@ -155,5 +155,25 @@ describe("番号の並びの順にする", () => {
     expect(inOrderOf([3, 1, 2], rows).map((row) => row.name)).toEqual(["三", "一", "二"]);
     expect(inOrderOf([2, 9, 1], rows).map((row) => row.name)).toEqual(["二", "一"]);
     expect(inOrderOf([], rows)).toEqual([]);
+  });
+});
+
+describe("似た名前を見つけるキー", () => {
+  const similar = (a: string, b: string) => similarityKey(a) === similarityKey(b);
+
+  it("全角と半角、大文字と小文字、かなの種類、小さい字、長音の書き方、空白と記号の違いは、同じ名前として扱う", () => {
+    expect(similar("Brewlab.108", "BREWLAB 108")).toBe(true);
+    expect(similar("ＩＰＡ", "ipa")).toBe(true);
+    expect(similar("ペールエール", "ぺーるえーる")).toBe(true);
+    expect(similar("ペールエール", "ペエルエエル")).toBe(true);
+    expect(similar("シャルドネ", "シヤルドネ")).toBe(true);
+    expect(similar("よなよな・エール", "よなよなエール")).toBe(true);
+  });
+
+  it("濁点・半濁点の違い、字の違い、数字の違いは、別の名前", () => {
+    expect(similar("ポーター", "ボーダー")).toBe(false);
+    expect(similar("ハート", "バード")).toBe(false);
+    expect(similar("IPA no.1", "IPA no.2")).toBe(false);
+    expect(similar("ペールエール", "ペールエールズ")).toBe(false);
   });
 });

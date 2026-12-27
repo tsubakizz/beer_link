@@ -124,18 +124,26 @@ src/
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）、計測のタグ（gtmIdFor）、SNS 用の画像（shareImage）
     ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
     ├── *-filters.ts        # 一覧ごとの絞り込み（読む・URL にする・転送先を決める）
-    ├── name-order.ts       # 名前の順（一覧と選択肢。D1 の ORDER BY を使わず、Worker の側で並べる）
+    ├── name-order.ts       # 名前の順（一覧と選択肢。D1 の ORDER BY を使わず、Worker の側で並べる）。似た名前を見つけるキー（similarityKey）
     ├── radar.ts            # 味のレーダーチャートの計算（形は、本番の旧版で描かれているものに合わせてある）
     ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
     ├── mail.ts contact.ts  # メールの送信（Resend）、お問い合わせの入力と文面
+    ├── labels.ts           # DB に入れる値（regular・open など）の、日本語での呼び名
+    ├── data-files.ts       # 集めたデータのファイル（data/）の、読みと確かめ（通信も DB も使わない）
+    ├── d1-cli.ts           # スクリプトから D1 を読み書きする道具（どの環境か、マイグレーション、文を流す、結果を読む）
     └── db/
         ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
         ├── client.ts       # DB接続（createDb）
         ├── master.ts       # マスターデータ
         ├── admin.ts admin-*.ts  # 管理画面からの読み書き（状態にかかわらず全部を読む）
+        ├── data-import.ts  # 集めたデータの取り込みの計画（D1 にあるものと突き合わせて、流す文・食い違い・不備を返す）
         └── *.ts            # テーブルごとの読み書き（公開のページと会員の機能）
 migrations/                 # D1 のマイグレーション（定義から作る。手で直さない）
-scripts/db.ts               # D1 の準備（generate / migrate / seed）
+data/breweries/             # 集めたデータ（ブルワリーとビール）。1 ブルワリーが 1 ファイル（YAML）
+docs/renewal-plan.md        # 改修の計画と進み具合
+docs/data-guide.md          # データのファイルの書き方（集めてよいもの、項目、出典、紹介文、取り込みの決まり）
+scripts/db.ts               # D1 の準備（generate / migrate / seed / sample / import-legacy）
+scripts/data.ts             # 集めたデータを確かめて、D1 に取り込む（dip data check / dip data import）
 scripts/og-image.ts         # SNS 用の画像（public/og-image.png）を作る（dip og-image）
 tests/
 ├── unit/                   # 通信しない関数、設定どうしの食い違い（Node）
@@ -241,6 +249,17 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 消せないもの（レビューの付いたビールなど）は、外部キーのエラーを見分ける（`isForeignKeyError`）。先に数えてから消す書き方にしない（数えたあとに足されると、すり抜ける）
 - 「その他」のスタイル（`OTHER_STYLE_NAME`）は、名前と状態を変えさせず、消させない
 
+### 集めたデータ（`data/`）
+
+ブルワリーとビールを増やすときは、D1 に直接入れず、ファイル（`data/breweries/<取り込み用の名前>.yaml`）に書いて、`dip data check` → `dip data import` で取り込む。**書く前に `docs/data-guide.md` を読む**（集めてよいもの・いけないもの、項目、出典、紹介文の決まり）。
+
+- 事実には、確かめたページ（出典）と日付を必ず付ける。分からない項目は書かない（推測で埋めない）。紹介文は写さず、事実をもとに自分の言葉で書く。画像・ロゴ・個人の名前や連絡先は集めない
+- 書いた人とは別の人（別のエージェント）が、出典と突き合わせて確かめてから、取り込む
+- ファイルの名前と、ビールの `key` は、一度取り込んだら変えない（DB の `import_key` と結んである）
+- 取り込みは、足すのと、空の項目を埋めるのだけ。入っている値は上書きせず、食い違いは出すだけ。消さない。この決まりを変えるときは、`tests/worker/data-import.test.ts` を先に直す
+- ファイルの項目を足すときは、`src/lib/data-files.ts`（読みと確かめ）・`src/lib/db/data-import.ts`（突き合わせ）・`docs/data-guide.md`（項目の表）の 3 か所をそろえる。DB に入れる値の日本語での呼び名は `src/lib/labels.ts`
+- 検証用・本番への取り込み（`node scripts/data.ts import --staging`／`--production`）は、tsubaki さんが行う
+
 ### その他の規約
 
 - import は相対パス（`../lib/site.ts`）で書かず、`#/`（`src/`）と `#tests/`（`tests/`）で書く
@@ -250,6 +269,8 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 名前の順に並べるものは、D1 の `ORDER BY name` で並べない（文字コードの順になり、カタカナとひらがな・濁点・大文字と小文字で分かれる）。`sortByName()`（`src/lib/name-order.ts`）で並べる。ページ送りのある一覧は、番号と名前を全部読む → 並べて 1 ページ分の番号を決める（`pageIds`）→ その番号だけ読み直して並べ直す（`inOrderOf`）、の 3 段（`listStyles` など）。数字の順（度数・苦味の専用ページ）も、同じ道（`selectBeerPage`）を通す
 - 旧版の見た目に合わせる所は、旧版のコードではなく、本番で実際に出ているものを測って決める（書体・一覧の並び・レーダーチャートで、コードを読んだだけの判断が外れた。プランの「本番との見比べ」）
 - 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
+- TypeScript は、消すだけで JavaScript になる書き方だけを使う（`erasableSyntaxOnly`。スクリプトを Node でそのまま動かすため）。`enum` と、コンストラクタの引数での項目の宣言（`constructor(private readonly x: T)`）は使えない。項目は、クラスの中で宣言して、コンストラクタで代入する
+- スクリプト（`scripts/`）から D1 を読み書きするときは、`src/lib/d1-cli.ts` の関数を通す（`d1Query`・`d1Run`・`d1Migrate`。どの環境に行うかは `readStage`）。`cf` を直接呼ぶ所を増やさない
 
 ## Git & GitHub ワークフロー
 

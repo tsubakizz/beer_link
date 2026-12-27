@@ -11,68 +11,29 @@
 // seed は、何度流しても同じ結果になる（なければ足し、あれば合わせる）。ほかのデータには触れない。
 // import-legacy も、何度流しても同じ結果になる。取り出したデータに無い行は消さない。--dry-run は、件数と、移すときに変わる所を出すだけ。
 
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { D1_IDS, type Stage } from "#/lib/cloudflare-resources.ts";
+import { d1Migrate, d1Run, npx, readStage, STAGE_NAMES } from "#/lib/d1-cli.ts";
 import { LEGACY_TABLES, legacyImportStatements } from "#/lib/db/legacy-import.ts";
 import { masterStatements } from "#/lib/db/master.ts";
-import { inlineSql, sqlBatches, type Statement } from "#/lib/sql.ts";
+import type { Statement } from "#/lib/sql.ts";
 import { sampleStatements } from "#tests/fixtures/sample-data.ts";
 
-/** cf d1 raw --batch に 1 回で渡す JSON の上限（コマンドの引数 1 つは 128KB まで） */
-const MAX_BATCH_BYTES = 90_000;
-
-const args = process.argv.slice(2);
-if (args.includes("--production") && args.includes("--staging")) {
-  throw new Error("--staging と --production は、どちらか 1 つだけ付ける");
-}
-const stage: Stage = args.includes("--production") ? "production" : args.includes("--staging") ? "staging" : "local";
-const [command, ...rest] = args.filter((arg) => arg !== "--staging" && arg !== "--production");
-const STAGE_NAMES = { local: "手元", staging: "検証用", production: "本番" } as const satisfies Record<Stage, string>;
+const {
+  stage,
+  rest: [command, ...rest],
+} = readStage(process.argv.slice(2));
 const stageName = STAGE_NAMES[stage];
 
-/** 手元なら --local を付ける（付けないと Cloudflare 上の D1 を指す） */
-const target = stage === "local" ? ["--local"] : [];
+const migrate = (): void => d1Migrate(stage);
 
-function databaseId(): string {
-  const id = D1_IDS[stage];
-  if (!id) {
-    throw new Error(`${stageName}の D1 の id がない（src/lib/cloudflare-resources.ts の D1_IDS に書く）`);
-  }
-  return id;
-}
-
-/** npx でコマンドを動かす。showOutput が false なら、結果は失敗したときだけ出す */
-function npx(npxArgs: Array<string>, { showOutput = true } = {}): void {
-  const result = spawnSync("npx", npxArgs, {
-    stdio: ["inherit", showOutput ? "inherit" : "pipe", "inherit"],
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.status !== 0) {
-    if (!showOutput && result.stdout) {
-      process.stderr.write(result.stdout);
-    }
-    throw new Error(`${npxArgs.slice(0, 4).join(" ")} … が失敗した（終了コード ${result.status}）`);
-  }
-}
+/** 文を、順番のまま D1 に流す */
+const run = (statements: Array<Statement>): void => d1Run(stage, statements);
 
 function generate(options: Array<string>): void {
   if (stage !== "local") {
     throw new Error("generate は、マイグレーションのファイルを作るだけ。--staging・--production は付けない");
   }
   npx(["drizzle-kit", "generate", ...options]);
-}
-
-function migrate(): void {
-  npx(["cf", "d1", "migrations", "apply", databaseId(), ...target, "--dir", "migrations"]);
-}
-
-/** 文を、順番のまま D1 に流す */
-function run(statements: Array<Statement>): void {
-  for (const batch of sqlBatches(statements.map(inlineSql), MAX_BATCH_BYTES)) {
-    npx(["cf", "d1", "raw", databaseId(), ...target, "--batch", batch], { showOutput: false });
-  }
 }
 
 function seed(): void {

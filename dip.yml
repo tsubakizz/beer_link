@@ -55,6 +55,11 @@ interaction:
     service: app
     command: node scripts/db.ts
 
+  data:
+    description: 集めたデータ（data/breweries/*.yaml）を確かめて、D1 に取り込む（dip data check / dip data import --dry-run / dip data import）
+    service: app
+    command: node scripts/data.ts
+
   og-image:
     description: SNS で共有したときに出る、サイトの画像（public/og-image.png）を作り直す
     service: e2e

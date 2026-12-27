@@ -68,11 +68,8 @@ function toHiragana(char: string): string {
   return code >= 0x30a1 && code <= 0x30f6 ? String.fromCodePoint(code - 0x60) : char;
 }
 
-/**
- * 並べるためのキー。キーどうしを文字コードの順（< と >）で比べると、名前の順になる。
- * 形は「骨組み、印、もとの名前」を U+0000 でつないだもの（U+0000 はどの字よりも小さいので、短い骨組みが先に来る）
- */
-export function sortKey(name: string): string {
+/** 名前の、読みの骨組み（上の 1）と、骨組みの字ごとの印の重さ（上の 2） */
+function skeleton(name: string): { letters: string; marks: string } {
   const letters: Array<string> = [];
   // 骨組みの字ごとの、印の重さ
   const marks: Array<number> = [];
@@ -102,7 +99,25 @@ export function sortKey(name: string): string {
       marks.push(0);
     }
   }
-  return `${letters.join("")}\u0000${marks.join("")}\u0000${name}`;
+  return { letters: letters.join(""), marks: marks.join("") };
+}
+
+/**
+ * 並べるためのキー。キーどうしを文字コードの順（< と >）で比べると、名前の順になる。
+ * 形は「骨組み、印、もとの名前」を U+0000 でつないだもの（U+0000 はどの字よりも小さいので、短い骨組みが先に来る）
+ */
+export function sortKey(name: string): string {
+  const { letters, marks } = skeleton(name);
+  return `${letters}\u0000${marks}\u0000${name}`;
+}
+
+/**
+ * 似た名前を見つけるためのキー。同じキーの名前どうしは、全角と半角・大文字と小文字・ひらがなとカタカナ・小さい字と大きい字・
+ * 長音の書き方・空白と記号、の違いしかない。濁点・半濁点の違いは、別の名前として扱う（「ポーター」と「ボーダー」）
+ */
+export function similarityKey(name: string): string {
+  const { letters, marks } = skeleton(name);
+  return `${letters}\u0000${marks}`;
 }
 
 /** 名前の順に並べた写しを返す。同じ名前どうしは、渡された順のまま */
