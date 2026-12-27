@@ -1,0 +1,47 @@
+---
+// ブルワリーのカード（一覧に並べる）。
+import BreweryIcon from "#/components/BreweryIcon.astro";
+import type { BrewerySummary } from "#/lib/db/breweries.ts";
+import { imageUrl } from "#/lib/runtime.ts";
+
+type Props = {
+  brewery: BrewerySummary;
+};
+
+const { brewery } = Astro.props;
+const description = brewery.shortDescription || brewery.description;
+---
+
+<a href={`/breweries/${brewery.id}`}>
+  <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full">
+    <figure class="px-4 pt-4">
+      {
+        brewery.imageKey ? (
+          <img
+            src={imageUrl(brewery.imageKey)}
+            alt={brewery.name}
+            width="200"
+            height="200"
+            loading="lazy"
+            class="rounded-xl h-48 w-full object-contain bg-base-200"
+          />
+        ) : (
+          <div class="rounded-xl h-48 w-full bg-base-200 flex items-center justify-center">
+            <BreweryIcon class="w-16 h-16 text-base-content/30" />
+          </div>
+        )
+      }
+    </figure>
+    <div class="card-body">
+      <h3 class="card-title text-lg">{brewery.name}</h3>
+
+      {brewery.prefecture && <p class="text-sm text-base-content/60">{brewery.prefecture.name}</p>}
+
+      {description && <p class="text-sm text-base-content/80 line-clamp-2">{description}</p>}
+
+      <div class="mt-2">
+        <span class="badge badge-secondary badge-sm">{brewery.beerCount} ビール</span>
+      </div>
+    </div>
+  </div>
+</a>

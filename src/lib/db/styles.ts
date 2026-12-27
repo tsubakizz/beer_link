@@ -2,35 +2,19 @@
 // 「その他」（スタイルが一覧にないビールのための入れ物）は、一覧にも詳細にも出さない。
 
 import { and, asc, count, eq, exists, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
-import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { OTHER_STYLE_NAME, selectBeerSummaries, type BeerSummary } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
-import {
-  beers,
-  beerStyleOtherNames,
-  beerStyleRelations,
-  beerStyles,
-  breweries,
-  STYLE_RELATION,
-  type BeerStyle,
-} from "#/lib/db/schema/index.ts";
+import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, STYLE_RELATION, type BeerStyle } from "#/lib/db/schema/index.ts";
+import { contains } from "#/lib/db/search.ts";
 import { FLAVORS } from "#/lib/flavors.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 import type { StyleFilters } from "#/lib/style-filters.ts";
-
-/** スタイルが一覧にないビールのための入れ物の名前 */
-export const OTHER_STYLE_NAME = "その他";
 
 /** スタイルの詳細に並べるビールの数 */
 export const STYLE_BEERS_LIMIT = 12;
 
 /** 公開のページに出してよいスタイル */
 const published = and(eq(beerStyles.status, "approved"), ne(beerStyles.name, OTHER_STYLE_NAME));
-
-/** 「〜を含む」の検索。% と _ は、その文字として探す */
-function contains(column: AnySQLiteColumn, text: string): SQL {
-  const pattern = `%${text.replace(/[\\%_]/g, "\\$&")}%`;
-  return sql`${column} LIKE ${pattern} ESCAPE '\\'`;
-}
 
 function conditionsOf(db: Db, filters: Pick<StyleFilters, "q" | "ranges">): Array<SQL | undefined> {
   const conditions: Array<SQL | undefined> = [published];
@@ -76,20 +60,6 @@ export async function listStyles(db: Db, filters: StyleFilters): Promise<{ style
 }
 
 export type StyleLink = { id: number; name: string };
-
-/** カードに出すビール */
-export type BeerSummary = {
-  id: number;
-  name: string;
-  shortDescription: string | null;
-  description: string | null;
-  abv: number | null;
-  ibu: number | null;
-  imageKey: string | null;
-  customStyleText: string | null;
-  brewery: { id: number; name: string };
-  style: { id: number; name: string } | null;
-};
 
 export type StyleDetail = {
   style: BeerStyle;
@@ -137,23 +107,7 @@ export async function getStyleDetail(db: Db, id: number): Promise<StyleDetail | 
     return related.filter((link) => ids.has(link.id));
   };
 
-  const styleBeers = await db
-    .select({
-      id: beers.id,
-      name: beers.name,
-      shortDescription: beers.shortDescription,
-      description: beers.description,
-      abv: beers.abv,
-      ibu: beers.ibu,
-      imageKey: beers.imageKey,
-      customStyleText: beers.customStyleText,
-      brewery: { id: breweries.id, name: breweries.name },
-    })
-    .from(beers)
-    .innerJoin(breweries, eq(beers.breweryId, breweries.id))
-    .where(and(eq(beers.styleId, id), eq(beers.status, "approved"), eq(breweries.status, "approved")))
-    .orderBy(asc(beers.id))
-    .limit(STYLE_BEERS_LIMIT);
+  const styleBeers = await selectBeerSummaries(db, eq(beers.styleId, id), { limit: STYLE_BEERS_LIMIT });
 
   return {
     style,
@@ -161,6 +115,6 @@ export async function getStyleDetail(db: Db, id: number): Promise<StyleDetail | 
     parents: linksOf(STYLE_RELATION.parent),
     children: linksOf(STYLE_RELATION.child),
     siblings: linksOf(STYLE_RELATION.sibling),
-    beers: styleBeers.map((beer) => ({ ...beer, style: { id: style.id, name: style.name } })),
+    beers: styleBeers,
   };
 }

@@ -1,0 +1,34 @@
+---
+// 購入先へのボタン（ブルワリーとビールの詳細の下）。リンクが 1 つもなければ、枠ごと出さない。
+import type { ShopLink } from "#/lib/external-url.ts";
+
+type Props = {
+  heading: string;
+  links: Array<ShopLink>;
+};
+
+const { heading, links } = Astro.props;
+---
+
+{
+  links.length > 0 && (
+    <div class="mt-12 pt-8 border-t border-base-300" data-testid="shop-links">
+      <h2 class="text-xl font-bold mb-4">{heading}</h2>
+      <div class="flex flex-wrap gap-3">
+        {links.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer" class="btn btn-outline gap-2">
+            <span>{link.label}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              />
+            </svg>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}

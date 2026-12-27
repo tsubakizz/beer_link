@@ -18,6 +18,15 @@ export const SAMPLE_SOUR_STYLE = { id: 2, name: "見本ランビック" } as con
 
 export const SAMPLE_BEER = { id: 1, name: "見本のIPA" } as const;
 
+/** ビールが 1 つあり、Web サイトだけを持つブルワリー（購入の枠は出ない） */
+export const SAMPLE_BREWERY = { id: 1, name: "見本ブルワリー", prefectureId: 13, prefectureName: "東京都" } as const;
+
+/** ビールがなく、公式ショップと Amazon を持つブルワリー */
+export const SAMPLE_SHOP_BREWERY = { id: 2, name: "見本ショップ醸造", prefectureId: 1, prefectureName: "北海道" } as const;
+
+/** 見本のブルワリーの数（公開のもの）。ほかに、申請中のものが 1 つある */
+export const SAMPLE_BREWERY_COUNT = 3;
+
 export function sampleStatements(): Array<Statement> {
   const statements: Array<Statement> = [];
 
@@ -123,23 +132,66 @@ export function sampleStatements(): Array<Statement> {
     );
   }
 
-  statements.push(
-    toStatement(
-      sqlBuilder
-        .insert(breweries)
-        .values({
-          id: 1,
-          name: "見本ブルワリー",
-          shortDescription: "見本の醸造所。",
-          prefectureId: 13,
-          websiteUrl: "https://brewery.example.com",
-          status: "approved",
-          createdAt: AT,
-          updatedAt: AT,
-        })
-        .onConflictDoUpdate({ target: breweries.id, set: excludedColumns(breweries) }),
-    ),
-  );
+  const sampleBreweries = [
+    {
+      id: SAMPLE_BREWERY.id,
+      name: SAMPLE_BREWERY.name,
+      shortDescription: "見本の醸造所。",
+      description: "見本の醸造所です。\nホップの効いたビールを造っています。",
+      prefectureId: SAMPLE_BREWERY.prefectureId,
+      address: "見本区見本町1-2-3",
+      websiteUrl: "https://brewery.example.com",
+      officialShopUrl: null,
+      amazonUrl: null,
+      status: "approved" as const,
+    },
+    {
+      id: SAMPLE_SHOP_BREWERY.id,
+      name: SAMPLE_SHOP_BREWERY.name,
+      shortDescription: "公式ショップのある、見本の醸造所。",
+      description: null,
+      prefectureId: SAMPLE_SHOP_BREWERY.prefectureId,
+      address: null,
+      websiteUrl: "https://shop-brewery.example.com",
+      officialShopUrl: "https://shop-brewery.example.com/shop",
+      amazonUrl: "https://www.amazon.co.jp/example",
+      status: "approved" as const,
+    },
+    {
+      id: 3,
+      name: "見本の所在地なし醸造",
+      shortDescription: null,
+      description: null,
+      prefectureId: null,
+      address: null,
+      websiteUrl: null,
+      officialShopUrl: null,
+      amazonUrl: null,
+      status: "approved" as const,
+    },
+    {
+      id: 4,
+      name: "見本の申請中醸造",
+      shortDescription: null,
+      description: null,
+      prefectureId: SAMPLE_BREWERY.prefectureId,
+      address: null,
+      websiteUrl: null,
+      officialShopUrl: null,
+      amazonUrl: null,
+      status: "pending" as const,
+    },
+  ];
+  for (const brewery of sampleBreweries) {
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(breweries)
+          .values({ ...brewery, createdAt: AT, updatedAt: AT })
+          .onConflictDoUpdate({ target: breweries.id, set: excludedColumns(breweries) }),
+      ),
+    );
+  }
 
   statements.push(
     toStatement(
@@ -149,7 +201,7 @@ export function sampleStatements(): Array<Statement> {
           id: SAMPLE_BEER.id,
           name: SAMPLE_BEER.name,
           shortDescription: "見本のビール。",
-          breweryId: 1,
+          breweryId: SAMPLE_BREWERY.id,
           styleId: SAMPLE_STYLE.id,
           abv: 6.5,
           ibu: 55,

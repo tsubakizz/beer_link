@@ -1,0 +1,64 @@
+---
+// 都道府県ごとのブルワリーの一覧。ブルワリーのない都道府県は 404。
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import BreweryList from "#/components/BreweryList.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { breweryPrefecturePath, pageOnlyRedirect } from "#/lib/brewery-filters.ts";
+import { listBreweries, listBreweryPrefectures } from "#/lib/db/breweries.ts";
+import { getPrefecture } from "#/lib/db/prefectures.ts";
+import { pageUrl, paginate } from "#/lib/pagination.ts";
+import { pageNumber, positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle, SITE_NAME } from "#/lib/site.ts";
+
+const prefectureId = positiveId(Astro.params.id);
+const database = db();
+const prefecture = prefectureId === null ? null : await getPrefecture(database, prefectureId);
+if (!prefecture) {
+  return Astro.rewrite("/404");
+}
+
+const basePath = breweryPrefecturePath(prefecture.id);
+const destination = pageOnlyRedirect(basePath, Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = { q: null, prefectureId: prefecture.id, page: pageNumber(Astro.url.searchParams.get("page")) };
+const { breweries, totalCount } = await listBreweries(database, filters);
+if (totalCount === 0 || filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const prefectures = await listBreweryPrefectures(database);
+const heading = `${prefecture.name}のブルワリー一覧`;
+const params = new URLSearchParams();
+---
+
+<BaseLayout
+  title={pageTitle(filters.page > 1 ? `${heading}（${filters.page}ページ目）` : heading)}
+  description={`${prefecture.name}のクラフトビール醸造所一覧。${SITE_NAME}で${prefecture.name}のブルワリーを探そう。`}
+  canonicalPath={pageUrl(basePath, params, filters.page)}
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ブルワリー", href: "/breweries" }, { label: prefecture.name }]} />
+
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold mb-4">{heading}</h1>
+      <p class="text-lg text-base-content/70 max-w-2xl mx-auto mb-4">{prefecture.name}のクラフトビール醸造所を探索しよう。</p>
+      <a href={`/beers/prefecture/${prefecture.id}`} class="btn btn-outline btn-sm">
+        {prefecture.name}のビール一覧 →
+      </a>
+    </div>
+
+    <BreweryList
+      breweries={breweries}
+      totalCount={totalCount}
+      filters={filters}
+      prefectures={prefectures}
+      filterNote="都道府県で絞り込み中"
+      basePath={basePath}
+      params={params}
+    />
+  </div>
+</BaseLayout>

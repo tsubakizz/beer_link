@@ -1,0 +1,64 @@
+---
+// ブルワリー一覧の絞り込み。ふつうのフォーム（GET）で、JavaScript なしで動く。
+// 送り先は /breweries。空の欄の片付けと、都道府県だけのときの行き先（/breweries/prefecture/<番号>）は、ページの側が決める。
+import AutoSubmit from "#/components/AutoSubmit.astro";
+import type { Prefecture } from "#/lib/db/schema/index.ts";
+
+type Props = {
+  /** 選択肢に出す都道府県（ブルワリーのあるものだけ） */
+  prefectures: Array<Prefecture>;
+  q: string | null;
+  prefectureId: number | null;
+};
+
+const { prefectures, q, prefectureId } = Astro.props;
+const hasFilters = !!q || prefectureId !== null;
+---
+
+<form method="get" action="/breweries" class="card bg-base-100 shadow mb-8">
+  <div class="card-body">
+    <div class="join w-full mb-4">
+      <input
+        type="text"
+        name="q"
+        placeholder="ブルワリー名で検索..."
+        aria-label="キーワード検索"
+        class="input input-bordered join-item flex-1"
+        value={q ?? ""}
+      />
+      <button type="submit" class="btn btn-primary join-item" aria-label="検索">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="form-control w-full max-w-xs">
+        <label class="label" for="brewery-prefecture">
+          <span class="label-text">都道府県</span>
+        </label>
+        <select id="brewery-prefecture" name="prefecture" class="select select-bordered w-full" data-auto-submit>
+          <option value="" selected={prefectureId === null}>すべての都道府県</option>
+          {
+            prefectures.map((prefecture) => (
+              <option value={prefecture.id} selected={prefecture.id === prefectureId}>
+                {prefecture.name}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      {
+        hasFilters && (
+          <a href="/breweries" class="btn btn-ghost btn-sm">
+            フィルターをクリア
+          </a>
+        )
+      }
+    </div>
+  </div>
+</form>
+
+<AutoSubmit />

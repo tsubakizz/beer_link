@@ -2,6 +2,7 @@
 // 形は旧版と同じ：q（キーワード）、<味>_min・<味>_max（1〜5）、page。
 
 import { FLAVORS, flavorLevelLabel, type FlavorKey } from "#/lib/flavors.ts";
+import { cleanedQuery, keyword, pageNumber } from "#/lib/query.ts";
 
 export type FlavorRange = { min: number | null; max: number | null };
 
@@ -21,15 +22,8 @@ function level(value: string | null): number | null {
   return Number(value);
 }
 
-function pageNumber(value: string | null): number {
-  if (value === null || !/^\d{1,6}$/.test(value)) {
-    return 1;
-  }
-  return Math.max(1, Number(value));
-}
-
 export function parseStyleFilters(params: URLSearchParams): StyleFilters {
-  const q = params.get("q")?.trim() || null;
+  const q = keyword(params.get("q"));
   const ranges = Object.fromEntries(
     FLAVORS.map(({ key }) => [key, { min: level(params.get(`${key}_min`)), max: level(params.get(`${key}_max`)) }]),
   ) as Record<FlavorKey, FlavorRange>;
@@ -64,11 +58,7 @@ export function cleanedStyleQuery(params: URLSearchParams): string | null {
   if (filters.page > 1) {
     cleaned.set("page", String(filters.page));
   }
-  const before = new URLSearchParams(params);
-  before.sort();
-  const after = new URLSearchParams(cleaned);
-  after.sort();
-  return before.toString() === after.toString() ? null : cleaned.toString();
+  return cleanedQuery(params, cleaned);
 }
 
 /** 範囲を言葉にする（「弱め〜普通」「やや強め以上」など）。指定がなければ null */

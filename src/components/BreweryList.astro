@@ -1,0 +1,49 @@
+---
+// ブルワリーの一覧の本体（絞り込み、件数、カード、ページ送り）。/breweries と /breweries/prefecture/<番号> で使う。
+import BreweryCard from "#/components/BreweryCard.astro";
+import BreweryFilter from "#/components/BreweryFilter.astro";
+import Pagination from "#/components/Pagination.astro";
+import type { BreweryFilters } from "#/lib/brewery-filters.ts";
+import type { BrewerySummary } from "#/lib/db/breweries.ts";
+import type { Prefecture } from "#/lib/db/schema/index.ts";
+
+type Props = {
+  breweries: Array<BrewerySummary>;
+  totalCount: number;
+  filters: BreweryFilters;
+  prefectures: Array<Prefecture>;
+  /** 件数の横に出す言葉（「フィルター適用中」「都道府県で絞り込み中」）。絞り込みがなければ書かない */
+  filterNote?: string;
+  /** ページ送りの URL の土台 */
+  basePath: string;
+  params: URLSearchParams;
+};
+
+const { breweries, totalCount, filters, prefectures, filterNote, basePath, params } = Astro.props;
+---
+
+<BreweryFilter prefectures={prefectures} q={filters.q} prefectureId={filters.prefectureId} />
+
+<div class="mb-6 flex items-center gap-4">
+  <span class="badge badge-lg badge-secondary" data-testid="total-count">全{totalCount}件</span>
+  {filterNote && <span class="text-sm text-base-content/60">{filterNote}</span>}
+</div>
+
+{
+  breweries.length > 0 ? (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {breweries.map((brewery) => (
+        <BreweryCard brewery={brewery} />
+      ))}
+    </div>
+  ) : (
+    <div class="text-center py-20">
+      <div class="text-6xl mb-4">🏭</div>
+      <p class="text-lg text-base-content/60">
+        {filterNote ? "条件に合うブルワリーが見つかりませんでした" : "ブルワリーがまだ登録されていません"}
+      </p>
+    </div>
+  )
+}
+
+<Pagination currentPage={filters.page} totalCount={totalCount} basePath={basePath} params={params} />
