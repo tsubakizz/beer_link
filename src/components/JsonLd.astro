@@ -1,0 +1,11 @@
+---
+// 構造化データ（JSON-LD）を head の外に 1 つ出す。「<」は逃がして、script の外に出られないようにする。
+
+type Props = {
+  data: Record<string, unknown>;
+};
+
+const json = JSON.stringify(Astro.props.data).replace(/</g, "\\u003c");
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

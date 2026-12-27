@@ -1,0 +1,92 @@
+---
+// ヘッダー。見た目は旧版（NavigationClient）と同じ。
+// ログインの仕組みは、まだ入れていない。入れるまでは、いつも「ログイン」を出す。
+import Bubbles from "#/components/Bubbles.astro";
+import { LOGO_URL, NAV_ITEMS, SITE_NAME } from "#/lib/site.ts";
+
+const { pathname } = Astro.url;
+const linkClass = (href: string) =>
+  pathname.startsWith(href) ? "bg-amber-900 text-yellow-100" : "text-amber-900 hover:bg-yellow-600/30";
+---
+
+<header class="sticky top-0 z-50 bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 shadow-lg relative">
+  <Bubbles count={10} variant="header" />
+
+  <div class="container mx-auto px-4 relative z-10">
+    <div class="navbar min-h-16">
+      <div class="flex-1">
+        <a href="/" class="hover:opacity-80 transition-opacity flex items-center gap-2">
+          <img src={LOGO_URL} alt={SITE_NAME} width="40" height="40" class="h-10 w-10 rounded-full object-cover" />
+          <span class="text-xl font-bold text-amber-900">{SITE_NAME}</span>
+        </a>
+      </div>
+
+      <nav class="flex-none hidden lg:flex" aria-label="メインメニュー">
+        <ul class="flex items-center gap-1">
+          {
+            NAV_ITEMS.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={["px-4 py-2 rounded-lg font-medium transition-all", linkClass(item.href)]}
+                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="flex-none ml-4 hidden lg:block">
+        <a href="/login" class="btn bg-amber-900 text-yellow-100 hover:bg-amber-800 border-none">ログイン</a>
+      </div>
+
+      <div class="flex-none lg:hidden ml-2">
+        <button
+          type="button"
+          class="btn btn-square btn-ghost text-amber-900 hover:bg-yellow-600/30"
+          aria-label="メニューを開く"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="lg:hidden bg-yellow-400 border-t border-yellow-600/30" hidden>
+    <ul class="container mx-auto px-4 py-2">
+      {
+        NAV_ITEMS.map((item) => (
+          <li>
+            <a href={item.href} class:list={["block px-4 py-3 rounded-lg font-medium transition-all", linkClass(item.href)]}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="mt-2 pt-2 border-t border-yellow-600/30">
+        <a href="/login" class="block px-4 py-3 rounded-lg font-medium text-amber-900 hover:bg-yellow-600/30 transition-all">ログイン</a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  // スマホのメニューの開け閉め
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+</script>

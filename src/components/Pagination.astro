@@ -1,0 +1,82 @@
+---
+// 一覧のページ送り。1 ページしかなければ出さない。
+import { pageUrl, paginate } from "#/lib/pagination.ts";
+
+type Props = {
+  currentPage: number;
+  totalCount: number;
+  basePath: string;
+  /** 絞り込みの条件（page は含めない） */
+  params: URLSearchParams;
+};
+
+const { currentPage, totalCount, basePath, params } = Astro.props;
+const { totalPages, pages, startItem, endItem } = paginate(currentPage, totalCount);
+const url = (page: number) => pageUrl(basePath, params, page);
+const first = pages[0] ?? 1;
+const last = pages.at(-1) ?? 1;
+---
+
+{
+  totalPages > 1 && (
+    <nav class="flex flex-col items-center gap-4 mt-8" aria-label="ページ送り">
+      <p class="text-sm text-base-content/70">
+        全{totalCount}件中 {startItem}-{endItem}件を表示
+      </p>
+
+      <div class="join">
+        {currentPage > 1 ? (
+          <a href={url(currentPage - 1)} class="join-item btn btn-sm" aria-label="前のページ" rel="prev">
+            «
+          </a>
+        ) : (
+          <button class="join-item btn btn-sm btn-disabled" disabled aria-label="前のページ">
+            «
+          </button>
+        )}
+
+        {first > 1 && (
+          <a href={url(1)} class="join-item btn btn-sm">
+            1
+          </a>
+        )}
+        {first > 2 && (
+          <button class="join-item btn btn-sm btn-disabled" disabled>
+            ...
+          </button>
+        )}
+
+        {pages.map((page) => (
+          <a
+            href={url(page)}
+            class:list={["join-item btn btn-sm", page === currentPage && "btn-active"]}
+            aria-current={page === currentPage ? "page" : undefined}
+          >
+            {page}
+          </a>
+        ))}
+
+        {last < totalPages - 1 && (
+          <button class="join-item btn btn-sm btn-disabled" disabled>
+            ...
+          </button>
+        )}
+        {last < totalPages && (
+          <a href={url(totalPages)} class="join-item btn btn-sm">
+            {totalPages}
+          </a>
+        )}
+
+        {currentPage < totalPages ? (
+          <a href={url(currentPage + 1)} class="join-item btn btn-sm" aria-label="次のページ" rel="next">
+            »
+          </a>
+        ) : (
+          <button class="join-item btn btn-sm btn-disabled" disabled aria-label="次のページ">
+            »
+          </button>
+        )}
+      </div>
+    </nav>
+  )
+}

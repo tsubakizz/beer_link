@@ -1,19 +1,26 @@
 ---
-// すべてのページの枠。いまは head（メタ情報）だけ。ヘッダー・フッター・泡の背景は、移植のとき（プランの §6 の 3）に足す。
+// すべてのページの枠：head（メタ情報）、ヘッダー、フッター、後ろの泡。見た目は旧版（src/app/layout.tsx）と同じ。
+// まだ入れていないもの：書体（Geist）、GTM、SNS 用の画像（og:image）、広告のスクリプト（審査が通るまで読み込まない）。
 import "#/styles/global.css";
-import { SITE_DESCRIPTION, absoluteUrl } from "#/lib/site.ts";
+import BackgroundBubbles from "#/components/BackgroundBubbles.astro";
+import SiteFooter from "#/components/SiteFooter.astro";
+import SiteHeader from "#/components/SiteHeader.astro";
+import { absoluteUrl, ADSENSE_ACCOUNT, SITE_DESCRIPTION, SITE_NAME } from "#/lib/site.ts";
 
 type Props = {
-  /** title 要素（サイト名まで含めたもの） */
+  /** title 要素（サイト名まで含めたもの。pageTitle で作る） */
   title: string;
   description?: string;
-  /** canonical のパス。なければ出さない */
+  /** canonical のパス（? の後ろも含めてよい）。なければ出さない */
   canonicalPath?: string;
   /** 検索に載せない */
   noindex?: boolean;
+  /** SNS で共有したときの種類 */
+  ogType?: "website" | "article";
 };
 
-const { title, description = SITE_DESCRIPTION, canonicalPath, noindex = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, canonicalPath, noindex = false, ogType = "website" } = Astro.props;
+const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
 ---
 
 <!doctype html>
@@ -23,11 +30,26 @@ const { title, description = SITE_DESCRIPTION, canonicalPath, noindex = false } 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {canonicalPath && <link rel="canonical" href={absoluteUrl(canonicalPath)} />}
+    {canonical && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="google-adsense-account" content={ADSENSE_ACCOUNT} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
   </head>
   <body class="antialiased">
-    <slot />
+    <BackgroundBubbles />
+    <div class="min-h-screen flex flex-col relative z-10">
+      <SiteHeader />
+      <main class="flex-1">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
   </body>
 </html>

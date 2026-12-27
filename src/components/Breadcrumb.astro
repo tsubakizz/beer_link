@@ -1,0 +1,31 @@
+---
+// パンくず。先頭に「ホーム」を付ける。同じ並びを、構造化データ（BreadcrumbList）でも出す。
+import JsonLd from "#/components/JsonLd.astro";
+import { absoluteUrl } from "#/lib/site.ts";
+
+type Props = {
+  /** 最後の項目（いまのページ）は href を書かない */
+  items: Array<{ label: string; href?: string }>;
+};
+
+const { items } = Astro.props;
+const all = [{ label: "ホーム", href: "/" }, ...items];
+
+const data = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: all.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.label,
+    item: absoluteUrl(item.href ?? Astro.url.pathname),
+  })),
+};
+---
+
+<nav class="breadcrumbs text-sm mb-6" aria-label="パンくず">
+  <ul>
+    {all.map((item) => <li>{item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}</li>)}
+  </ul>
+</nav>
+<JsonLd data={data} />

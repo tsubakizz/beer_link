@@ -1,0 +1,30 @@
+---
+// ヘッダーとフッターの、下から上がっていく泡。大きさ・位置・速さは、開くたびに変わる（旧版と同じ）。
+// 動きは CSS（src/styles/global.css の .bubble）。
+
+type Props = {
+  count?: number;
+  variant?: "header" | "footer";
+};
+
+const { count = 8, variant = "footer" } = Astro.props;
+
+const bubbles = Array.from({ length: count }, () => ({
+  size: Math.random() * 1.0 + 0.8,
+  distance: Math.random() * 3.0 + 2.5,
+  position: Math.random() * 100,
+  time: Math.random() * 2.0 + 4.0,
+  delay: Math.random() * 3.0,
+}));
+---
+
+<div class={variant === "header" ? "bubbles-header" : "bubbles-footer"} aria-hidden="true">
+  {
+    bubbles.map((bubble) => (
+      <div
+        class="bubble"
+        style={`--size:${bubble.size.toFixed(2)}rem;--distance:${bubble.distance.toFixed(2)}rem;--position:${bubble.position.toFixed(1)}%;--time:${bubble.time.toFixed(2)}s;--delay:${bubble.delay.toFixed(2)}s`}
+      />
+    ))
+  }
+</div>

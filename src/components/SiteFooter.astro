@@ -1,0 +1,23 @@
+---
+// フッター。見た目は旧版（FooterClient）と同じ。
+// ログインしている人向けのリンク（管理画面・ログアウト）は、ログインの仕組みを入れるときに足す。
+import Bubbles from "#/components/Bubbles.astro";
+import { FOOTER_LINKS, SITE_NAME } from "#/lib/site.ts";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 relative overflow-hidden">
+  <Bubbles count={8} variant="footer" />
+
+  <div class="container mx-auto px-4 py-10 relative z-10">
+    <nav class="flex flex-wrap justify-center gap-6 mb-6" aria-label="サイトの案内">
+      {FOOTER_LINKS.map((link) => <a href={link.href} class="text-amber-900 hover:text-amber-700 transition-colors">{link.label}</a>)}
+    </nav>
+
+    <div class="text-center">
+      <p class="text-amber-900">Copyright {currentYear} {SITE_NAME}. All rights reserved.</p>
+      <p class="text-sm mt-2 text-amber-800">お酒は20歳になってから。飲酒運転は法律で禁止されています。</p>
+    </div>
+  </div>
+</footer>
