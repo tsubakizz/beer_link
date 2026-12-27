@@ -33,7 +33,6 @@ describe("旧版のデータを入れる", () => {
     expect(await count("beer_style_other_names")).toBe(1);
     expect(await count("beer_style_relations")).toBe(1);
     expect(await count("beer_favorites")).toBe(1);
-    expect(await count("beer_style_requests")).toBe(1);
     expect(await count("contacts")).toBe(0);
   });
 

@@ -8,7 +8,6 @@ import {
   beers,
   beerStyleOtherNames,
   beerStyleRelations,
-  beerStyleRequests,
   beerStyles,
   breweries,
   contacts,
@@ -81,7 +80,6 @@ export function sampleStatements(): Array<Statement> {
     toStatement(sqlBuilder.delete(reviews).where(notInArray(reviews.id, SAMPLE_REVIEW_IDS))),
     toStatement(sqlBuilder.delete(beerFavorites)),
     toStatement(sqlBuilder.delete(contacts)),
-    toStatement(sqlBuilder.delete(beerStyleRequests)),
     toStatement(sqlBuilder.delete(beers).where(notInArray(beers.id, SAMPLE_BEER_IDS))),
     toStatement(sqlBuilder.delete(breweries).where(notInArray(breweries.id, SAMPLE_BREWERY_IDS))),
     // 消すスタイルの別名と関係は、スタイルと一緒に消える。見本のスタイルに足されたものは、ここで消す

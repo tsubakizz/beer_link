@@ -499,7 +499,7 @@ beers:
 
 **作ったもの**
 
-- テーブルの定義（`src/lib/db/schema/`）とマイグレーション（`migrations/0001_tables.sql`）。旧版の 12 表のうち 11 表（`remember_tokens` は Supabase のログイン用なので移さない）
+- テーブルの定義（`src/lib/db/schema/`）とマイグレーション（`migrations/0001_tables.sql`）。旧版の 12 表のうち 11 表（`remember_tokens` は Supabase のログイン用なので移さない）。このうち `beer_style_requests` は、あとで消した（下の「管理画面」）
 - 旧版のデータを入れる道具：取り出す SQL（`scripts/legacy-export.sql`）、入れる文を作る所（`src/lib/db/legacy-import.ts`）、流すコマンド（`dip db import-legacy`）。使い方は `README.md` の「旧版のデータを入れる」
 - 表の制約のテスト、入れた結果のテスト
 
@@ -624,7 +624,7 @@ tsubaki さんが取り出したデータ（`legacy/supabase-export.json`）を�
 - ブルワリーとスタイルの欄は、ふつうの選択欄（旧版は、打って探せる選択欄）。ブルワリーが増えて選びにくくなったら、打って探せる形を足す
 - ふつうのフォーム（POST）。JavaScript なしで動く。「その他」のスタイル名の欄だけ、スクリプトで出し入れする
 
-使っていないもの：`beer_style_requests` の表（旧版でも、申請のフォームからは入らず、0 件だった。スタイルの申請は、旧版と同じく `beer_styles` に申請中で入れる）。消すかどうかは、管理画面を作るときに決める。
+使っていないもの：`beer_style_requests` の表（旧版でも、申請のフォームからは入らず、0 件だった。スタイルの申請は、旧版と同じく `beer_styles` に申請中で入れる）。管理画面を移したあとで、消した（下の「管理画面」）。
 
 旧版と違ったままの所：
 
@@ -665,6 +665,8 @@ tsubaki さんが取り出したデータ（`legacy/supabase-export.json`）を�
 - スタイルを直すときは、本体の更新と、別名の入れ替え（消す → 入れる）を、1 つのまとまり（`db.batch`）で当てる。途中で落ちても、別名だけ消えた状態にならない
 - 画面を、コンテナの中の Chromium で撮って見た（スマホの幅と PC の幅）。旧版の作りのままだと、スマホの幅で、お問い合わせの件名が 1 文字ずつ縦に折れた（状態のボタンに押される）。件名の下にボタンを置く形に直した。一覧の表は、名前の列に幅を取り（表を横に送る）、フォームは、PC の幅で広がりすぎないようにした
 
+**`beer_style_requests` の表を消した**（`migrations/0006_drop_style_requests.sql`）。上の申請の画面でだけ使っていた表で、旧版でも 0 件、新しい側はどこからも読み書きしない。この表を参照している表はないので、消しても、ほかの行は消えない。検証用・本番の D1 にデータを入れる前の、いまのうちに消した。旧版のデータを入れる道具は、この表に行が入っていたら、黙って捨てずに止まる（入れる先がないため）。
+
 旧版と違ったままの所：
 
 - スタイルどうしの関係（親・子・近いスタイル）は、管理画面から直せない（旧版も同じ。取り込みのデータにだけある）
@@ -675,7 +677,7 @@ tsubaki さんが取り出したデータ（`legacy/supabase-export.json`）を�
 
 - 検証用の D1 に入れる（tsubaki さん）：`dip bash` の中で `node scripts/db.ts import-legacy legacy/supabase-export.json --staging`
 - カタリナサワーの苦味（旧版は -1。0 にして入れた）の正しい値を決める
-- 検証用・本番に出す前に、マイグレーションを当て（`0003_auth`・`0004_login_code_sends`・`0005_submitted_by`）、secret を 3 つ入れる（`RESEND_API_KEY`・`CONTACT_EMAIL`・`BETTER_AUTH_SECRET`。README の「メール」「ログイン」）
+- 検証用・本番に出す前に、マイグレーションを当て（`0003_auth`・`0004_login_code_sends`・`0005_submitted_by`・`0006_drop_style_requests`）、secret を 3 つ入れる（`RESEND_API_KEY`・`CONTACT_EMAIL`・`BETTER_AUTH_SECRET`。README の「メール」「ログイン」）
 - Google でログインできるようにするなら、OAuth のクライアントを作る（tsubaki さん。README の「ログイン」）。作ったら、検証用で一度通して確かめる
 - 機械からの大量の送信を止める仕組みを、公開の前に決める。ログイン（いろいろな宛先へコードのメールを送らせる）と、お問い合わせ（受け付けのメールを、入れられた宛先へ送る）が対象。Turnstile か、Cloudflare のレート制限のルール
 - プライバシーポリシーの、ログインまわりの書き方を合わせる（パスワードを持たなくなった、など。tsubaki さんが読み直すときに）

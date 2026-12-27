@@ -135,17 +135,7 @@ export function legacyExport() {
     ],
     beer_favorites: [{ id: 1, user_id: LEGACY_USER_ID, beer_id: 7, created_at: AT }],
     contacts: null,
-    beer_style_requests: [
-      {
-        id: 1,
-        name: "コールドIPA",
-        description: null,
-        submitted_by: LEGACY_USER_ID,
-        status: "pending",
-        admin_note: null,
-        created_at: AT,
-        updated_at: AT,
-      },
-    ],
+    // スタイルの申請は、旧版でも 0 件。新しい側には表がなく、行があると取り込みが止まる
+    beer_style_requests: [] as Array<Record<string, unknown>>,
   };
 }

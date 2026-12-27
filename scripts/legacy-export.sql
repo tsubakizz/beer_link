@@ -8,6 +8,7 @@
 --      dip db import-legacy legacy/supabase-export.json             … 手元の D1 に入れる
 --
 -- remember_tokens（ログインの記憶）と、Supabase のログインの情報（auth.users。パスワードのハッシュなど）は取り出さない。
+-- beer_style_requests（スタイルの申請）は、新しい側に入れる先がない。0 件であることを確かめるために取り出す（行があれば、取り込みが止まる）。
 
 select json_build_object(
   'prefectures', (select json_agg(t order by t.id) from prefectures t),

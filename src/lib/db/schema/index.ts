@@ -9,4 +9,4 @@ export * from "#/lib/db/schema/beer-styles.ts";
 export * from "#/lib/db/schema/breweries.ts";
 export * from "#/lib/db/schema/beers.ts";
 export * from "#/lib/db/schema/reviews.ts";
-export * from "#/lib/db/schema/requests.ts";
+export * from "#/lib/db/schema/contacts.ts";

@@ -7,7 +7,7 @@ import AdminLayout from "#/layouts/AdminLayout.astro";
 import { CONTACT_EMPTY_TEXTS, CONTACT_STATUS_LABELS, readContactListQuery } from "#/lib/admin.ts";
 import { runContactAction } from "#/lib/admin-actions.ts";
 import { countContacts, listContacts } from "#/lib/db/contacts.ts";
-import { CONTACT_STATUSES } from "#/lib/db/schema/requests.ts";
+import { CONTACT_STATUSES } from "#/lib/db/schema/contacts.ts";
 import { lastPage, pageUrl } from "#/lib/pagination.ts";
 import { db } from "#/lib/runtime.ts";
 

@@ -27,8 +27,8 @@ describe("旧版のデータを入れる文", () => {
   it("表ごとの件数と、移すときに変えたことを返す", () => {
     const { statements, counts, notes } = legacyImportStatements(legacyExport());
     expect(counts).toMatchObject({ prefectures: 47, users: 1, beer_styles: 2, breweries: 1, beers: 1, reviews: 1, contacts: 0 });
-    // 都道府県は入れない（マスターデータ）
-    expect(statements).toHaveLength(1 + 2 + 1 + 1 + 1 + 1 + 1 + 1 + 0 + 1);
+    // 都道府県は入れない（マスターデータ）。お問い合わせは 0 件
+    expect(statements).toHaveLength(1 + 2 + 1 + 1 + 1 + 1 + 1 + 1 + 0);
     expect(notes.join("\n")).toContain("ブルワリーのロゴを 1 件、外した: 見本ブルワリー");
     expect(notes.join("\n")).toContain("公開（approved）でないブルワリー・ビール・スタイルが 1 件");
   });
@@ -52,6 +52,12 @@ describe("旧版のデータを入れる文", () => {
   it("表が足りなければ、止める", () => {
     const { beers: _beers, ...rest } = legacyExport();
     expect(() => legacyImportStatements(rest)).toThrow("beers がない");
+  });
+
+  it("スタイルの申請（beer_style_requests）に行があれば、止める（新しい側に、入れる先の表がない）", () => {
+    const data = legacyExport();
+    data.beer_style_requests = [{ id: 1, name: "コールドIPA", status: "pending" }];
+    expect(() => legacyImportStatements(data)).toThrow("beer_style_requests に 1 件ある");
   });
 
   it("決めた値でない状態は、止める", () => {

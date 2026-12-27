@@ -146,7 +146,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 3. `dip db import-legacy legacy/supabase-export.json`：手元の D1 に入れる（先に、マイグレーションとマスターデータも当たる）。検証用・本番は、`dip bash` の中で `node scripts/db.ts import-legacy legacy/supabase-export.json --staging`（`--production`）
 
 - 何度流しても同じ結果になる（なければ足し、あれば取り出したデータに合わせる）。取り出したデータに無い行は、消さない
-- 移すときに変わる所：日時は秒（UTC）になる。画像は URL から R2 のキーになる。ブルワリーのロゴは外れる。都道府県は入れず、番号と名前が同じことだけ確かめる（違えば止まる）。`remember_tokens` と Supabase のログインの情報は移さない
+- 移すときに変わる所：日時は秒（UTC）になる。画像は URL から R2 のキーになる。ブルワリーのロゴは外れる。都道府県は入れず、番号と名前が同じことだけ確かめる（違えば止まる）。`remember_tokens` と Supabase のログインの情報は移さない。スタイルの申請（`beer_style_requests`）も移さない（新しい側に表がない。旧版でも 0 件。行が入っていたら、止まる）
 - 値が表の制約に合わないと（評価が 1〜5 でない、など）、そこで止まる。止まったら、どの行かを見て、直し方を決める
 
 ## テスト
@@ -188,7 +188,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 検証用・本番に出す前に：
 
-1. 表と列を足したので、マイグレーションを当てる：`node scripts/db.ts migrate --staging`（`0003_auth`・`0004_login_code_sends`・`0005_submitted_by`）
+1. 表と列を足したので、マイグレーションを当てる：`node scripts/db.ts migrate --staging`（`0003_auth`・`0004_login_code_sends`・`0005_submitted_by`。そのあとの `0006_drop_style_requests` は、使っていない表を消すだけ）
 2. `BETTER_AUTH_SECRET` を入れる。`dip bash` の中で、`KEY=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))')` で作ってから、`npx cf workers secrets update BETTER_AUTH_SECRET --mode staging --type secret_text --text "$KEY"`。検証用と本番で、別の値にする。あとで変えると、全員がログアウトになる
 3. `RESEND_API_KEY` を入れる（[メール](#メール)。ないと、コードを送れない）
 

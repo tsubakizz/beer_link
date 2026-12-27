@@ -7,6 +7,8 @@
 // - 画像は、URL から R2 のキーにする。ブルワリーのロゴは外す（プランの §7）
 // - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
 // - remember_tokens（旧版のログインの記憶）は移さない
+// - beer_style_requests（スタイルの申請）も移さない。新しい側に表がない（スタイルの申請は、beer_styles に未確認で入れる）。
+//   旧版でも 0 件だった。行が入っていたら、黙って捨てずに止まる
 
 import { PREFECTURE_NAMES } from "#/lib/db/master.ts";
 import {
@@ -14,7 +16,6 @@ import {
   beers,
   beerStyleOtherNames,
   beerStyleRelations,
-  beerStyleRequests,
   beerStyles,
   breweries,
   CONTACT_STATUSES,
@@ -28,7 +29,10 @@ import {
 import { excludedColumns, sqlBuilder, toStatement } from "#/lib/db/statements.ts";
 import type { Statement } from "#/lib/sql.ts";
 
-/** 取り出したデータに入っている表の名前（旧版の表の名前）。入れる順でもある（参照される側が先） */
+/**
+ * 取り出したデータに入っている表の名前（旧版の表の名前）。入れる順でもある（参照される側が先）。
+ * prefectures は番号と名前を確かめるだけ、beer_style_requests は空であることを確かめるだけで、どちらも入れない
+ */
 export const LEGACY_TABLES = [
   "prefectures",
   "users",
@@ -449,24 +453,11 @@ export function legacyImportStatements(data: unknown): LegacyImport {
     );
   }
 
-  for (const row of rows.beer_style_requests) {
-    const r = new RowReader("beer_style_requests", row);
-    statements.push(
-      toStatement(
-        sqlBuilder
-          .insert(beerStyleRequests)
-          .values({
-            id: r.requiredInteger("id"),
-            name: r.requiredText("name"),
-            description: r.text("description"),
-            submittedBy: r.requiredText("submitted_by"),
-            status: r.oneOf("status", REVIEW_STATUSES),
-            adminNote: r.text("admin_note"),
-            createdAt: r.date("created_at"),
-            updatedAt: r.date("updated_at"),
-          })
-          .onConflictDoUpdate({ target: beerStyleRequests.id, set: excludedColumns(beerStyleRequests) }),
-      ),
+  // スタイルの申請は、入れる先の表がない。旧版でも、申請のフォームからは入らなかった（管理画面の、メニューにない画面でだけ扱っていた）
+  if (rows.beer_style_requests.length > 0) {
+    throw new Error(
+      `旧版の beer_style_requests に ${rows.beer_style_requests.length} 件ある。新しい側には、この表がない（スタイルの申請は、beer_styles に未確認で入れる形にした）。` +
+        "中身を見て、要るものは管理画面のスタイル管理から足し、取り出したデータの beer_style_requests を空（[]）にしてから、やり直す",
     );
   }
 

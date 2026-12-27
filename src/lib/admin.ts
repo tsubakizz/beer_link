@@ -1,7 +1,7 @@
 // 管理画面で共通に使うもの：メニュー、状態の呼び名、一覧の ? の後ろの読み方。呼び名は旧版と同じ。
 
 import { REVIEW_STATUSES, type ReviewStatus } from "#/lib/db/schema/columns.ts";
-import { CONTACT_STATUSES } from "#/lib/db/schema/requests.ts";
+import { CONTACT_STATUSES } from "#/lib/db/schema/contacts.ts";
 import { keyword, pageNumber } from "#/lib/query.ts";
 
 /** 管理画面のメニュー */
