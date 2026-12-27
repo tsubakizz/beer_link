@@ -55,6 +55,11 @@ interaction:
     service: app
     command: node scripts/db.ts
 
+  og-image:
+    description: SNS で共有したときに出る、サイトの画像（public/og-image.png）を作り直す
+    service: e2e
+    command: node scripts/og-image.ts
+
 provision:
   - dip compose build
   - dip npm install

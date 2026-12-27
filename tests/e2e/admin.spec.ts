@@ -91,9 +91,16 @@ test("ビールを作ると、公開のページに出る。却下にすると�
   await expect(row).toContainText("その他（管理のスタイル名）");
   await expect(row).toContainText("5.50%");
 
-  // 公開のページに出る
+  // 公開のページに出る。SNS で共有したときの画像は、そのビールの写真（小さい枠）
   await page.goto(publicList);
   await expect(page.getByTestId("total-count")).toHaveText("全1件");
+  await page.getByRole("main").getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /^https:\/\/beer-link\.com\/media\/beers\/admin\/[0-9a-f-]{36}\.jpg$/,
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
 
   // 名前で探して、編集へ。入れたものが、そのまま入っている
   await page.goto("/admin/beers");

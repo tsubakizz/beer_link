@@ -40,6 +40,33 @@ export const FOOTER_LINKS = [
 /** AdSense の所有の確認に使うメタタグの値（広告のスクリプトは、審査が通るまで読み込まない） */
 export const ADSENSE_ACCOUNT = "ca-pub-8072275026982974";
 
+/** Google タグ マネージャーのコンテナ（旧版の本番と同じもの）。読み込むかどうかは gtmIdFor が決める */
+export const GTM_ID = "GTM-KD497KSD";
+
+/**
+ * そのページで読み込む GTM のコンテナ。読み込まないなら null。
+ * 本番だけで読み込む（旧版と同じ。手元と検証用の閲覧を、計測に混ぜない）。管理画面では読み込まない（analytics が false）
+ */
+export function gtmIdFor(stage: string, analytics: boolean): string | null {
+  return analytics && stage === "production" ? GTM_ID : null;
+}
+
+/** SNS で共有したときに出る、サイトの画像（public/og-image.png。scripts/og-image.ts で作る） */
+export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630, alt: `${SITE_NAME} - ${SITE_TAGLINE}` } as const;
+
+export type ShareImage = { url: string; card: "summary" | "summary_large_image"; width?: number; height?: number; alt?: string };
+
+/**
+ * SNS で共有したときの画像。ページの画像（ビールの写真など）があれば、それを小さく出す。なければ、サイトの画像を大きく出す。
+ * ページの画像は大きさがまちまちなので、横長の大きな枠（summary_large_image）には入れない
+ */
+export function shareImage(pageImage?: string | null): ShareImage {
+  if (pageImage) {
+    return { url: absoluteUrl(pageImage), card: "summary" };
+  }
+  return { url: absoluteUrl(OG_IMAGE.path), card: "summary_large_image", width: OG_IMAGE.width, height: OG_IMAGE.height, alt: OG_IMAGE.alt };
+}
+
 /**
  * title 要素を作る。形は「ページの名前 | Beer Link」で、ここ 1 か所で決める
  * （旧版は「| beer_link | Beer Link」のように、ページごとにばらばらだった。プランの §2 の 6）

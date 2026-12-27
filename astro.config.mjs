@@ -1,7 +1,7 @@
 // @ts-check
 import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 
 // Docker の中では、macOS と共有しているフォルダの変更の通知が届かないので、定期的に見に行く
 const inDocker = process.env.DOCKER_DEV === "1";
@@ -24,6 +24,21 @@ export default defineConfig({
     "/forgot-password": "/login",
     "/reset-password": "/login",
   },
+  // 書体。英数字は Geist（旧版と同じ）。日本語は、端末の書体で出る（Geist に日本語の字形はない）。
+  // ファイルは npm のパッケージ（@fontsource-variable/geist）から読み、自分のサイトから配る（ビルドのときに、外へ取りに行かない）。
+  // 英数字と基本の記号だけの 1 ファイル（latin）を使う。矢印や「〜」は、まわりの日本語と同じ端末の書体で出したいので、ほかのファイルは入れない
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "Geist",
+      cssVariable: "--font-geist-sans",
+      // 旧版（globals.css）と同じ並び。Astro が、読み込みの前後で行の高さがずれないように、Arial を Geist の寸法に合わせた代わりの書体も足す
+      fallbacks: ["Arial", "Helvetica", "sans-serif"],
+      options: {
+        variants: [{ weight: "100 900", style: "normal", src: ["@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"] }],
+      },
+    },
+  ],
   // 別のサイトからのフォームの POST を断る（Origin を確かめる）。既定でも有効だが、書き込みの守りなので明示する
   security: { checkOrigin: true },
   server: { port: DEV_PORT, ...(inDocker ? { host: "0.0.0.0" } : {}) },

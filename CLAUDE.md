@@ -111,7 +111,7 @@ src/
     ├── admin.ts admin-forms.ts admin-actions.ts  # 管理画面：メニューと状態の名前・絞り込み、フォームの入力の確かめ、一覧のボタンと画像つきの保存
     ├── uploads.ts          # 会員が上げる画像の確かめと、R2 への保存
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
-    ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
+    ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）、計測のタグ（gtmIdFor）、SNS 用の画像（shareImage）
     ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
     ├── *-filters.ts        # 一覧ごとの絞り込み（読む・URL にする・転送先を決める）
     ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
@@ -124,6 +124,7 @@ src/
         └── *.ts            # テーブルごとの読み書き（公開のページと会員の機能）
 migrations/                 # D1 のマイグレーション（定義から作る。手で直さない）
 scripts/db.ts               # D1 の準備（generate / migrate / seed）
+scripts/og-image.ts         # SNS 用の画像（public/og-image.png）を作る（dip og-image）
 tests/
 ├── unit/                   # 通信しない関数、設定どうしの食い違い（Node）
 ├── worker/                 # D1・R2 を使うもの（workerd）
@@ -195,6 +196,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - タイトル、説明文、一覧、詳細などの中身は、`.astro` のページと部品で描く（検索エンジンにそのまま読める）
 - データの読み出しは、ページの frontmatter から `src/lib/db/` の関数を呼ぶ
 - title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
+- SNS で共有したときの画像（`og:image`）は、何も渡さなければサイトの画像（`public/og-image.png`）。そのページの写真があるときは、`BaseLayout.astro` の `ogImage` に `imageUrl()` の結果を渡す
+- 計測のタグ（GTM）は、`BaseLayout.astro` が本番だけで出す（`gtmIdFor()`）。ページの側で足さない。計測に混ぜないページの枠は `analytics={false}`（管理画面）
+- 書体は `astro.config.mjs` の `fonts`（英数字の Geist。ファイルはこのサイトから配る）。外の書体の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する

@@ -1,4 +1,4 @@
-// 土台がつながっているか：開発サーバー（workerd）の上で、ページが描け、D1・R2・スタイルが届いている。
+// 土台がつながっているか：開発サーバー（workerd）の上で、ページが描け、D1・R2・スタイル・書体が届いている。
 // スマホと PC の幅で流す（playwright.config.ts）。
 
 import { expect, test } from "@playwright/test";
@@ -31,6 +31,36 @@ test("端末がダークモードでも、明るいテーマのまま（部品�
   expect(theme.colorScheme).toBe("light");
   // 白（旧版の明るいテーマの地の色）。暗いテーマだと、黒に近い色になる
   expect(["rgb(255, 255, 255)", "lab(100 0 0)", "oklch(1 0 0)"]).toContain(theme.base);
+});
+
+test("書体（Geist）が当たっている。ファイルは、このサイトから配る", async ({ page }) => {
+  await page.goto("/");
+  const family = await page.locator("body").evaluate((element) => getComputedStyle(element).fontFamily);
+  // 先頭が Geist（Astro が、名前のあとに印を付ける）。そのあとに、読み込むまでの代わりの書体が続く
+  expect(family).toMatch(/^"?Geist/);
+  expect(family).toMatch(/Arial, Helvetica, sans-serif$/);
+  // 最初から使うので、先に読み込む指定がある。外のドメイン（Google Fonts など）からは読まない
+  const preload = page.locator('link[rel="preload"][as="font"]');
+  await expect(preload).toHaveCount(1);
+  await expect(preload).toHaveAttribute("href", /^\/_astro\/fonts\/[^/]+\.woff2$/);
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family);
+  });
+  expect(loaded.some((name) => name.startsWith("Geist") && !name.includes("fallback"))).toBe(true);
+});
+
+test("SNS で共有したときの画像は、サイトの画像。手元では、計測のタグ（GTM）を読み込まない", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://beer-link.com/og-image.png");
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  const image = await request.get("/og-image.png");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
+  // 本番だけで読み込む（src/lib/site.ts の gtmIdFor）
+  expect(await page.content()).not.toContain("googletagmanager");
 });
 
 test("/healthz が、D1 と R2 につながっていると返す", async ({ request }) => {

@@ -1,7 +1,8 @@
 /*
  * Tailwind（v4）と DaisyUI（v5）。旧版の src/app/globals.css を持ってきた（移植では見た目を変えない）。違いは 3 つ：
  * - クラスを探す範囲を src/ だけにした（legacy/ にある旧版のコードを読みに行かないように）
- * - 書体（Geist）の指定を外した。移植のとき（プランの §6 の 3）に入れる。それまでは Tailwind の既定（端末の書体）で出る
+ * - 書体（Geist）は、Astro の書体の仕組みで読む（astro.config.mjs の fonts と、BaseLayout.astro の <Font />）。
+ *   --font-geist-sans には、Geist のあとに Arial・Helvetica・sans-serif まで入っている（旧版は body に並べていた）
  * - DaisyUI のテーマを、明るいもの 1 つだけにした。旧版は既定のまま（端末がダークモードだと暗いテーマに切り替わる）で、
  *   ページの地と文字の色は明るいまま固定なので、カードと入力欄だけが黒くなって文字が読めなかった（プランの §2 の 18）
  */
@@ -13,6 +14,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
 
   /* Pilsner golden colors */
   --color-gold-50: #fffef7;
