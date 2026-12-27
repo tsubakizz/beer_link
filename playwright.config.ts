@@ -1,4 +1,4 @@
-// 画面のテスト（dip e2e）。コンテナの中で、マスターデータを入れ直してから開発サーバーを立て、Chromium で開く。
+// 画面のテスト（dip e2e）。コンテナの中で、マスターデータと見本データ（tests/fixtures/sample-data.ts）を入れ直してから開発サーバーを立て、Chromium で開く。
 // 時間がかかるので、ふだんは流さない。検証用・本番に出す前に流す。
 
 import { defineConfig, devices } from "@playwright/test";
@@ -34,7 +34,7 @@ export default defineConfig({
   webServer: {
     // cf dev の -- より後ろは、開発サーバー（astro dev）へそのまま渡る。
     // --ignore-lock：手元で動かしている開発サーバー（dip up）の記録（.astro の中のロックファイル。Mac と共有）を見ずに、別に立てる
-    command: `node scripts/db.ts seed && npx cf dev -- --host 127.0.0.1 --port ${PORT} --ignore-lock`,
+    command: `node scripts/db.ts sample && npx cf dev -- --host 127.0.0.1 --port ${PORT} --ignore-lock`,
     url: `${baseURL}/healthz`,
     reuseExistingServer: false,
     timeout: 180_000,

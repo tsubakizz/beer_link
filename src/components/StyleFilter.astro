@@ -1,0 +1,77 @@
+---
+// スタイル一覧の絞り込み。ふつうのフォーム（GET）で、JavaScript なしで動く。
+// 空のままの欄も URL に付いて送られるが、ページの側（src/pages/styles/index.astro）が、整えた URL へ転送する。
+import { FLAVORS } from "#/lib/flavors.ts";
+import { filterDescriptions, rangeDescription, type StyleFilters } from "#/lib/style-filters.ts";
+
+type Props = {
+  filters: StyleFilters;
+};
+
+const { filters } = Astro.props;
+const hasFilters = filterDescriptions(filters).length > 0;
+const LEVELS = [1, 2, 3, 4, 5];
+---
+
+<form method="get" action="/styles" class="card bg-base-100 shadow mb-8">
+  <div class="card-body">
+    <div class="form-control w-full mb-4">
+      <label class="label" for="style-q">
+        <span class="label-text">キーワード検索</span>
+      </label>
+      <input id="style-q" type="text" name="q" placeholder="スタイル名で検索..." class="input input-bordered w-full" value={filters.q ?? ""} />
+    </div>
+
+    <div class="space-y-3 mb-4">
+      {
+        FLAVORS.map(({ key, label }) => {
+          const range = filters.ranges[key];
+          const description = rangeDescription(range);
+          return (
+            <div class="flex items-center gap-2">
+              <span class="text-sm w-16 shrink-0">{label}</span>
+              <select class="select select-bordered select-sm w-20" name={`${key}_min`} aria-label={`${label}の下限`}>
+                <option value="" selected={range.min === null}>
+                  -
+                </option>
+                {LEVELS.map((level) => (
+                  <option value={level} selected={range.min === level}>
+                    {level}
+                  </option>
+                ))}
+              </select>
+              <span class="text-sm text-base-content/60">〜</span>
+              <select class="select select-bordered select-sm w-20" name={`${key}_max`} aria-label={`${label}の上限`}>
+                <option value="" selected={range.max === null}>
+                  -
+                </option>
+                {LEVELS.map((level) => (
+                  <option value={level} selected={range.max === level}>
+                    {level}
+                  </option>
+                ))}
+              </select>
+              {description && <span class="text-sm text-base-content/60">({description})</span>}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="flex gap-2 justify-end">
+      {
+        hasFilters && (
+          <a href="/styles" class="btn btn-ghost">
+            クリア
+          </a>
+        )
+      }
+      <button type="submit" class="btn btn-primary">
+        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        検索
+      </button>
+    </div>
+  </div>
+</form>

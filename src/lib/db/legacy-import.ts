@@ -8,8 +8,6 @@
 // - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
 // - remember_tokens（旧版のログインの記憶）は移さない
 
-import { getTableColumns, sql, type SQL } from "drizzle-orm";
-import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { PREFECTURE_NAMES } from "#/lib/db/master.ts";
 import {
   beerFavorites,
@@ -27,7 +25,7 @@ import {
   USER_ROLES,
   users,
 } from "#/lib/db/schema/index.ts";
-import { sqlBuilder, toStatement } from "#/lib/db/statements.ts";
+import { excludedColumns, sqlBuilder, toStatement } from "#/lib/db/statements.ts";
 import type { Statement } from "#/lib/sql.ts";
 
 /** 取り出したデータに入っている表の名前（旧版の表の名前）。入れる順でもある（参照される側が先） */
@@ -155,15 +153,6 @@ export function legacyImageKey(url: string | null): string | null {
     return url;
   }
   return decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
-}
-
-/** 「あれば、取り出したデータに合わせる」ための、id 以外の全部の列 */
-function excludedColumns(table: SQLiteTable): Record<string, SQL> {
-  return Object.fromEntries(
-    Object.entries(getTableColumns(table))
-      .filter(([key]) => key !== "id")
-      .map(([key, column]) => [key, sql.raw(`excluded.\`${column.name}\``)]),
-  );
 }
 
 function checkPrefectures(rows: Array<Row>): void {

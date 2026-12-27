@@ -1,0 +1,51 @@
+---
+// スタイルの詳細の「関連するビアスタイル」。1 つもなければ出さない。
+import type { StyleLink } from "#/lib/db/styles.ts";
+
+type Props = {
+  parents: Array<StyleLink>;
+  children: Array<StyleLink>;
+  siblings: Array<StyleLink>;
+};
+
+const { parents, children, siblings } = Astro.props;
+
+const groups = [
+  { title: "派生元スタイル", icon: "M5 10l7-7m0 0l7 7m-7-7v18", styles: parents },
+  { title: "派生スタイル", icon: "M19 14l-7 7m0 0l-7-7m7 7V3", styles: children },
+  { title: "類似スタイル", icon: "M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4", styles: siblings },
+].filter((group) => group.styles.length > 0);
+---
+
+{
+  groups.length > 0 && (
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h2 class="card-title">関連するビアスタイル</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+          {groups.map((group) => (
+            <div>
+              <h3 class="font-semibold text-base-content/80 mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={group.icon} />
+                </svg>
+                {group.title}
+              </h3>
+              <ul class="space-y-2">
+                {group.styles.map((style) => (
+                  <li>
+                    <a href={`/styles/${style.id}`} class="link link-hover text-primary flex items-center gap-1">
+                      <span class="text-sm">→</span>
+                      {style.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

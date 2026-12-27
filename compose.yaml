@@ -34,7 +34,7 @@ services:
     volumes:
       - .:/app
       - node_modules:/app/node_modules
-      # D1 は、開発用とは別に持つ（手元で見ているデータを汚さない。毎回、マスターデータを入れ直してから始める）
+      # D1 は、開発用とは別に持つ（手元で見ているデータを汚さない。毎回、マスターデータと見本データを入れ直してから始める）
       - e2e_state:/app/.cloudflare/state
     environment:
       CI: "1"

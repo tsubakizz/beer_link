@@ -46,7 +46,7 @@ interaction:
     command: npm test
 
   e2e:
-    description: 画面のテスト（Playwright。マスターデータを入れ直してから、開発サーバーを立てて Chromium で開く）
+    description: 画面のテスト（Playwright。マスターデータと見本データを入れ直してから、開発サーバーを立てて Chromium で開く）
     service: e2e
     command: npm run test:e2e
 

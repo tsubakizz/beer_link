@@ -1,0 +1,85 @@
+---
+// ビアスタイルの一覧。絞り込み（キーワード、味の 5 つの範囲）とページ送り。
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import Pagination from "#/components/Pagination.astro";
+import StyleCard from "#/components/StyleCard.astro";
+import StyleFilter from "#/components/StyleFilter.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { listStyles } from "#/lib/db/styles.ts";
+import { pageUrl, paginate } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+import { cleanedStyleQuery, filterDescriptions, parseStyleFilters, styleFilterParams } from "#/lib/style-filters.ts";
+
+const BASE_PATH = "/styles";
+
+// 空の欄や読めない値が付いた URL は、整えた URL へ（同じ一覧が、いくつもの URL で出ないように）
+const cleaned = cleanedStyleQuery(Astro.url.searchParams);
+if (cleaned !== null) {
+  return Astro.redirect(cleaned ? `${BASE_PATH}?${cleaned}` : BASE_PATH, 302);
+}
+
+const filters = parseStyleFilters(Astro.url.searchParams);
+const { styles, totalCount } = await listStyles(db(), filters);
+
+// ないページ番号は 404（1 ページ目は、0 件でも出す）
+if (filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const descriptions = filterDescriptions(filters);
+const hasFilters = descriptions.length > 0;
+const heading = hasFilters ? `${descriptions.join("・")}のビアスタイル一覧` : "ビアスタイル一覧";
+const description = hasFilters
+  ? `${descriptions.join("、")}のビアスタイルを探索`
+  : "世界中のビアスタイルを探索しよう。IPA、スタウト、ピルスナーなど、様々なビールの種類と特徴を解説。";
+const params = styleFilterParams(filters);
+---
+
+<BaseLayout
+  title={pageTitle(filters.page > 1 ? `${heading}（${filters.page}ページ目）` : heading)}
+  description={description}
+  canonicalPath={pageUrl(BASE_PATH, params, filters.page)}
+  noindex={hasFilters}
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ビアスタイル" }]} />
+
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-bold mb-4">{heading}</h1>
+      {
+        !hasFilters && (
+          <p class="text-lg text-base-content/70 max-w-2xl mx-auto">
+            世界中には100種類以上のビアスタイルが存在します。 それぞれのスタイルが持つ独自の歴史、味の特徴、 そして楽しみ方を探索してみましょう。
+          </p>
+        )
+      }
+    </div>
+
+    <StyleFilter filters={filters} />
+
+    <div class="mb-6 flex items-center gap-4">
+      <span class="badge badge-lg badge-primary" data-testid="total-count">全{totalCount}件</span>
+      {hasFilters && <span class="text-sm text-base-content/60">フィルター適用中</span>}
+    </div>
+
+    {
+      styles.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {styles.map((style) => (
+            <StyleCard style={style} />
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-20">
+          <div class="text-6xl mb-4">🍺</div>
+          <p class="text-lg text-base-content/60">
+            {hasFilters ? "条件に合うビアスタイルが見つかりませんでした" : "ビアスタイルがまだ登録されていません"}
+          </p>
+        </div>
+      )
+    }
+
+    <Pagination currentPage={filters.page} totalCount={totalCount} basePath={BASE_PATH} params={params} />
+  </div>
+</BaseLayout>

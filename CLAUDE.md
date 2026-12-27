@@ -89,13 +89,15 @@ src/
 │   ├── admin/              # 管理画面（Access で閉じる）
 │   ├── media/              # 手元と検証用で、R2 の画像を配る道
 │   └── healthz.ts          # D1・R2 につながっているかの確認
-├── layouts/                # ページの枠
+├── layouts/                # ページの枠（head・ヘッダー・フッター）
+├── components/             # ページの部品（.astro）
 ├── styles/                 # Tailwind + DaisyUI
 ├── middleware.ts           # Access で閉じている所の入り口
 └── lib/
     ├── cloudflare-resources.ts  # Worker・D1・R2・Access の名前と id
     ├── access.ts           # Access の JWT の確かめ
     ├── runtime.ts          # binding を読む小さな関数（ページから使う）
+    ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）
     └── db/
         ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
         ├── client.ts       # DB接続（createDb）
@@ -106,7 +108,8 @@ scripts/db.ts               # D1 の準備（generate / migrate / seed）
 tests/
 ├── unit/                   # 通信しない関数、設定どうしの食い違い（Node）
 ├── worker/                 # D1・R2 を使うもの（workerd）
-└── e2e/                    # 画面のテスト（Playwright）
+├── e2e/                    # 画面のテスト（Playwright）。データは見本（fixtures/sample-data.ts）
+└── fixtures/               # テスト用の作りもののデータ
 seeds/
 ├── sql/                    # 旧版の手動実行用SQLファイル
 └── *.csv                   # ビアスタイルのCSV（移行のときに使う）
@@ -172,7 +175,10 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 
 - タイトル、説明文、一覧、詳細などの中身は、`.astro` のページと部品で描く（検索エンジンにそのまま読める）
 - データの読み出しは、ページの frontmatter から `src/lib/db/` の関数を呼ぶ
-- title・description・canonical は、`BaseLayout.astro` に渡す
+- title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
+- 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
+- パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`
+- 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する
 - 操作のある部品（画像のアップロード、検索つきの選択欄など）だけを、ブラウザ側で動かす。どれをそうするかは、移植のときに決める（プランの §4）
 
 ### その他の規約

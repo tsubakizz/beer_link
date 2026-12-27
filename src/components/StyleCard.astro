@@ -1,0 +1,52 @@
+---
+// スタイル一覧のカード。上の帯は、そのスタイルのビールの色（SRM）。
+import { formatAbv, srmColor, srmTextColor } from "#/lib/beer-format.ts";
+import type { BeerStyle } from "#/lib/db/schema/index.ts";
+
+type Props = {
+  style: BeerStyle;
+};
+
+const { style } = Astro.props;
+---
+
+<a href={`/styles/${style.id}`}>
+  <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full overflow-hidden">
+    <div class="h-16 flex items-center justify-center px-4" style={`background-color:${srmColor(style.srmMin, style.srmMax)}`}>
+      <h3 class="card-title text-lg text-center line-clamp-2" style={`color:${srmTextColor(style.srmMin, style.srmMax)}`}>
+        {style.name}
+      </h3>
+    </div>
+
+    <div class="card-body pt-4">
+      {style.origin && <p class="text-sm text-base-content/60">発祥: {style.origin}</p>}
+      <p class="text-sm text-base-content/80 line-clamp-3">
+        {style.shortDescription || style.description || "説明はまだありません"}
+      </p>
+
+      <div class="flex flex-wrap gap-2 mt-auto pt-2">
+        {
+          style.abvMin && style.abvMax && (
+            <span class="badge badge-outline badge-sm">
+              ABV: {formatAbv(style.abvMin)}-{formatAbv(style.abvMax)}%
+            </span>
+          )
+        }
+        {
+          style.ibuMin && style.ibuMax && (
+            <span class="badge badge-outline badge-sm">
+              IBU: {style.ibuMin}-{style.ibuMax}
+            </span>
+          )
+        }
+        {
+          style.srmMin && style.srmMax && (
+            <span class="badge badge-outline badge-sm">
+              SRM: {style.srmMin}-{style.srmMax}
+            </span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</a>

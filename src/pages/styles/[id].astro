@@ -1,0 +1,186 @@
+---
+// ビアスタイルの詳細：概要、歴史、スペック、味の特性、関連するスタイル、このスタイルのビール。
+import BeerCard from "#/components/BeerCard.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import FlavorRadar from "#/components/FlavorRadar.astro";
+import JsonLd from "#/components/JsonLd.astro";
+import RelatedStyles from "#/components/RelatedStyles.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { formatAbv } from "#/lib/beer-format.ts";
+import { getStyleDetail, STYLE_BEERS_LIMIT } from "#/lib/db/styles.ts";
+import { FLAVOR_MAX, FLAVORS, flavorLevelLabel } from "#/lib/flavors.ts";
+import { db } from "#/lib/runtime.ts";
+import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
+import { flavorShortcutQuery } from "#/lib/style-filters.ts";
+
+const { id = "" } = Astro.params;
+
+// /styles/bitterness-3 の形は、絞り込みの一覧へ（旧版にあった入り口。詳細の「味の特性」から張っている）
+const shortcut = flavorShortcutQuery(id);
+if (shortcut) {
+  return Astro.redirect(`/styles?${shortcut}`, 302);
+}
+
+const detail = /^[1-9]\d{0,8}$/.test(id) ? await getStyleDetail(db(), Number(id)) : null;
+if (!detail) {
+  return Astro.rewrite("/404");
+}
+
+const { style, otherNames, parents, children, siblings, beers } = detail;
+const path = `/styles/${style.id}`;
+const nameWithOtherNames = otherNames.length > 0 ? `${style.name}（${otherNames.join("・")}）` : style.name;
+const description =
+  style.shortDescription ||
+  style.description ||
+  `${nameWithOtherNames}の特徴、歴史、おすすめビールを紹介。${style.origin ? `発祥: ${style.origin}。` : ""}${SITE_NAME}でビアスタイルを学ぼう。`;
+
+const specs = [
+  style.abvMin && style.abvMax && { title: "アルコール度数", value: `${formatAbv(style.abvMin)}-${formatAbv(style.abvMax)}%` },
+  style.ibuMin && style.ibuMax && { title: "IBU (苦味)", value: `${style.ibuMin}-${style.ibuMax}` },
+  style.srmMin && style.srmMax && { title: "SRM (色)", value: `${style.srmMin}-${style.srmMax}` },
+  style.servingTempMin && style.servingTempMax && { title: "適温", value: `${style.servingTempMin}-${style.servingTempMax}°C` },
+].filter((spec) => !!spec);
+
+const article = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: nameWithOtherNames,
+  description,
+  inLanguage: "ja",
+  mainEntityOfPage: absoluteUrl(path),
+  datePublished: style.createdAt.toISOString(),
+  dateModified: style.updatedAt.toISOString(),
+  author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+  publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+};
+---
+
+<BaseLayout title={pageTitle(nameWithOtherNames, "ビアスタイル")} description={description} canonicalPath={path} ogType="article">
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ビアスタイル", href: "/styles" }, { label: style.name }]} />
+    <JsonLd data={article} />
+
+    <div class="mb-10">
+      <h1 class="text-4xl font-bold mb-2">
+        {style.name}
+        {otherNames.length > 0 && <span class="text-2xl font-normal text-base-content/70">（{otherNames.join("・")}）</span>}
+      </h1>
+      {style.origin && <p class="text-lg text-base-content/60">発祥: {style.origin}</p>}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+      <div class="lg:col-span-2 space-y-6">
+        {
+          style.description && (
+            <div class="card bg-base-100 shadow">
+              <div class="card-body">
+                <h2 class="card-title">概要</h2>
+                <p class="text-base-content/80 whitespace-pre-wrap">{style.description}</p>
+              </div>
+            </div>
+          )
+        }
+
+        {
+          style.history && (
+            <div class="card bg-base-100 shadow">
+              <div class="card-body">
+                <h2 class="card-title">歴史・起源</h2>
+                <p class="text-base-content/80 whitespace-pre-wrap">{style.history}</p>
+              </div>
+            </div>
+          )
+        }
+
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h2 class="card-title">スペック</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {
+                specs.map((spec) => (
+                  <div class="stat bg-base-200 rounded-lg p-4">
+                    <div class="stat-title text-xs">{spec.title}</div>
+                    <div class="stat-value text-lg">{spec.value}</div>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-1">
+        <div class="card bg-base-100 shadow sticky top-24">
+          <div class="card-body items-center">
+            <h2 class="card-title">味の特性</h2>
+            <FlavorRadar values={style} />
+            <div class="w-full mt-4 space-y-2">
+              {
+                FLAVORS.map(({ key, label }) => {
+                  const value = style[key] ?? 0;
+                  const levelLabel = flavorLevelLabel(value);
+                  return (
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm w-16">{label}</span>
+                      <progress class="progress progress-primary flex-1" value={value} max={FLAVOR_MAX} aria-label={label} />
+                      {levelLabel ? (
+                        <a
+                          href={`/styles/${key}-${value}`}
+                          class="text-sm min-w-20 text-right link link-primary hover:link-hover"
+                          title={`${label}が${levelLabel}のビアスタイル一覧を見る`}
+                        >
+                          {value} ({levelLabel})
+                        </a>
+                      ) : (
+                        <span class="text-sm min-w-20 text-right text-base-content/50">-</span>
+                      )}
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-12">
+      <RelatedStyles parents={parents} children={children} siblings={siblings} />
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold">このスタイルのビール</h2>
+        {
+          beers.length > 0 && (
+            <a href={`/beers/style/${style.id}`} class="btn btn-outline btn-sm">
+              すべて見る →
+            </a>
+          )
+        }
+      </div>
+      {
+        beers.length > 0 ? (
+          <>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {beers.map((beer) => (
+                <BeerCard beer={beer} />
+              ))}
+            </div>
+            {beers.length >= STYLE_BEERS_LIMIT && (
+              <div class="text-center mt-8">
+                <a href={`/beers/style/${style.id}`} class="btn btn-primary">
+                  {style.name}のビールをもっと見る
+                </a>
+              </div>
+            )}
+          </>
+        ) : (
+          <div class="text-center py-12 bg-base-200 rounded-lg">
+            <p class="text-base-content/60">このスタイルのビールはまだ登録されていません</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
