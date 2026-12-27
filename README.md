@@ -36,6 +36,7 @@ dip ls          # 使えるコマンドの一覧
 | `dip db generate --name <名前>` | テーブルの定義（`src/lib/db/schema/`）と `migrations/` の差から、新しいマイグレーションを作る（[テーブルを変える](#テーブルを変える)） |
 | `dip db migrate` | `migrations/` の、まだ当てていない分を手元の D1 に当てる |
 | `dip db seed` | 当ててから、マスターデータ（`src/lib/db/master.ts`。いまは都道府県）を入れる。何度流しても同じ結果になる。ほかのデータには触れない |
+| `dip db import-legacy <ファイル> [--dry-run]` | 旧版（Supabase）から取り出したデータを入れる（[旧版のデータを入れる](#旧版のデータを入れる)） |
 | `dip test` | 自動テスト（vitest） |
 | `dip e2e` | 画面のテスト（Playwright）。初回は `dip compose build e2e` でブラウザ入りのイメージを作る。時間がかかるので、検証用・本番に出す前にだけ流す |
 | `dip check` | binding の型を作り直してから、型の検査（`astro check`。テストとスクリプトも見る） |
@@ -116,10 +117,23 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 3. `dip db migrate`（手元に当てる）→ `dip test`
 4. 検証用・本番には、出す前に手で当てる：`dip bash` の中で `node scripts/db.ts migrate --staging`／`--production`（[デプロイ](#デプロイ)）
 
-- マイグレーションのファイルと `migrations/meta/` は、手で直さない。直したいときは、定義を直して作り直す（まだどこにも当てていないものなら、ファイルと `meta/` の記録を消してから `dip db generate`）
+- **表を消す文（`DROP TABLE`）が出たら、そのまま当てない。** 列の型や制約を変えると、drizzle-kit は表を作り直す文を作る。D1 では、参照されている表を消すと、`ON DELETE cascade` で参照している表の行も消える（`beer_styles` を作り直すと、別名と関係が消える。`tests/worker/schema.test.ts` で確かめた）。参照元を退避して戻す文を SQL に足し、`-- 表を消す文を確かめた：<確かめたこと>` の行を足す（ないと `dip test` が落ちる。手順は `CLAUDE.md`）
+- マイグレーションのファイルと `migrations/meta/` は、上の場合のほかは、手で直さない。直したいときは、定義を直して作り直す（まだどこにも当てていないものなら、ファイルと `meta/` の記録を消してから `dip db generate`）
 - 定義を変えたのにマイグレーションを作り忘れると、`dip test` が落ちる（`tests/unit/migrations.test.ts`）
 - drizzle-kit は、失敗しても終了コードが 0 のことがある。`dip db generate` の出力に `Error` が出ていないかを見る
 - drizzle-kit と drizzle-orm は 0.x の安定版を使う（drizzle-kit 0.31・drizzle-orm 0.45）。1.0 系はマイグレーションのフォルダの形が変わるので、上げるときは `cf d1 migrations apply` で読めるかを先に確かめる
+
+## 旧版のデータを入れる
+
+旧版（Supabase）のデータを、新しい表に移す道具。番号（id）は変えない。
+
+1. Supabase の画面 → SQL Editor で、`scripts/legacy-export.sql` を流す（読むだけ）。結果の 1 つのセルの中身を、`legacy/supabase-export.json` に保存する（`legacy/` は git に入らない。会員のメールアドレスが入っているので、ほかの場所に置かない）
+2. `dip db import-legacy legacy/supabase-export.json --dry-run`：表ごとの件数と、移すときに変わる所が出る。入れない
+3. `dip db import-legacy legacy/supabase-export.json`：手元の D1 に入れる（先に、マイグレーションとマスターデータも当たる）。検証用・本番は、`dip bash` の中で `node scripts/db.ts import-legacy legacy/supabase-export.json --staging`（`--production`）
+
+- 何度流しても同じ結果になる（なければ足し、あれば取り出したデータに合わせる）。取り出したデータに無い行は、消さない
+- 移すときに変わる所：日時は秒（UTC）になる。画像は URL から R2 のキーになる。ブルワリーのロゴは外れる。都道府県は入れず、番号と名前が同じことだけ確かめる（違えば止まる）。`remember_tokens` と Supabase のログインの情報は移さない
+- 値が表の制約に合わないと（評価が 1〜5 でない、など）、そこで止まる。止まったら、どの行かを見て、直し方を決める
 
 ## テスト
 

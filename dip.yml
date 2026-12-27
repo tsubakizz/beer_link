@@ -51,7 +51,7 @@ interaction:
     command: npm run test:e2e
 
   db:
-    description: D1 の準備（dip db generate / dip db migrate / dip db seed）
+    description: D1 の準備（dip db generate / dip db migrate / dip db seed / dip db import-legacy）
     service: app
     command: node scripts/db.ts
 

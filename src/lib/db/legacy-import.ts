@@ -1,0 +1,499 @@
+// 旧版（Supabase）から取り出したデータを、新しい表（src/lib/db/schema/）に入れる文にする。
+// 取り出し方は scripts/legacy-export.sql、流し方は scripts/db.ts の import-legacy。
+//
+// - 番号（id）は変えない（URL に出ているため）。会員の id（UUID）もそのまま
+// - 何度流しても同じ結果になる（なければ足し、あれば取り出したデータに合わせる）。取り出しに無い行は消さない
+// - 日時は、秒（UNIX 時間）にする。旧版の日時は UTC で入っている
+// - 画像は、URL から R2 のキーにする。ブルワリーのロゴは外す（プランの §7）
+// - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
+// - remember_tokens（旧版のログインの記憶）は移さない
+
+import { getTableColumns, sql, type SQL } from "drizzle-orm";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { PREFECTURE_NAMES } from "#/lib/db/master.ts";
+import {
+  beerFavorites,
+  beers,
+  beerStyleOtherNames,
+  beerStyleRelations,
+  beerStyleRequests,
+  beerStyles,
+  breweries,
+  CONTACT_STATUSES,
+  contacts,
+  REVIEW_STATUSES,
+  reviews,
+  STYLE_SCALE_MIN,
+  USER_ROLES,
+  users,
+} from "#/lib/db/schema/index.ts";
+import { sqlBuilder, toStatement } from "#/lib/db/statements.ts";
+import type { Statement } from "#/lib/sql.ts";
+
+/** 取り出したデータに入っている表の名前（旧版の表の名前）。入れる順でもある（参照される側が先） */
+export const LEGACY_TABLES = [
+  "prefectures",
+  "users",
+  "beer_styles",
+  "beer_style_other_names",
+  "beer_style_relations",
+  "breweries",
+  "beers",
+  "reviews",
+  "beer_favorites",
+  "contacts",
+  "beer_style_requests",
+] as const;
+export type LegacyTable = (typeof LEGACY_TABLES)[number];
+
+/** 旧版が画像を置いていた R2 の公開用のドメイン。ここから始まる URL は、キーに直す */
+const LEGACY_MEDIA_HOSTS = ["r2.beer-link.com", "r2-staging.beer-link.com"];
+
+export type LegacyImport = {
+  statements: Array<Statement>;
+  /** 表ごとの行の数 */
+  counts: Record<LegacyTable, number>;
+  /** 移すときに変えたこと・気づいたこと（人が読む） */
+  notes: Array<string>;
+};
+
+type Row = Record<string, unknown>;
+
+class RowReader {
+  private readonly table: string;
+  private readonly row: Row;
+
+  // 引数に private を付ける書き方は使わない（scripts/db.ts から、Node でそのまま読むため）
+  constructor(table: string, row: Row) {
+    this.table = table;
+    this.row = row;
+  }
+
+  private fail(key: string, expected: string): never {
+    throw new Error(`${this.table} の ${key} が ${expected} ではない: ${JSON.stringify(this.row[key])}（id=${JSON.stringify(this.row.id)}）`);
+  }
+
+  text(key: string): string | null {
+    const value = this.row[key];
+    if (value === null || value === undefined) {
+      return null;
+    }
+    return typeof value === "string" ? value : this.fail(key, "文字列");
+  }
+
+  requiredText(key: string): string {
+    return this.text(key) ?? this.fail(key, "空でない文字列");
+  }
+
+  /** 数。Postgres の numeric は、取り出し方によって文字列で来る */
+  number(key: string): number | null {
+    const value = this.row[key];
+    if (value === null || value === undefined) {
+      return null;
+    }
+    const parsed = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+    return typeof parsed === "number" && Number.isFinite(parsed) ? parsed : this.fail(key, "数");
+  }
+
+  integer(key: string): number | null {
+    const value = this.number(key);
+    return value === null || Number.isInteger(value) ? value : this.fail(key, "整数");
+  }
+
+  requiredInteger(key: string): number {
+    return this.integer(key) ?? this.fail(key, "整数");
+  }
+
+  oneOf<const T extends string>(key: string, allowed: ReadonlyArray<T>): T {
+    const value = this.requiredText(key);
+    const found = allowed.find((item) => item === value);
+    return found ?? this.fail(key, allowed.join("・"));
+  }
+
+  /** 日時。時差の書いていないものは UTC として読む（旧版は timestamp without time zone に UTC で入れている） */
+  date(key: string): Date {
+    const value = this.requiredText(key);
+    const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(value);
+    if (!match) {
+      return this.fail(key, "日時");
+    }
+    const offset = match[3] === undefined || match[3] === "Z" ? "Z" : match[3].length === 3 ? `${match[3]}:00` : match[3];
+    const date = new Date(`${match[1]}T${match[2]}${offset}`);
+    return Number.isNaN(date.getTime()) ? this.fail(key, "日時") : date;
+  }
+}
+
+function rowsOf(data: Record<string, unknown>, table: LegacyTable): Array<Row> {
+  const rows = data[table];
+  if (rows === null) {
+    // json_agg は、行がないと null を返す
+    return [];
+  }
+  if (!Array.isArray(rows)) {
+    throw new Error(`取り出したデータに ${table} がない（scripts/legacy-export.sql で取り出したものを渡す）`);
+  }
+  return rows.map((row, index) => {
+    if (typeof row !== "object" || row === null || Array.isArray(row)) {
+      throw new Error(`${table} の ${index + 1} 行目が、行の形をしていない`);
+    }
+    return row as Row;
+  });
+}
+
+/** 画像の URL を、R2 のキーにする。旧版の R2 のドメインでない URL は、そのまま持つ（表示のときに、そのまま使われる） */
+export function legacyImageKey(url: string | null): string | null {
+  if (url === null || url.trim() === "") {
+    return null;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (!LEGACY_MEDIA_HOSTS.includes(parsed.hostname)) {
+    return url;
+  }
+  return decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
+}
+
+/** 「あれば、取り出したデータに合わせる」ための、id 以外の全部の列 */
+function excludedColumns(table: SQLiteTable): Record<string, SQL> {
+  return Object.fromEntries(
+    Object.entries(getTableColumns(table))
+      .filter(([key]) => key !== "id")
+      .map(([key, column]) => [key, sql.raw(`excluded.\`${column.name}\``)]),
+  );
+}
+
+function checkPrefectures(rows: Array<Row>): void {
+  if (rows.length !== PREFECTURE_NAMES.length) {
+    throw new Error(`旧版の都道府県が ${rows.length} 件ある（${PREFECTURE_NAMES.length} 件のはず）`);
+  }
+  for (const row of rows) {
+    const reader = new RowReader("prefectures", row);
+    const id = reader.requiredInteger("id");
+    const name = reader.requiredText("name");
+    if (PREFECTURE_NAMES[id - 1] !== name) {
+      throw new Error(`旧版の都道府県の番号が、新しい側と合わない: id=${id} は「${name}」（新しい側は「${PREFECTURE_NAMES[id - 1]}」）`);
+    }
+  }
+}
+
+/** scripts/legacy-export.sql の結果の列の名前 */
+const EXPORT_COLUMN = "legacy_export";
+
+/**
+ * 包みを外して、表の名前 → 行の配列、の形にする。
+ * Supabase の画面で結果を JSON で保存すると、[{"legacy_export": {…}}] の形になる。セルの中身だけを写すと、{…} だけになる。どちらも受ける
+ */
+function unwrap(data: unknown): Record<string, unknown> {
+  let current = data;
+  if (Array.isArray(current) && current.length === 1) {
+    current = current[0];
+  }
+  if (typeof current === "object" && current !== null && !Array.isArray(current) && EXPORT_COLUMN in current) {
+    current = (current as Record<string, unknown>)[EXPORT_COLUMN];
+  }
+  if (typeof current === "string") {
+    // セルの中身が、JSON を文字列にしたもので保存されていることがある
+    current = JSON.parse(current);
+  }
+  if (typeof current !== "object" || current === null || Array.isArray(current)) {
+    throw new Error("取り出したデータは、表の名前 → 行の配列、の形にする（scripts/legacy-export.sql の結果）");
+  }
+  return current as Record<string, unknown>;
+}
+
+/** 取り出したデータ（表の名前 → 行の配列）を、新しい表に入れる文にする */
+export function legacyImportStatements(data: unknown): LegacyImport {
+  const source = unwrap(data);
+  const rows = Object.fromEntries(LEGACY_TABLES.map((table) => [table, rowsOf(source, table)])) as Record<LegacyTable, Array<Row>>;
+  const counts = Object.fromEntries(LEGACY_TABLES.map((table) => [table, rows[table].length])) as Record<LegacyTable, number>;
+  const notes: Array<string> = [];
+  const statements: Array<Statement> = [];
+
+  checkPrefectures(rows.prefectures);
+
+  const externalImages: Array<string> = [];
+  const imageKey = (table: string, id: unknown, url: string | null): string | null => {
+    const key = legacyImageKey(url);
+    if (key !== null && /^https?:\/\//.test(key)) {
+      externalImages.push(`${table} id=${String(id)}: ${key}`);
+    }
+    return key;
+  };
+
+  for (const row of rows.users) {
+    const r = new RowReader("users", row);
+    const id = r.requiredText("id");
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(users)
+          .values({
+            id,
+            email: r.requiredText("email"),
+            displayName: r.text("display_name"),
+            bio: r.text("bio"),
+            profileImageKey: imageKey("users", id, r.text("profile_image_url")),
+            role: r.oneOf("role", USER_ROLES),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: users.id, set: excludedColumns(users) }),
+      ),
+    );
+  }
+
+  // スタイルの味は 0〜5。旧版には、制約がなくて入った負の数がある。0（ない）にして、知らせる
+  const clampedFlavors: Array<string> = [];
+  const styleFlavor = (r: RowReader, name: string, key: string): number | null => {
+    const value = r.integer(key);
+    if (value !== null && value < STYLE_SCALE_MIN) {
+      clampedFlavors.push(`${name} の ${key}（${value} → ${STYLE_SCALE_MIN}）`);
+      return STYLE_SCALE_MIN;
+    }
+    return value;
+  };
+
+  for (const row of rows.beer_styles) {
+    const r = new RowReader("beer_styles", row);
+    const styleName = r.requiredText("name");
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beerStyles)
+          .values({
+            id: r.requiredInteger("id"),
+            name: styleName,
+            shortDescription: r.text("short_description"),
+            description: r.text("description"),
+            bitterness: styleFlavor(r, styleName, "bitterness"),
+            sweetness: styleFlavor(r, styleName, "sweetness"),
+            body: styleFlavor(r, styleName, "body"),
+            aroma: styleFlavor(r, styleName, "aroma"),
+            sourness: styleFlavor(r, styleName, "sourness"),
+            history: r.text("history"),
+            origin: r.text("origin"),
+            abvMin: r.number("abv_min"),
+            abvMax: r.number("abv_max"),
+            ibuMin: r.integer("ibu_min"),
+            ibuMax: r.integer("ibu_max"),
+            srmMin: r.integer("srm_min"),
+            srmMax: r.integer("srm_max"),
+            servingTempMin: r.integer("serving_temp_min"),
+            servingTempMax: r.integer("serving_temp_max"),
+            status: r.oneOf("status", REVIEW_STATUSES),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: beerStyles.id, set: excludedColumns(beerStyles) }),
+      ),
+    );
+  }
+
+  for (const row of rows.beer_style_other_names) {
+    const r = new RowReader("beer_style_other_names", row);
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beerStyleOtherNames)
+          .values({
+            id: r.requiredInteger("id"),
+            styleId: r.requiredInteger("style_id"),
+            name: r.requiredText("name"),
+            createdAt: r.date("created_at"),
+          })
+          .onConflictDoUpdate({ target: beerStyleOtherNames.id, set: excludedColumns(beerStyleOtherNames) }),
+      ),
+    );
+  }
+
+  for (const row of rows.beer_style_relations) {
+    const r = new RowReader("beer_style_relations", row);
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beerStyleRelations)
+          .values({
+            id: r.requiredInteger("id"),
+            styleId: r.requiredInteger("style_id"),
+            relatedStyleId: r.requiredInteger("related_style_id"),
+            relationType: r.requiredInteger("relation_type"),
+            createdAt: r.date("created_at"),
+          })
+          .onConflictDoUpdate({ target: beerStyleRelations.id, set: excludedColumns(beerStyleRelations) }),
+      ),
+    );
+  }
+
+  const removedLogos: Array<string> = [];
+  for (const row of rows.breweries) {
+    const r = new RowReader("breweries", row);
+    const name = r.requiredText("name");
+    if (r.text("image_url")) {
+      removedLogos.push(name);
+    }
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(breweries)
+          .values({
+            id: r.requiredInteger("id"),
+            name,
+            shortDescription: r.text("short_description"),
+            description: r.text("description"),
+            prefectureId: r.integer("prefecture_id"),
+            address: r.text("address"),
+            websiteUrl: r.text("website_url"),
+            imageKey: null,
+            officialShopUrl: null,
+            amazonUrl: r.text("amazon_url"),
+            rakutenUrl: r.text("rakuten_url"),
+            otherShopUrl: r.text("other_shop_url"),
+            status: r.oneOf("status", REVIEW_STATUSES),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: breweries.id, set: excludedColumns(breweries) }),
+      ),
+    );
+  }
+
+  for (const row of rows.beers) {
+    const r = new RowReader("beers", row);
+    const id = r.requiredInteger("id");
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beers)
+          .values({
+            id,
+            name: r.requiredText("name"),
+            shortDescription: r.text("short_description"),
+            description: r.text("description"),
+            breweryId: r.requiredInteger("brewery_id"),
+            styleId: r.integer("style_id"),
+            customStyleText: r.text("custom_style_text"),
+            abv: r.number("abv"),
+            ibu: r.integer("ibu"),
+            imageKey: imageKey("beers", id, r.text("image_url")),
+            amazonUrl: r.text("amazon_url"),
+            rakutenUrl: r.text("rakuten_url"),
+            officialUrl: r.text("official_url"),
+            otherShopUrl: r.text("other_shop_url"),
+            status: r.oneOf("status", REVIEW_STATUSES),
+            submittedBy: r.text("submitted_by"),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: beers.id, set: excludedColumns(beers) }),
+      ),
+    );
+  }
+
+  for (const row of rows.reviews) {
+    const r = new RowReader("reviews", row);
+    const id = r.requiredInteger("id");
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(reviews)
+          .values({
+            id,
+            userId: r.requiredText("user_id"),
+            beerId: r.requiredInteger("beer_id"),
+            rating: r.requiredInteger("rating"),
+            bitterness: r.integer("bitterness"),
+            sweetness: r.integer("sweetness"),
+            body: r.integer("body"),
+            aroma: r.integer("aroma"),
+            sourness: r.integer("sourness"),
+            comment: r.text("comment"),
+            imageKey: imageKey("reviews", id, r.text("image_url")),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: reviews.id, set: excludedColumns(reviews) }),
+      ),
+    );
+  }
+
+  for (const row of rows.beer_favorites) {
+    const r = new RowReader("beer_favorites", row);
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beerFavorites)
+          .values({
+            id: r.requiredInteger("id"),
+            userId: r.requiredText("user_id"),
+            beerId: r.requiredInteger("beer_id"),
+            createdAt: r.date("created_at"),
+          })
+          .onConflictDoUpdate({ target: beerFavorites.id, set: excludedColumns(beerFavorites) }),
+      ),
+    );
+  }
+
+  for (const row of rows.contacts) {
+    const r = new RowReader("contacts", row);
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(contacts)
+          .values({
+            id: r.requiredInteger("id"),
+            name: r.requiredText("name"),
+            email: r.requiredText("email"),
+            subject: r.requiredText("subject"),
+            message: r.requiredText("message"),
+            status: r.oneOf("status", CONTACT_STATUSES),
+            submittedBy: r.text("submitted_by"),
+            adminNote: r.text("admin_note"),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: contacts.id, set: excludedColumns(contacts) }),
+      ),
+    );
+  }
+
+  for (const row of rows.beer_style_requests) {
+    const r = new RowReader("beer_style_requests", row);
+    statements.push(
+      toStatement(
+        sqlBuilder
+          .insert(beerStyleRequests)
+          .values({
+            id: r.requiredInteger("id"),
+            name: r.requiredText("name"),
+            description: r.text("description"),
+            submittedBy: r.requiredText("submitted_by"),
+            status: r.oneOf("status", REVIEW_STATUSES),
+            adminNote: r.text("admin_note"),
+            createdAt: r.date("created_at"),
+            updatedAt: r.date("updated_at"),
+          })
+          .onConflictDoUpdate({ target: beerStyleRequests.id, set: excludedColumns(beerStyleRequests) }),
+      ),
+    );
+  }
+
+  if (removedLogos.length > 0) {
+    notes.push(`ブルワリーのロゴを ${removedLogos.length} 件、外した: ${removedLogos.join("、")}`);
+  }
+  if (clampedFlavors.length > 0) {
+    notes.push(`スタイルの味の値が負の数だったものを、${STYLE_SCALE_MIN} にした: ${clampedFlavors.join("、")}`);
+  }
+  if (externalImages.length > 0) {
+    notes.push(`R2 のキーに直せなかった画像の URL が ${externalImages.length} 件ある（URL のまま入れた）: ${externalImages.join(" / ")}`);
+  }
+  const pending = [...rows.breweries, ...rows.beers, ...rows.beer_styles].filter((row) => row.status !== "approved").length;
+  if (pending > 0) {
+    notes.push(`公開（approved）でないブルワリー・ビール・スタイルが ${pending} 件ある。新しい側では、公開のページに出ない`);
+  }
+
+  return { statements, counts, notes };
+}

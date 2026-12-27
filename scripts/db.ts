@@ -3,14 +3,19 @@
 //   node scripts/db.ts generate [--name <名前>]            テーブルの定義（src/lib/db/schema/）と migrations/ の差から、新しいマイグレーションを作る
 //   node scripts/db.ts migrate [--staging|--production]     migrations/ の未適用の分を当てる
 //   node scripts/db.ts seed [--staging|--production]        当ててから、マスターデータ（src/lib/db/master.ts）を入れる
+//   node scripts/db.ts import-legacy <ファイル> [--dry-run] [--staging|--production]
+//                                                           旧版（Supabase）から取り出したデータを入れる（取り出し方は scripts/legacy-export.sql）
 //
 // テーブルの形は、定義のファイルが正。マイグレーションは手で書かず、generate で作る（作ったファイルは、当てる前に読む）。
 // seed は、何度流しても同じ結果になる（なければ足し、あれば合わせる）。ほかのデータには触れない。
+// import-legacy も、何度流しても同じ結果になる。取り出したデータに無い行は消さない。--dry-run は、件数と、移すときに変わる所を出すだけ。
 
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { D1_IDS, type Stage } from "#/lib/cloudflare-resources.ts";
+import { LEGACY_TABLES, legacyImportStatements } from "#/lib/db/legacy-import.ts";
 import { masterStatements } from "#/lib/db/master.ts";
-import { inlineSql, sqlBatches } from "#/lib/sql.ts";
+import { inlineSql, sqlBatches, type Statement } from "#/lib/sql.ts";
 
 /** cf d1 raw --batch に 1 回で渡す JSON の上限（コマンドの引数 1 つは 128KB まで） */
 const MAX_BATCH_BYTES = 90_000;
@@ -61,12 +66,40 @@ function migrate(): void {
   npx(["cf", "d1", "migrations", "apply", databaseId(), ...target, "--dir", "migrations"]);
 }
 
-function seed(): void {
-  const statements = masterStatements();
+/** 文を、順番のまま D1 に流す */
+function run(statements: Array<Statement>): void {
   for (const batch of sqlBatches(statements.map(inlineSql), MAX_BATCH_BYTES)) {
     npx(["cf", "d1", "raw", databaseId(), ...target, "--batch", batch], { showOutput: false });
   }
+}
+
+function seed(): void {
+  const statements = masterStatements();
+  run(statements);
   console.log(`${stageName}の D1 に、マスターデータを入れた（${statements.length} 件の文）`);
+}
+
+function importLegacy(options: Array<string>): void {
+  const dryRun = options.includes("--dry-run");
+  const [file, ...extra] = options.filter((option) => option !== "--dry-run");
+  if (!file || extra.length > 0) {
+    throw new Error("使い方: node scripts/db.ts import-legacy <ファイル> [--dry-run] [--staging|--production]");
+  }
+  const { statements, counts, notes } = legacyImportStatements(JSON.parse(readFileSync(file, "utf8")));
+  for (const table of LEGACY_TABLES) {
+    console.log(`${table.padEnd(24)} ${String(counts[table]).padStart(5)} 件`);
+  }
+  for (const note of notes) {
+    console.log(`- ${note}`);
+  }
+  if (dryRun) {
+    console.log(`--dry-run なので、入れていない（${statements.length} 件の文）`);
+    return;
+  }
+  migrate();
+  seed();
+  run(statements);
+  console.log(`${stageName}の D1 に、旧版のデータを入れた（${statements.length} 件の文）`);
 }
 
 switch (command) {
@@ -80,7 +113,12 @@ switch (command) {
     migrate();
     seed();
     break;
+  case "import-legacy":
+    importLegacy(rest);
+    break;
   default:
-    console.error("使い方: node scripts/db.ts generate [--name <名前>] | migrate [--staging|--production] | seed [--staging|--production]");
+    console.error(
+      "使い方: node scripts/db.ts generate [--name <名前>] | migrate [--staging|--production] | seed [--staging|--production] | import-legacy <ファイル> [--dry-run] [--staging|--production]",
+    );
     process.exitCode = 1;
 }
