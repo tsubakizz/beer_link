@@ -1,6 +1,8 @@
 ---
-// プライバシーポリシー。文言は旧版のまま。ただし「利用している外部サービス」の表は、いまの構成に合わせた
-// （Supabase の行を外し、Cloudflare の用途にデータベースを足した）。
+// プライバシーポリシー。文言は旧版のまま。ただし、いまの構成と食い違う 2 か所だけ直した（プランの「3 の進み具合」に記録）：
+// - 「利用している外部サービス」の表：Supabase の行を外し、Cloudflare の用途にデータベースを足した
+// - 「セキュリティ」：「パスワードのハッシュ化」を外した（パスワードを持たなくなった）。代わりに、ログインのコードの扱いを書いた
+// 制定日・最終更新日は旧版のまま。公開のときに、tsubaki さんが全文を読み直して決める。
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { pageTitle } from "#/lib/site.ts";
@@ -253,7 +255,7 @@ import { pageTitle } from "#/lib/site.ts";
         </p>
         <ul class="list-disc list-inside text-gray-700 space-y-1">
           <li>SSL/TLSによる通信の暗号化</li>
-          <li>パスワードのハッシュ化</li>
+          <li>パスワードを保存しないログイン方式（ログイン用の確認コードは、ハッシュ化して保存）</li>
           <li>アクセス制御とログ監視</li>
           <li>定期的なセキュリティ更新</li>
         </ul>
