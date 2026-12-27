@@ -114,6 +114,8 @@ src/
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）、計測のタグ（gtmIdFor）、SNS 用の画像（shareImage）
     ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
     ├── *-filters.ts        # 一覧ごとの絞り込み（読む・URL にする・転送先を決める）
+    ├── name-order.ts       # 名前の順（一覧と選択肢。D1 の ORDER BY を使わず、Worker の側で並べる）
+    ├── radar.ts            # 味のレーダーチャートの計算（形は、本番の旧版で描かれているものに合わせてある）
     ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
     ├── mail.ts contact.ts  # メールの送信（Resend）、お問い合わせの入力と文面
     └── db/
@@ -198,7 +200,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
 - SNS で共有したときの画像（`og:image`）は、何も渡さなければサイトの画像（`public/og-image.png`）。そのページの写真があるときは、`BaseLayout.astro` の `ogImage` に `imageUrl()` の結果を渡す
 - 計測のタグ（GTM）は、`BaseLayout.astro` が本番だけで出す（`gtmIdFor()`）。ページの側で足さない。計測に混ぜないページの枠は `analytics={false}`（管理画面）
-- 書体は `astro.config.mjs` の `fonts`（英数字の Geist。ファイルはこのサイトから配る）。外の書体の配信（Google Fonts など）を `<link>` で足さない
+- 書体は、端末のもの。書体のファイルを読み込まない（本番の旧版で実際に出ている見た目と同じ。並びは `src/styles/global.css` の `--font-sans` に書いて固定してある。Tailwind の既定に任せると、いまの版では別の並びになる）。入れるかどうかは、デザインの段階で tsubaki さんと決める。外の書体の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
@@ -235,6 +237,8 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - DB を読む関数（`src/lib/db/*.ts`）は、`Db`（`createDb` の戻り値）を引数で受け取る。ページからは `db()`（`src/lib/runtime.ts`）を渡す
 - binding（`env.DB` など）は `import { env } from "cloudflare:workers"` で読む。Cloudflare 上の名前や id は `src/lib/cloudflare-resources.ts` に書く
 - D1 は、1 つの文に渡せる値が 100 個まで。番号の並びを `inArray()` に渡すのは、数が決まっているとき（1 ページ分など）だけにして、それ以外は副問い合わせで絞る
+- 名前の順に並べるものは、D1 の `ORDER BY name` で並べない（文字コードの順になり、カタカナとひらがな・濁点・大文字と小文字で分かれる）。`sortByName()`（`src/lib/name-order.ts`）で並べる。ページ送りのある一覧は、番号と名前を全部読む → 並べて 1 ページ分の番号を決める（`pageIds`）→ その番号だけ読み直して並べ直す（`inOrderOf`）、の 3 段（`listStyles` など）。数字の順（度数・苦味の専用ページ）も、同じ道（`selectBeerPage`）を通す
+- 旧版の見た目に合わせる所は、旧版のコードではなく、本番で実際に出ているものを測って決める（書体・一覧の並び・レーダーチャートで、コードを読んだだけの判断が外れた。プランの「本番との見比べ」）
 - 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
 
 ## Git & GitHub ワークフロー
