@@ -3,7 +3,8 @@
   "compilerOptions": {
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
   },
   "include": [
     ".astro/types.d.ts",

@@ -8,6 +8,20 @@
       "when": 1798310159269,
       "tag": "0000_prefectures",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798337581425,
+      "tag": "0001_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798343023261,
+      "tag": "0002_style_scale_from_zero",
+      "breakpoints": true
     }
   ]
 }

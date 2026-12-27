@@ -51,7 +51,13 @@ src/lib/db/schema/
 dip db generate --name <名前>
 ```
 
-`migrations/NNNN_<名前>.sql` ができる。**当てる前に中身を読む。** マイグレーションのファイルと `migrations/meta/` は、手で直さない。
+`migrations/NNNN_<名前>.sql` ができる。**当てる前に中身を読む。** マイグレーションのファイルと `migrations/meta/` は、手で直さない（下の 1 つを除く）。
+
+**表を消す文（`DROP TABLE`）があるとき。** 列の型や制約を変えると、drizzle-kit は表を作り直す文（新しい表を作る → 写す → 古い表を消す → 名前を変える）を作る。D1 では `PRAGMA foreign_keys=OFF` が効かないので、古い表を消すときに、その表を `ON DELETE cascade` で参照している表の行も消える（いまは `beer_styles` を参照する `beer_style_other_names` と `beer_style_relations`）。そのまま当てない。
+
+- 参照元がある表なら、作り直しの前に参照元を退避し、あとで戻す文を、SQL に手で足す（書き方は `tests/worker/schema.test.ts` の「表を作り直すマイグレーション」）
+- 確かめたら、SQL に `-- 表を消す文を確かめた：<確かめたこと>` の行を足す。ないと `dip test` が落ちる
+- 当てる前に、手元の D1 にデータを入れた状態で試す
 
 ### 3. 手元への反映とテスト
 
