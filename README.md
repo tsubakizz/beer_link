@@ -136,7 +136,8 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 3. `dip db migrate`（手元に当てる）→ `dip test`
 4. 検証用・本番には、出す前に手で当てる：`dip bash` の中で `node scripts/db.ts migrate --staging`／`--production`（[デプロイ](#デプロイ)）
 
-- **表を消す文（`DROP TABLE`）が出たら、そのまま当てない。** 列の型や制約を変えると、drizzle-kit は表を作り直す文を作る。D1 では、参照されている表を消すと、`ON DELETE cascade` で参照している表の行も消える（`beer_styles` を作り直すと、別名と関係が消える。`tests/worker/schema.test.ts` で確かめた）。参照元を退避して戻す文を SQL に足し、`-- 表を消す文を確かめた：<確かめたこと>` の行を足す（ないと `dip test` が落ちる。手順は `CLAUDE.md`）
+- **表を消す文（`DROP TABLE`）が出たら、そのまま当てない。** 列の型や制約を変えると、drizzle-kit は表を作り直す文を作る。D1 では、参照されている表を消す所で、`ON DELETE cascade` で参照している表の行は一緒に消え（`beer_styles` を作り直すと、別名と関係が消える）、cascade でない参照（ブルワリーのビールなど）は、行が 1 つでもあると外部キーの違反で止まる（空の D1 には当たるので、検証用・本番で通っても、データの入った D1 では止まる）。番号の続きも、いま残っている行の最大の番号に戻る。どれも `tests/worker/schema.test.ts` で確かめた。D1 で通る並び（確かめを終わりまで待たせる → 退避 → 消す → 同じ名前で作る → 戻す）に手で書き直し、`-- 表を消す文を確かめた：<確かめたこと>` の行を足す（ないと `dip test` が落ちる。手順は `CLAUDE.md`、手本は `migrations/0008_data_checks.sql`）
+- 列を足すのと、制約を足す（表の作り直しになる）のは、分けて生成する。列の追加が `ALTER TABLE … ADD` だけのマイグレーションになり、手で書き直す範囲が小さくなる
 - マイグレーションのファイルと `migrations/meta/` は、上の場合のほかは、手で直さない。直したいときは、定義を直して作り直す（まだどこにも当てていないものなら、ファイルと `meta/` の記録を消してから `dip db generate`）
 - 定義を変えたのにマイグレーションを作り忘れると、`dip test` が落ちる（`tests/unit/migrations.test.ts`）
 - drizzle-kit は、失敗しても終了コードが 0 のことがある。`dip db generate` の出力に `Error` が出ていないかを見る

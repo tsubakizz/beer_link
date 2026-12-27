@@ -39,6 +39,30 @@ export const STYLE_SCALE_MIN = 0;
 /** 一覧とメタ情報に使う短い紹介文の長さ */
 export const SHORT_DESCRIPTION_MAX = 100;
 
+/** ビールの提供の別：定番・季節・限定・終売。分からないものは空にする */
+export const AVAILABILITIES = ["regular", "seasonal", "limited", "discontinued"] as const;
+export type Availability = (typeof AVAILABILITIES)[number];
+
+/** ブルワリーが営業しているか：営業中・閉業。閉業したブルワリーも、記録として残す */
+export const OPERATING_STATUSES = ["open", "closed"] as const;
+export type OperatingStatus = (typeof OPERATING_STATUSES)[number];
+
+/** 創業した年（西暦）の範囲。酒蔵がビールも造っている場合があるので、古い年も通す */
+export const FOUNDED_YEAR_MIN = 1000;
+export const FOUNDED_YEAR_MAX = 2100;
+
+/**
+ * 出典。その行の事実（所在地、度数など）を確かめたページと、見た日。
+ * 正は data/ のファイル（差分で残る）。表の側は、ページに出すための写しで、行と一緒に JSON で持つ
+ */
+export type DataSource = {
+  url: string;
+  /** 取得した日（YYYY-MM-DD） */
+  fetched: string;
+  /** 何を確かめたページか */
+  note?: string;
+};
+
 /** 「空か、min〜5」の制約の中身。min を書かなければ 1 */
 export function scaleOrNull(column: AnySQLiteColumn, min: number = SCALE_MIN): SQL {
   return sql`${column} IS NULL OR ${column} BETWEEN ${sql.raw(String(min))} AND ${sql.raw(String(SCALE_MAX))}`;
@@ -52,4 +76,24 @@ export function maxLengthOrNull(column: AnySQLiteColumn, max: number): SQL {
 /** 「決めた値のどれか」の制約の中身 */
 export function oneOf(column: AnySQLiteColumn, values: ReadonlyArray<string>): SQL {
   return sql`${column} IN (${sql.raw(values.map((value) => `'${value}'`).join(", "))})`;
+}
+
+/** 「空か、決めた値のどれか」の制約の中身 */
+export function oneOfOrNull(column: AnySQLiteColumn, values: ReadonlyArray<string>): SQL {
+  return sql`${column} IS NULL OR ${oneOf(column, values)}`;
+}
+
+/** 「空か、min〜max」の制約の中身 */
+export function betweenOrNull(column: AnySQLiteColumn, min: number, max: number): SQL {
+  return sql`${column} IS NULL OR ${column} BETWEEN ${sql.raw(String(min))} AND ${sql.raw(String(max))}`;
+}
+
+/** 「空か、JSON として読める文字」の制約の中身 */
+export function jsonOrNull(column: AnySQLiteColumn): SQL {
+  return sql`${column} IS NULL OR json_valid(${column})`;
+}
+
+/** 「空か、JAN コード（8 桁か 13 桁の数字）」の制約の中身 */
+export function janCodeOrNull(column: AnySQLiteColumn): SQL {
+  return sql`${column} IS NULL OR (length(${column}) IN (8, 13) AND ${column} NOT GLOB '*[^0-9]*')`;
 }
