@@ -7,7 +7,7 @@ import { type DeleteResult, isForeignKeyError, isUniqueError, type SaveResult, s
 import type { Db } from "#/lib/db/client.ts";
 import { getPrefecture } from "#/lib/db/prefectures.ts";
 import { breweries, prefectures, users, type Brewery, type ReviewStatus } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { nameContains } from "#/lib/db/search.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
 const DUPLICATE = "同じ名前のブルワリーが既に登録されています";
@@ -24,9 +24,9 @@ export function countAdminBreweries(db: Db): Promise<StatusCounts> {
   return statusCounts(db, breweries);
 }
 
-/** ブルワリーの一覧。新しい順で、1 ページ分。キーワードは、名前に含むもの */
+/** ブルワリーの一覧。新しい順で、1 ページ分。キーワードは、名前・読み・英語での名前に含むもの */
 export async function listAdminBreweries(db: Db, query: AdminListQuery): Promise<{ breweries: Array<AdminBreweryRow>; totalCount: number }> {
-  const where = and(query.status ? eq(breweries.status, query.status) : undefined, query.q ? contains(breweries.name, query.q) : undefined);
+  const where = and(query.status ? eq(breweries.status, query.status) : undefined, query.q ? nameContains(breweries, query.q) : undefined);
   const [total] = await db.select({ value: count() }).from(breweries).where(where);
   const rows = await db
     .select({

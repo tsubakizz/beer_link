@@ -2,6 +2,7 @@
 // ビールのカード（一覧と、スタイル・ブルワリーの詳細に並べる）。
 import { formatAbv } from "#/lib/beer-format.ts";
 import { OTHER_STYLE_NAME, type BeerSummary } from "#/lib/db/beers.ts";
+import { AVAILABILITY_LABELS } from "#/lib/labels.ts";
 import { imageUrl } from "#/lib/runtime.ts";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
 
 const { beer } = Astro.props;
 const description = beer.shortDescription || beer.description;
+// 「定番」は、カードには出さない（ふつうのことなので）。いつもは買えないもの（季節・限定・終売）だけ、印を出す
+const availability = beer.availability && beer.availability !== "regular" ? beer.availability : null;
 ---
 
 <a href={`/beers/${beer.id}`}>
@@ -56,6 +59,11 @@ const description = beer.shortDescription || beer.description;
         }
         {beer.abv && <span class="badge badge-outline badge-sm">ABV: {formatAbv(beer.abv)}%</span>}
         {beer.ibu && <span class="badge badge-outline badge-sm">IBU: {beer.ibu}</span>}
+        {
+          availability && (
+            <span class:list={["badge badge-sm", availability === "discontinued" ? "badge-neutral" : "badge-outline"]}>{AVAILABILITY_LABELS[availability]}</span>
+          )
+        }
       </div>
     </div>
   </div>

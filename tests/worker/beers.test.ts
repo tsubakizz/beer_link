@@ -102,7 +102,7 @@ describe("ビールの詳細", () => {
   it("ブルワリー、都道府県、スタイル、レビューの集計と一覧（新しい順）を返す", async () => {
     const detail = await getBeerDetail(db, 1);
     expect(detail?.beer.name).toBe("うみの IPA");
-    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造" });
+    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", operatingStatus: "open" });
     expect(detail?.prefecture).toEqual({ id: 13, name: "東京都" });
     expect(detail?.style?.name).toBe("IPA");
     expect(detail?.reviewCount).toBe(3);
@@ -138,5 +138,30 @@ describe("専用の一覧ページの見出しに使う名前", () => {
     expect(await getPublishedStyleName(db, 3)).toBeNull();
     expect(await getPublishedBreweryName(db, 1)).toBe("うみ醸造");
     expect(await getPublishedBreweryName(db, 3)).toBeNull();
+  });
+});
+
+describe("集めたデータの項目", () => {
+  it("詳細に、読み・提供の別・JAN コード・出典と、ブルワリーの営業の状態が付く。一覧のカードには、提供の別が付く", async () => {
+    await env.DB.batch(
+      [
+        "UPDATE breweries SET operating_status = 'closed' WHERE id = 1",
+        `UPDATE beers SET name_kana = 'うみのあいぴーえー', availability = 'discontinued', jan_code = '4901234567894', verified_on = '2026-12-28',
+           sources = '[{"url":"https://example.com/beers/ipa","fetched":"2026-12-28"}]'
+         WHERE id = 1`,
+      ].map((statement) => env.DB.prepare(statement)),
+    );
+    const detail = await getBeerDetail(db, 1);
+    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", operatingStatus: "closed" });
+    expect(detail?.beer).toMatchObject({
+      nameKana: "うみのあいぴーえー",
+      availability: "discontinued",
+      janCode: "4901234567894",
+      verifiedOn: "2026-12-28",
+      sources: [{ url: "https://example.com/beers/ipa", fetched: "2026-12-28" }],
+    });
+    const { beers: listed } = await list();
+    expect(listed.find((beer) => beer.id === 1)?.availability).toBe("discontinued");
+    expect(listed.find((beer) => beer.id === 2)?.availability).toBeNull();
   });
 });

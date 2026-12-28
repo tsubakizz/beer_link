@@ -1,5 +1,5 @@
 ---
-// ビールの詳細：紹介、スペック、味の特性（スタイルの典型と、レビューの平均）、レビュー、購入先、関連する一覧。
+// ビールの詳細：紹介、スペック、提供の別、味の特性（スタイルの典型と、レビューの平均）、レビュー、購入先、関連する一覧、出典。
 import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import FavoriteButton from "#/components/FavoriteButton.astro";
@@ -9,16 +9,20 @@ import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
 import ReviewActions from "#/components/ReviewActions.astro";
 import ReviewCard from "#/components/ReviewCard.astro";
 import ShopLinks from "#/components/ShopLinks.astro";
+import Sources from "#/components/Sources.astro";
 import StarRating from "#/components/StarRating.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { ABV_LEVELS, BITTERNESS_LEVELS, legacyBeerListPath, levelOf } from "#/lib/beer-filters.ts";
 import { formatAbv } from "#/lib/beer-format.ts";
 import { getBeerDetail, OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import { isFavorite } from "#/lib/db/reviews.ts";
+import { alternateNames } from "#/lib/detail-facts.ts";
 import { shopLinks } from "#/lib/external-url.ts";
+import { AVAILABILITY_LABELS, OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { positiveId } from "#/lib/query.ts";
 import { db, imageUrl } from "#/lib/runtime.ts";
 import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
+import { beerJsonLd } from "#/lib/structured-data.ts";
 
 const { id = "" } = Astro.params;
 
@@ -49,6 +53,8 @@ const namedStyle = style && !isOtherStyle ? style : null;
 const bitternessLevel = levelOf(BITTERNESS_LEVELS, beer.ibu);
 const abvLevel = levelOf(ABV_LEVELS, beer.abv);
 const image = beer.imageKey ? imageUrl(beer.imageKey) : null;
+// 名前の下に出す、読みと、英語での名前（名前と同じ読みのものは出さない）
+const otherNames = alternateNames(beer.name, [beer.nameKana, beer.nameEn]);
 
 const shops = shopLinks([
   { label: "公式サイト", url: beer.officialUrl },
@@ -65,19 +71,16 @@ const related = [
   abvLevel && { href: `/beers/abv/${abvLevel.value}`, label: `アルコール度数${abvLevel.label}のビール一覧 →` },
 ].filter((link) => !!link);
 
-const structured = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: beer.name,
+const structured = beerJsonLd({
+  beer,
+  brewery: { name: brewery.name, url: absoluteUrl(`/breweries/${brewery.id}`) },
+  category: namedStyle ? namedStyle.name : beer.customStyleText,
   description,
   url: absoluteUrl(path),
-  category: namedStyle ? namedStyle.name : beer.customStyleText || "クラフトビール",
-  brand: { "@type": "Brand", name: brewery.name, url: absoluteUrl(`/breweries/${brewery.id}`) },
-  ...(image ? { image: new URL(image, absoluteUrl("/")).toString() } : {}),
-  ...(averageRating !== null
-    ? { aggregateRating: { "@type": "AggregateRating", ratingValue: averageRating, reviewCount, bestRating: 5, worstRating: 1 } }
-    : {}),
-};
+  image: image ? new URL(image, absoluteUrl("/")).toString() : null,
+  averageRating,
+  reviewCount,
+});
 ---
 
 <BaseLayout
@@ -112,9 +115,18 @@ const structured = {
           <FavoriteButton beerId={beer.id} favorited={favorited} />
         </div>
 
+        {
+          otherNames.length > 0 && (
+            <p class="text-sm text-base-content/60 mb-2" data-testid="alternate-names">
+              {otherNames.join(" ／ ")}
+            </p>
+          )
+        }
+
         <a href={`/breweries/${brewery.id}`} class="text-lg text-base-content/60 hover:text-primary transition-colors">
           {brewery.name}
         </a>
+        {brewery.operatingStatus === "closed" && <span class="text-sm text-base-content/60 ml-1">（{OPERATING_STATUS_LABELS.closed}）</span>}
 
         {
           averageRating !== null && (
@@ -139,6 +151,13 @@ const structured = {
           }
           {beer.abv && <span class="badge badge-outline badge-lg">ABV: {formatAbv(beer.abv)}%</span>}
           {beer.ibu && <span class="badge badge-outline badge-lg">IBU: {beer.ibu}</span>}
+          {
+            beer.availability && (
+              <span class:list={["badge badge-lg", beer.availability === "discontinued" ? "badge-neutral" : "badge-outline"]} data-testid="availability">
+                {AVAILABILITY_LABELS[beer.availability]}
+              </span>
+            )
+          }
         </div>
       </div>
     </div>
@@ -205,5 +224,7 @@ const structured = {
         }
       </div>
     </div>
+
+    <Sources sources={beer.sources} verifiedOn={beer.verifiedOn} />
   </div>
 </BaseLayout>

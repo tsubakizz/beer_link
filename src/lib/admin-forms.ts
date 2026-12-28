@@ -1,22 +1,42 @@
 // 管理画面のフォーム（ビール・ブルワリー・スタイル）の入力の確かめ。
 // 読んだままの値（Values。文字のまま持ち、不備があったときにフォームへ入れ直す）と、確かめたあとの値（Input）を分ける。
-// 欄の名前と範囲は旧版と同じ。足したのは、状態の欄と、ブルワリーの公式ショップ。
+// 欄の名前と範囲は旧版と同じ。足したのは、状態の欄、ブルワリーの公式ショップ、
+// 集めたデータと同じ項目（読み、英語での名前、創業の年、営業の状態、緯度と経度、公式の SNS、提供の別、JAN コード）、ロゴの許可の記録。
+// 集めたデータのファイル（src/lib/data-files.ts）と同じ決まりは、src/lib/field-rules.ts から読む。
 
 import { reviewStatus } from "#/lib/admin.ts";
 import type { BeerStyle } from "#/lib/db/schema/beer-styles.ts";
 import { CUSTOM_STYLE_TEXT_MAX, type Beer } from "#/lib/db/schema/beers.ts";
 import type { Brewery } from "#/lib/db/schema/breweries.ts";
-import { type ReviewStatus, SCALE_MAX, SHORT_DESCRIPTION_MAX, STYLE_SCALE_MIN } from "#/lib/db/schema/columns.ts";
+import {
+  AVAILABILITIES,
+  type Availability,
+  FOUNDED_YEAR_MAX,
+  FOUNDED_YEAR_MIN,
+  OPERATING_STATUSES,
+  type OperatingStatus,
+  type ReviewStatus,
+  SCALE_MAX,
+  SHORT_DESCRIPTION_MAX,
+  STYLE_SCALE_MIN,
+} from "#/lib/db/schema/columns.ts";
 import { externalUrl } from "#/lib/external-url.ts";
+import { hasHost, isInJapan, isJanCode, KANA_PATTERN, SNS_HOSTS, SNS_LABELS, type SnsKind } from "#/lib/field-rules.ts";
 import { FLAVORS, type FlavorKey, type FlavorValues } from "#/lib/flavors.ts";
 import { positiveId } from "#/lib/query.ts";
-import { checkName, CONTROL } from "#/lib/submit-form.ts";
+import { checkName, CONTROL, SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 
 /** 説明・歴史の長さ */
 export const DESCRIPTION_MAX = 5000;
 export const ADDRESS_MAX = 200;
 export const ORIGIN_MAX = 100;
 export const URL_MAX = 2000;
+
+/** ロゴを使う許可の記録（誰から、いつ、どの形で）の長さ */
+export const IMAGE_PERMISSION_MAX = 500;
+
+/** 創業の年の範囲（表の制約と同じ） */
+export const FOUNDED_YEAR_SPEC = { min: FOUNDED_YEAR_MIN, max: FOUNDED_YEAR_MAX, integer: true } as const satisfies NumberSpec;
 
 /** 1 つのスタイルに付けられる別名の数 */
 export const OTHER_NAMES_MAX = 20;
@@ -45,11 +65,16 @@ export type FormResult<Input> = { ok: true; input: Input } | { ok: false; error:
 
 export type BeerFormValues = {
   name: string;
+  nameKana: string;
+  nameEn: string;
   breweryId: string;
   styleId: string;
   customStyleText: string;
   abv: string;
   ibu: string;
+  /** 提供の別。空は「分からない」 */
+  availability: string;
+  janCode: string;
   shortDescription: string;
   description: string;
   officialUrl: string;
@@ -61,11 +86,15 @@ export type BeerFormValues = {
 
 export type BeerFormInput = {
   name: string;
+  nameKana: string | null;
+  nameEn: string | null;
   breweryId: number;
   styleId: number | null;
   customStyleText: string | null;
   abv: number | null;
   ibu: number | null;
+  availability: Availability | null;
+  janCode: string | null;
   shortDescription: string | null;
   description: string | null;
   officialUrl: string | null;
@@ -77,11 +106,22 @@ export type BeerFormInput = {
 
 export type BreweryFormValues = {
   name: string;
+  nameKana: string;
+  nameEn: string;
   prefectureId: string;
   address: string;
+  latitude: string;
+  longitude: string;
+  foundedYear: string;
+  operatingStatus: string;
   websiteUrl: string;
+  xUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
   shortDescription: string;
   description: string;
+  /** ロゴを使う許可の記録。ロゴを載せるときは、必ず書く */
+  imagePermission: string;
   officialShopUrl: string;
   amazonUrl: string;
   rakutenUrl: string;
@@ -91,11 +131,21 @@ export type BreweryFormValues = {
 
 export type BreweryFormInput = {
   name: string;
+  nameKana: string | null;
+  nameEn: string | null;
   prefectureId: number | null;
   address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  foundedYear: number | null;
+  operatingStatus: OperatingStatus;
   websiteUrl: string | null;
+  xUrl: string | null;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
   shortDescription: string | null;
   description: string | null;
+  imagePermission: string | null;
   officialShopUrl: string | null;
   amazonUrl: string | null;
   rakutenUrl: string | null;
@@ -129,11 +179,15 @@ export type StyleFormInput = FlavorValues &
 // 新しく作るときの、空のフォーム。管理画面から足すものは、はじめから確認済み（旧版と同じ）
 export const EMPTY_BEER_FORM: BeerFormValues = {
   name: "",
+  nameKana: "",
+  nameEn: "",
   breweryId: "",
   styleId: "",
   customStyleText: "",
   abv: "",
   ibu: "",
+  availability: "",
+  janCode: "",
   shortDescription: "",
   description: "",
   officialUrl: "",
@@ -145,11 +199,21 @@ export const EMPTY_BEER_FORM: BeerFormValues = {
 
 export const EMPTY_BREWERY_FORM: BreweryFormValues = {
   name: "",
+  nameKana: "",
+  nameEn: "",
   prefectureId: "",
   address: "",
+  latitude: "",
+  longitude: "",
+  foundedYear: "",
+  operatingStatus: "open",
   websiteUrl: "",
+  xUrl: "",
+  instagramUrl: "",
+  facebookUrl: "",
   shortDescription: "",
   description: "",
+  imagePermission: "",
   officialShopUrl: "",
   amazonUrl: "",
   rakutenUrl: "",
@@ -240,6 +304,56 @@ class Checker {
     return value;
   }
 
+  /** 公式の SNS の欄（任意）。その SNS の URL だけ */
+  snsUrl(value: string, kind: SnsKind): string | null {
+    const label = `${SNS_LABELS[kind]} の URL`;
+    const url = this.url(value, label);
+    if (url !== null && !hasHost(url, SNS_HOSTS[kind])) {
+      return this.fail(`${label}は、${SNS_HOSTS[kind].join(" か ")} の URL を入力してください`);
+    }
+    return url;
+  }
+
+  /** 読みの欄（任意）。ひらがなと「ー」だけ */
+  kana(value: string, label: string): string | null {
+    const kana = this.line(value, label, SUBMIT_NAME_MAX);
+    if (kana !== null && !KANA_PATTERN.test(kana)) {
+      return this.fail(`${label}は、ひらがなと「ー」だけで入力してください（カタカナ、空白、数字、記号は使えません）`);
+    }
+    return kana;
+  }
+
+  /** 決めた値から選ぶ欄。空は null。決めた値でなければ message */
+  choice<Value extends string>(value: string, values: ReadonlyArray<Value>, message: string): Value | null {
+    if (value === "") {
+      return null;
+    }
+    return values.find((candidate) => candidate === value) ?? this.fail(message);
+  }
+
+  /** JAN コードの欄（任意）。8 桁か 13 桁で、最後の桁の検査まで合うもの */
+  janCode(value: string): string | null {
+    if (value === "") {
+      return null;
+    }
+    if (!isJanCode(value)) {
+      return this.fail("JAN コードは、8 桁か 13 桁の数字で入力してください（最後の桁の検査が合いません。写し間違いがないかを見てください）");
+    }
+    return value;
+  }
+
+  /** 緯度・経度の欄（任意）。小数は 8 桁まで */
+  coordinate(value: string, label: string, limit: number): number | null {
+    if (value === "") {
+      return null;
+    }
+    const number = /^-?\d{1,3}(\.\d{1,8})?$/.test(value) ? Number(value) : Number.NaN;
+    if (!(Math.abs(number) <= limit)) {
+      return this.fail(`${label}は、-${limit}〜${limit} の数で入力してください`);
+    }
+    return number === 0 ? 0 : number;
+  }
+
   /** 数の欄（任意）。小数は 2 桁まで */
   number(value: string, label: string, spec: NumberSpec): number | null {
     if (value === "") {
@@ -322,11 +436,15 @@ export function splitOtherNames(value: string, styleName: string): Array<string>
 export function readBeerFormValues(form: FormData): BeerFormValues {
   return {
     name: text(form.get("name")),
+    nameKana: text(form.get("name_kana")),
+    nameEn: text(form.get("name_en")),
     breweryId: text(form.get("brewery_id")),
     styleId: text(form.get("style_id")),
     customStyleText: text(form.get("custom_style_text")),
     abv: text(form.get("abv")),
     ibu: text(form.get("ibu")),
+    availability: text(form.get("availability")),
+    janCode: text(form.get("jan_code")),
     shortDescription: text(form.get("short_description")),
     description: multiline(form.get("description")),
     officialUrl: text(form.get("official_url")),
@@ -341,11 +459,15 @@ export function readBeerFormValues(form: FormData): BeerFormValues {
 export function beerFormValues(beer: Beer): BeerFormValues {
   return {
     name: beer.name,
+    nameKana: shown(beer.nameKana),
+    nameEn: shown(beer.nameEn),
     breweryId: String(beer.breweryId),
     styleId: shown(beer.styleId),
     customStyleText: shown(beer.customStyleText),
     abv: shown(beer.abv),
     ibu: shown(beer.ibu),
+    availability: shown(beer.availability),
+    janCode: shown(beer.janCode),
     shortDescription: shown(beer.shortDescription),
     description: shown(beer.description),
     officialUrl: shown(beer.officialUrl),
@@ -360,11 +482,15 @@ export function parseBeerForm(values: BeerFormValues): FormResult<BeerFormInput>
   const check = new Checker();
   return check.result({
     name: check.name(values.name, "ビール名"),
+    nameKana: check.kana(values.nameKana, "読み"),
+    nameEn: check.line(values.nameEn, "英語名", SUBMIT_NAME_MAX),
     breweryId: check.requiredId(values.breweryId, "ブルワリーを選択してください"),
     styleId: check.optionalId(values.styleId, "スタイルを選び直してください"),
     customStyleText: check.line(values.customStyleText, "スタイル名", CUSTOM_STYLE_TEXT_MAX),
     abv: check.number(values.abv, "ABV", ABV_SPEC),
     ibu: check.number(values.ibu, "IBU", IBU_SPEC),
+    availability: check.choice(values.availability, AVAILABILITIES, "提供の別を選び直してください"),
+    janCode: check.janCode(values.janCode),
     shortDescription: check.line(values.shortDescription, "短い説明", SHORT_DESCRIPTION_MAX),
     description: check.lines(values.description, "詳細説明", DESCRIPTION_MAX),
     officialUrl: check.url(values.officialUrl, "公式サイト URL"),
@@ -378,11 +504,21 @@ export function parseBeerForm(values: BeerFormValues): FormResult<BeerFormInput>
 export function readBreweryFormValues(form: FormData): BreweryFormValues {
   return {
     name: text(form.get("name")),
+    nameKana: text(form.get("name_kana")),
+    nameEn: text(form.get("name_en")),
     prefectureId: text(form.get("prefecture_id")),
     address: text(form.get("address")),
+    latitude: text(form.get("latitude")),
+    longitude: text(form.get("longitude")),
+    foundedYear: text(form.get("founded_year")),
+    operatingStatus: text(form.get("operating_status")),
     websiteUrl: text(form.get("website_url")),
+    xUrl: text(form.get("x_url")),
+    instagramUrl: text(form.get("instagram_url")),
+    facebookUrl: text(form.get("facebook_url")),
     shortDescription: text(form.get("short_description")),
     description: multiline(form.get("description")),
+    imagePermission: text(form.get("image_permission")),
     officialShopUrl: text(form.get("official_shop_url")),
     amazonUrl: text(form.get("amazon_url")),
     rakutenUrl: text(form.get("rakuten_url")),
@@ -395,11 +531,21 @@ export function readBreweryFormValues(form: FormData): BreweryFormValues {
 export function breweryFormValues(brewery: Brewery): BreweryFormValues {
   return {
     name: brewery.name,
+    nameKana: shown(brewery.nameKana),
+    nameEn: shown(brewery.nameEn),
     prefectureId: shown(brewery.prefectureId),
     address: shown(brewery.address),
+    latitude: shown(brewery.latitude),
+    longitude: shown(brewery.longitude),
+    foundedYear: shown(brewery.foundedYear),
+    operatingStatus: brewery.operatingStatus,
     websiteUrl: shown(brewery.websiteUrl),
+    xUrl: shown(brewery.xUrl),
+    instagramUrl: shown(brewery.instagramUrl),
+    facebookUrl: shown(brewery.facebookUrl),
     shortDescription: shown(brewery.shortDescription),
     description: shown(brewery.description),
+    imagePermission: shown(brewery.imagePermission),
     officialShopUrl: shown(brewery.officialShopUrl),
     amazonUrl: shown(brewery.amazonUrl),
     rakutenUrl: shown(brewery.rakutenUrl),
@@ -408,21 +554,45 @@ export function breweryFormValues(brewery: Brewery): BreweryFormValues {
   };
 }
 
-export function parseBreweryForm(values: BreweryFormValues): FormResult<BreweryFormInput> {
+/**
+ * hasLogo は、保存のあとにロゴが付いているか（新しく選んだか、いまのものを外さないか。willHaveImage()）。
+ * ロゴを載せるなら、使う許可の記録が要る（ロゴは、公式サイトから取らず、許可を得たものだけを載せる。プランの §7）
+ */
+export function parseBreweryForm(values: BreweryFormValues, { hasLogo }: { hasLogo: boolean }): FormResult<BreweryFormInput> {
   const check = new Checker();
-  return check.result({
+  const input: BreweryFormInput = {
     name: check.name(values.name, "ブルワリー名"),
+    nameKana: check.kana(values.nameKana, "読み"),
+    nameEn: check.line(values.nameEn, "英語名", SUBMIT_NAME_MAX),
     prefectureId: check.optionalId(values.prefectureId, "都道府県を選び直してください"),
     address: check.line(values.address, "住所", ADDRESS_MAX),
+    latitude: check.coordinate(values.latitude, "緯度", 90),
+    longitude: check.coordinate(values.longitude, "経度", 180),
+    foundedYear: check.number(values.foundedYear, "創業年", FOUNDED_YEAR_SPEC),
+    // 欄が送られてこなければ（古い画面からの送信など）、営業中
+    operatingStatus: check.choice(values.operatingStatus, OPERATING_STATUSES, "営業状況を選び直してください") ?? "open",
     websiteUrl: check.url(values.websiteUrl, "公式サイト URL"),
+    xUrl: check.snsUrl(values.xUrl, "x"),
+    instagramUrl: check.snsUrl(values.instagramUrl, "instagram"),
+    facebookUrl: check.snsUrl(values.facebookUrl, "facebook"),
     shortDescription: check.line(values.shortDescription, "短い説明", SHORT_DESCRIPTION_MAX),
     description: check.lines(values.description, "詳細説明", DESCRIPTION_MAX),
+    imagePermission: check.line(values.imagePermission, "ロゴの許可の記録", IMAGE_PERMISSION_MAX),
     officialShopUrl: check.url(values.officialShopUrl, "公式ショップ URL"),
     amazonUrl: check.url(values.amazonUrl, "Amazon URL"),
     rakutenUrl: check.url(values.rakutenUrl, "楽天 URL"),
     otherShopUrl: check.url(values.otherShopUrl, "その他のサイト URL"),
     status: check.status(values.status),
-  });
+  };
+  if ((input.latitude === null) !== (input.longitude === null)) {
+    check.fail("緯度と経度は、両方入力するか、両方空にしてください");
+  } else if (input.latitude !== null && input.longitude !== null && input.prefectureId !== null && !isInJapan(input.latitude, input.longitude)) {
+    check.fail("緯度と経度が、日本の範囲の外になっています（逆に入力していないか、確かめてください）");
+  }
+  if (hasLogo && input.imagePermission === null) {
+    check.fail("ロゴを載せるときは、使う許可の記録（誰から、いつ、どの形で許可を得たか）を入力してください");
+  }
+  return check.result(input);
 }
 
 export function readStyleFormValues(form: FormData): StyleFormValues {

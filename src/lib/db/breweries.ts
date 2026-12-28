@@ -4,8 +4,8 @@ import { and, asc, count, eq, inArray, or, type SQL } from "drizzle-orm";
 import type { BreweryFilters } from "#/lib/brewery-filters.ts";
 import { publishedBeer, selectBeerPage, type BeerSummary } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
-import { beers, breweries, prefectures, type Brewery, type Prefecture } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { beers, breweries, prefectures, type Brewery, type OperatingStatus, type Prefecture } from "#/lib/db/schema/index.ts";
+import { contains, nameContains } from "#/lib/db/search.ts";
 import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 
 /** ブルワリーの詳細に並べるビールの数 */
@@ -20,6 +20,8 @@ export type BrewerySummary = {
   shortDescription: string | null;
   description: string | null;
   imageKey: string | null;
+  /** 営業しているか（閉業なら、カードに印を出す） */
+  operatingStatus: OperatingStatus;
   prefecture: Prefecture | null;
   /** 公開のビールの数 */
   beerCount: number;
@@ -39,7 +41,7 @@ async function beerCounts(db: Db, breweryIds: Array<number>): Promise<Map<number
   return new Map(rows.map((row) => [row.breweryId, row.value]));
 }
 
-/** ブルワリーの一覧。名前の順で、1 ページ分（読み方は src/lib/name-order.ts の頭） */
+/** ブルワリーの一覧。名前の順（読みがあれば、読みの順）で、1 ページ分（読み方は src/lib/name-order.ts の頭）。キーワードは、名前・読み・英語での名前・紹介文に含むもの */
 export async function listBreweries(
   db: Db,
   filters: BreweryFilters,
@@ -49,11 +51,11 @@ export async function listBreweries(
     conditions.push(eq(breweries.prefectureId, filters.prefectureId));
   }
   if (filters.q) {
-    conditions.push(or(contains(breweries.name, filters.q), contains(breweries.description, filters.q)));
+    conditions.push(or(nameContains(breweries, filters.q), contains(breweries.description, filters.q)));
   }
 
   const names = await db
-    .select({ id: breweries.id, name: breweries.name })
+    .select({ id: breweries.id, name: breweries.name, nameKana: breweries.nameKana })
     .from(breweries)
     .where(and(...conditions))
     .orderBy(asc(breweries.id));
@@ -67,6 +69,7 @@ export async function listBreweries(
             shortDescription: breweries.shortDescription,
             description: breweries.description,
             imageKey: breweries.imageKey,
+            operatingStatus: breweries.operatingStatus,
             prefecture: prefectures,
           })
           .from(breweries)

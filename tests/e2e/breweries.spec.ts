@@ -1,7 +1,16 @@
 // ブルワリーの一覧・都道府県ごとの一覧・詳細。データは見本（tests/fixtures/sample-data.ts）。
 
 import { expect, test } from "@playwright/test";
-import { SAMPLE_BEER, SAMPLE_BREWERY, SAMPLE_BREWERY_COUNT, SAMPLE_SHOP_BREWERY } from "#tests/fixtures/sample-data.ts";
+import {
+  SAMPLE_BEER,
+  SAMPLE_BREWERY,
+  SAMPLE_BREWERY_COUNT,
+  SAMPLE_BREWERY_SNS,
+  SAMPLE_CLOSED_BREWERY,
+  SAMPLE_SHOP_BREWERY,
+  SAMPLE_SOURCE,
+  SAMPLE_SOURCE_SHOWN,
+} from "#tests/fixtures/sample-data.ts";
 
 const cards = 'main a[href^="/breweries/"] h3';
 
@@ -91,6 +100,54 @@ test("公式ショップがあれば、購入の枠に出る。ビールがな�
   await expect(page.getByText("このブルワリーのビールはまだ登録されていません")).toBeVisible();
 });
 
+test("集めたデータの項目（読み・英語名・創業の年・公式の SNS・出典と確かめた日）が、詳細に出る", async ({ page }) => {
+  await page.goto(`/breweries/${SAMPLE_BREWERY.id}`);
+  await expect(page.getByTestId("alternate-names")).toHaveText(`${SAMPLE_BREWERY.nameKana} ／ ${SAMPLE_BREWERY.nameEn}`);
+  const main = page.getByRole("main");
+  await expect(main.getByText("創業:")).toBeVisible();
+  await expect(main).toContainText(`${SAMPLE_BREWERY.foundedYear}年`);
+  const sns = page.getByTestId("sns-links");
+  await expect(sns.getByRole("link")).toHaveText(["X", "Instagram"]);
+  await expect(sns.getByRole("link", { name: "X", exact: true })).toHaveAttribute("href", SAMPLE_BREWERY_SNS.x);
+  await expect(sns.getByRole("link", { name: "Instagram" })).toHaveAttribute("rel", "noopener noreferrer");
+  // 営業中のブルワリーには、営業の印を出さない
+  await expect(page.getByTestId("operating-status")).toHaveCount(0);
+
+  const sources = page.getByTestId("sources");
+  await expect(sources.getByRole("heading", { name: "この情報の出典" })).toBeVisible();
+  const source = sources.getByRole("link", { name: SAMPLE_SOURCE_SHOWN.text });
+  await expect(source).toHaveAttribute("href", SAMPLE_SOURCE.url);
+  await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(sources).toContainText(SAMPLE_SOURCE.note);
+  await expect(sources).toContainText(`${SAMPLE_SOURCE_SHOWN.fetched}に確認`);
+  await expect(sources).toContainText(`最終確認日：${SAMPLE_SOURCE_SHOWN.verified}`);
+  await expect(sources.getByRole("link", { name: "お問い合わせ" })).toHaveAttribute("href", "/contact");
+});
+
+test("閉業したブルワリーは、一覧と詳細に「閉業」の印が出る。集めたデータのないものには、読みも出典の枠も出ない", async ({ page }) => {
+  await page.goto("/breweries");
+  await expect(page.locator(`main a[href="/breweries/${SAMPLE_CLOSED_BREWERY.id}"]`)).toContainText("閉業");
+  await expect(page.locator(`main a[href="/breweries/${SAMPLE_BREWERY.id}"]`)).not.toContainText("閉業");
+
+  await page.goto(`/breweries/${SAMPLE_CLOSED_BREWERY.id}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SAMPLE_CLOSED_BREWERY.name);
+  const status = page.getByTestId("operating-status");
+  await expect(status).toContainText("閉業");
+  await expect(status).toContainText("このブルワリーは、営業を終えています。");
+  await expect(page.getByTestId("alternate-names")).toHaveCount(0);
+  await expect(page.getByTestId("sns-links")).toHaveCount(0);
+  await expect(page.getByTestId("sources")).toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText("創業:");
+});
+
+test("読み（ひらがな）でも、カタカナでも、英語名でも探せる", async ({ page }) => {
+  // 名前は「見本ブルワリー」。漢字の所をかなで探せるのは、読みがあるから
+  for (const keyword of ["みほんぶる", "ミホンブル", "mihon brew"]) {
+    await page.goto("/breweries?q=" + encodeURIComponent(keyword));
+    await expect(page.locator(cards), keyword).toHaveText([SAMPLE_BREWERY.name]);
+  }
+});
+
 test("詳細に、構造化データ（パンくずとブルワリー）が出る", async ({ page }) => {
   await page.goto(`/breweries/${SAMPLE_BREWERY.id}`);
   const data = await page
@@ -100,6 +157,10 @@ test("詳細に、構造化データ（パンくずとブルワリー）が出�
   const brewery = data.find((item) => item["@type"] === "Brewery");
   expect(brewery.address.addressRegion).toBe(SAMPLE_BREWERY.prefectureName);
   expect(brewery.url).toBe(`https://beer-link.com/breweries/${SAMPLE_BREWERY.id}`);
+  // 集めたデータの項目：名前の別の書き方、創業の年、このブルワリー自身のほかの場所（公式サイトと公式の SNS）
+  expect(brewery.alternateName).toEqual([SAMPLE_BREWERY.nameKana, SAMPLE_BREWERY.nameEn]);
+  expect(brewery.foundingDate).toBe(String(SAMPLE_BREWERY.foundedYear));
+  expect(brewery.sameAs).toEqual(["https://brewery.example.com/", SAMPLE_BREWERY_SNS.x, SAMPLE_BREWERY_SNS.instagram]);
 });
 
 test("ない・公開でないブルワリーは 404", async ({ request }) => {

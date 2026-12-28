@@ -81,3 +81,39 @@ describe("ブルワリーの詳細", () => {
     expect(await getBreweryDetail(db, 4)).toBeNull();
   });
 });
+
+describe("集めたデータの項目", () => {
+  beforeAll(async () => {
+    await env.DB.batch(
+      [
+        `UPDATE breweries SET operating_status = 'closed', name_kana = 'かわぶるーいんぐ', founded_year = 2015, verified_on = '2026-12-28',
+           sources = '[{"url":"https://example.com/about","fetched":"2026-12-28","note":"創業の年"}]'
+         WHERE id = 3`,
+        "UPDATE beers SET availability = 'seasonal' WHERE id = 1",
+      ].map((statement) => env.DB.prepare(statement)),
+    );
+  });
+
+  it("一覧に、営業の状態が付く", async () => {
+    const { breweries } = await list();
+    expect(breweries.map((brewery) => [brewery.name, brewery.operatingStatus])).toEqual([
+      ["うみ醸造", "open"],
+      ["かわブルーイング", "closed"],
+      ["やま醸造", "open"],
+    ]);
+  });
+
+  it("詳細に、読み・創業の年・営業の状態・出典・確かめた日が付く。ビールには、提供の別が付く", async () => {
+    expect((await getBreweryDetail(db, 3))?.brewery).toMatchObject({
+      nameKana: "かわぶるーいんぐ",
+      foundedYear: 2015,
+      operatingStatus: "closed",
+      verifiedOn: "2026-12-28",
+      sources: [{ url: "https://example.com/about", fetched: "2026-12-28", note: "創業の年" }],
+    });
+    expect((await getBreweryDetail(db, 1))?.beers.map((beer) => [beer.name, beer.availability])).toEqual([
+      ["A ビール", null],
+      ["B ビール", "seasonal"],
+    ]);
+  });
+});

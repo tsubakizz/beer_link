@@ -13,7 +13,10 @@
 //   2. 骨組みが同じなら、濁点なし → 濁点 → 半濁点（先に違いの出た字で決める）
 //   3. それも同じなら、もとの名前の文字コードの順
 // 英数字 → かな → 漢字、の順になる。漢字は、読みが分からないので、文字コードの順のまま（旧版も同じ）。
-// 読みの列を足したら（プランの §5.1）、名前の代わりに読みで並べる。
+//
+// 読み（name_kana）のある行は、名前の代わりに、読みの骨組みで並べる（「伊勢角屋麦酒」は、「い」の所に来る）。
+// ただし、英数字で始まる名前は、読みがあっても、名前のまま並べる（「Brewlab.108」は、「B」の所。読みの「ふ」の所ではなく）。
+// 一覧は、見えている名前で探すものなので、見えている字と、並んでいる場所を、合わせる。
 //
 // 旧版と違う所が 1 つある。旧版は、長音「ー」を、どのかなよりも前に置いていた（オートミール → オールド → オイスター）。
 // ここでは、辞書と同じに、母音として読む（オイスター → オートミール → オールド）。
@@ -25,7 +28,7 @@
 //   2. ここで並べて、そのページの分の番号を取り出す（sortByName → pageIds）
 //   3. その番号の行だけを読み直して、番号の順に並べる（inOrderOf）
 // 1 で全部読むので、件数に比例して重くなる。いまは、多い表でも 100 件に満たない。万の単位になりそうなら、
-// 並べるためのキーを列に持って、D1 の側で並べる形に変える（読みの列を足すときに、一緒に考える）。
+// 並べるためのキーを列に持って、D1 の側で並べる形に変える。
 
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
@@ -102,12 +105,17 @@ function skeleton(name: string): { letters: string; marks: string } {
   return { letters: letters.join(""), marks: marks.join("") };
 }
 
+/** 骨組みが、英数字で始まる */
+const STARTS_WITH_ALPHANUMERIC = /^[a-z0-9]/;
+
 /**
  * 並べるためのキー。キーどうしを文字コードの順（< と >）で比べると、名前の順になる。
- * 形は「骨組み、印、もとの名前」を U+0000 でつないだもの（U+0000 はどの字よりも小さいので、短い骨組みが先に来る）
+ * 形は「骨組み、印、もとの名前」を U+0000 でつないだもの（U+0000 はどの字よりも小さいので、短い骨組みが先に来る）。
+ * 読みを渡すと、骨組みと印は、読みのものになる（英数字で始まる名前を除く。理由は、このファイルの頭）
  */
-export function sortKey(name: string): string {
-  const { letters, marks } = skeleton(name);
+export function sortKey(name: string, kana?: string | null): string {
+  const own = skeleton(name);
+  const { letters, marks } = kana && !STARTS_WITH_ALPHANUMERIC.test(own.letters) ? skeleton(kana) : own;
   return `${letters}\u0000${marks}\u0000${name}`;
 }
 
@@ -120,10 +128,25 @@ export function similarityKey(name: string): string {
   return `${letters}\u0000${marks}`;
 }
 
-/** 名前の順に並べた写しを返す。同じ名前どうしは、渡された順のまま */
-export function sortByName<T extends { name: string }>(rows: ReadonlyArray<T>): Array<T> {
+/** 文字の中のカタカナを、ひらがなにする（読みの列は、ひらがなで持っている。探す言葉を、それに合わせる） */
+export function kanaToHiragana(text: string): string {
+  return [...text].map(toHiragana).join("");
+}
+
+/** 文字の中のひらがな（ぁ〜ゖ）を、カタカナにする */
+export function kanaToKatakana(text: string): string {
+  return [...text]
+    .map((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : char;
+    })
+    .join("");
+}
+
+/** 名前の順に並べた写しを返す。読み（nameKana）を持つ行は、読みで並べる。同じ名前どうしは、渡された順のまま */
+export function sortByName<T extends { name: string; nameKana?: string | null }>(rows: ReadonlyArray<T>): Array<T> {
   return rows
-    .map((row) => ({ row, key: sortKey(row.name) }))
+    .map((row) => ({ row, key: sortKey(row.name, row.nameKana) }))
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
     .map(({ row }) => row);
 }

@@ -1,8 +1,10 @@
 ---
 // 管理画面の、ビールのフォーム（新規作成・編集）。欄と文言は旧版（BeerForm.tsx）と同じ。
 // 旧版との違い：ブルワリーとスタイルは、ふつうの選択欄（旧版は、検索つきの選択欄）。状態の欄を足した。
+// 集めたデータ（data/）と同じ項目も足した：読み、英語名、提供の別、JAN コード。
 import Field from "#/components/admin/Field.astro";
 import FormActions from "#/components/admin/FormActions.astro";
+import SelectField from "#/components/admin/SelectField.astro";
 import StatusFieldset from "#/components/admin/StatusFieldset.astro";
 import ImageField from "#/components/ImageField.astro";
 import OtherStyleToggle from "#/components/OtherStyleToggle.astro";
@@ -12,7 +14,8 @@ import type { Submitter } from "#/lib/db/admin.ts";
 import type { BeerFormOptions, FormOption } from "#/lib/db/admin-beers.ts";
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import { CUSTOM_STYLE_TEXT_MAX } from "#/lib/db/schema/beers.ts";
-import { SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { AVAILABILITIES, SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { AVAILABILITY_LABELS } from "#/lib/labels.ts";
 import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 
 type Props = {
@@ -34,6 +37,7 @@ const otherStyleId = options.styles.find((style) => style.name === OTHER_STYLE_N
 // 公開でないものには、印を付ける
 const label = (option: FormOption) => (option.status === "approved" ? option.name : `${option.name}（${STATUS_LABELS[option.status]}）`);
 const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを入力";
+const availabilityOptions = AVAILABILITIES.map((availability) => ({ value: availability, label: AVAILABILITY_LABELS[availability] }));
 ---
 
 <form method="post" action={action} enctype="multipart/form-data" class="space-y-6 max-w-3xl">
@@ -50,6 +54,16 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
 
     <div class="space-y-4">
       <Field id="beer-name" name="name" label="ビール名 *" value={values.name} placeholder="例: よなよなエール" maxlength={SUBMIT_NAME_MAX} required />
+      <Field
+        id="beer-name-kana"
+        name="name_kana"
+        label="読み"
+        value={values.nameKana}
+        maxlength={SUBMIT_NAME_MAX}
+        placeholder="例: よなよなえーる"
+        help="ひらがなと「ー」だけ。一覧の並びと、かなでの検索に使います"
+      />
+      <Field id="beer-name-en" name="name_en" label="英語名" value={values.nameEn} maxlength={SUBMIT_NAME_MAX} placeholder="例: Yona Yona Ale" />
 
       <div>
         <label for="beer-brewery" class="label">
@@ -119,6 +133,24 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
         step="1"
         placeholder="40"
         help="苦味の指標（International Bitterness Units）"
+      />
+      <SelectField
+        id="beer-availability"
+        name="availability"
+        label="提供の別"
+        value={values.availability}
+        options={availabilityOptions}
+        emptyLabel="分からない"
+        help="定番（通年）・季節（毎年、決まった時期）・限定（一度きり、不定期）・終売（もう造っていない）"
+      />
+      <Field
+        id="beer-jan-code"
+        name="jan_code"
+        label="JAN コード"
+        value={values.janCode}
+        maxlength={13}
+        placeholder="4901234567894"
+        help="8 桁か 13 桁。公式か、缶・瓶の表示で確かめたものだけ"
       />
     </div>
   </fieldset>

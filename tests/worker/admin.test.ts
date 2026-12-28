@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ADMIN_NOTE_MAX } from "#/lib/admin.ts";
-import { runContactAction, runRowAction, saveWithImage } from "#/lib/admin-actions.ts";
+import { runContactAction, runRowAction, saveWithImage, willHaveImage } from "#/lib/admin-actions.ts";
 import type { BeerFormInput, BreweryFormInput, StyleFormInput } from "#/lib/admin-forms.ts";
 import { dashboardCounts } from "#/lib/db/admin.ts";
 import {
@@ -46,11 +46,15 @@ const formOf = (values: Record<string, string | File>) => {
 
 const beerInput: BeerFormInput = {
   name: "あたらしいビール",
+  nameKana: "あたらしいびーる",
+  nameEn: "New Beer",
   breweryId: 1,
   styleId: 1,
   customStyleText: "使わない",
   abv: 5.5,
   ibu: 40,
+  availability: "seasonal",
+  janCode: "49123456",
   shortDescription: "短い説明",
   description: "くわしい説明",
   officialUrl: "https://example.com/beer",
@@ -62,11 +66,21 @@ const beerInput: BeerFormInput = {
 
 const breweryInput: BreweryFormInput = {
   name: "あたらしい醸造所",
+  nameKana: "あたらしいじょうぞうしょ",
+  nameEn: "New Brewery",
   prefectureId: 1,
   address: "見本町1-2-3",
+  latitude: 43.0621,
+  longitude: 141.3544,
+  foundedYear: 2018,
+  operatingStatus: "open",
   websiteUrl: "https://example.com",
+  xUrl: "https://x.com/new_brewery",
+  instagramUrl: null,
+  facebookUrl: null,
   shortDescription: null,
   description: null,
+  imagePermission: "2026-12-28、メールで許可",
   officialShopUrl: "https://example.com/shop",
   amazonUrl: null,
   rakutenUrl: null,
@@ -176,11 +190,15 @@ describe("ビールの保存", () => {
     const found = await getAdminBeer(db, result.id);
     expect(found?.beer).toMatchObject({
       name: "あたらしいビール",
+      nameKana: "あたらしいびーる",
+      nameEn: "New Beer",
       status: "approved",
       styleId: 1,
       customStyleText: null,
       abv: 5.5,
       ibu: 40,
+      availability: "seasonal",
+      janCode: "49123456",
       officialUrl: "https://example.com/beer",
       imageKey: "beers/admin/new.jpg",
       submittedBy: null,
@@ -207,9 +225,18 @@ describe("ビールの保存", () => {
 
   it("直す。画像は、書かなければそのまま、null なら外す。申請した会員は、そのまま残る", async () => {
     expect((await getAdminBeer(db, 3))?.submitter).toEqual({ displayName: "ひとりめ", email: "u1@example.com" });
-    const edited = { ...beerInput, name: "申請を直したビール", styleId: null, abv: null, status: "pending" as const };
+    const edited = { ...beerInput, name: "申請を直したビール", styleId: null, abv: null, availability: null, janCode: null, status: "pending" as const };
     expect(await updateAdminBeer(db, 3, edited)).toEqual({ ok: true, id: 3 });
-    expect((await getAdminBeer(db, 3))?.beer).toMatchObject({ name: "申請を直したビール", styleId: null, abv: null, status: "pending", submittedBy: "u1", imageKey: null });
+    expect((await getAdminBeer(db, 3))?.beer).toMatchObject({
+      name: "申請を直したビール",
+      styleId: null,
+      abv: null,
+      availability: null,
+      janCode: null,
+      status: "pending",
+      submittedBy: "u1",
+      imageKey: null,
+    });
 
     expect((await updateAdminBeer(db, 3, edited, "beers/admin/a.jpg")).ok).toBe(true);
     expect((await getAdminBeer(db, 3))?.beer.imageKey).toBe("beers/admin/a.jpg");
@@ -278,9 +305,17 @@ describe("ブルワリー", () => {
     }
     expect((await getAdminBrewery(db, created.id))?.brewery).toMatchObject({
       name: "あたらしい醸造所",
+      nameKana: "あたらしいじょうぞうしょ",
+      nameEn: "New Brewery",
       prefectureId: 1,
+      latitude: 43.0621,
+      longitude: 141.3544,
+      foundedYear: 2018,
+      operatingStatus: "open",
+      xUrl: "https://x.com/new_brewery",
       officialShopUrl: "https://example.com/shop",
       imageKey: "breweries/admin/logo.png",
+      imagePermission: "2026-12-28、メールで許可",
       status: "approved",
       submittedBy: null,
     });
@@ -294,8 +329,15 @@ describe("ブルワリー", () => {
       ok: false,
       error: "同じ名前のブルワリーが既に登録されています",
     });
-    expect((await updateAdminBrewery(db, created.id, { ...breweryInput, prefectureId: null, address: null }, null)).ok).toBe(true);
-    expect((await getAdminBrewery(db, created.id))?.brewery).toMatchObject({ name: "あたらしい醸造所", prefectureId: null, address: null, imageKey: null });
+    expect((await updateAdminBrewery(db, created.id, { ...breweryInput, prefectureId: null, address: null, operatingStatus: "closed", foundedYear: null }, null)).ok).toBe(true);
+    expect((await getAdminBrewery(db, created.id))?.brewery).toMatchObject({
+      name: "あたらしい醸造所",
+      prefectureId: null,
+      address: null,
+      operatingStatus: "closed",
+      foundedYear: null,
+      imageKey: null,
+    });
     expect(await updateAdminBrewery(db, 999, breweryInput)).toEqual({ ok: false, error: "このブルワリーは、もうありません" });
 
     expect(await deleteAdminBrewery(db, created.id)).toEqual({ ok: true, imageKey: null });
@@ -310,6 +352,33 @@ describe("ブルワリー", () => {
       error: "このブルワリーには、ビールが登録されているので、削除できません。公開のページから外すには、編集の画面で状態を「却下」にしてください",
     });
     expect((await getAdminBrewery(db, 3))?.brewery.status).toBe("approved");
+  });
+
+  it("取り込みで付いた記録（取り込み用の名前・出典・確かめた日）は、管理画面で直しても残る", async () => {
+    await env.DB.prepare(
+      `UPDATE breweries SET import_key = 'yama-jozo', verified_on = '2026-12-28', sources = '[{"url":"https://example.com/about","fetched":"2026-12-28"}]' WHERE id = 2`,
+    ).run();
+    expect((await updateAdminBrewery(db, 2, { ...breweryInput, name: "やま醸造", nameKana: "やまじょうぞう", nameEn: "Yama Brewing" })).ok).toBe(true);
+    expect((await getAdminBrewery(db, 2))?.brewery).toMatchObject({
+      nameKana: "やまじょうぞう",
+      foundedYear: 2018,
+      importKey: "yama-jozo",
+      verifiedOn: "2026-12-28",
+      sources: [{ url: "https://example.com/about", fetched: "2026-12-28" }],
+    });
+  });
+
+  it("一覧は、読みと英語名でも探せる。カタカナで書いても、読みに当たる", async () => {
+    const names = async (q: string) => (await listAdminBreweries(db, { ...ALL, q })).breweries.map((brewery) => brewery.name);
+    expect(await names("やまじょう")).toEqual(["やま醸造"]);
+    expect(await names("ヤマジョウ")).toEqual(["やま醸造"]);
+    expect(await names("yama brew")).toEqual(["やま醸造"]);
+    expect(await names("うみじょう")).toEqual([]);
+    // ビールの一覧は、ブルワリーの読みでも、ビールの読みでも当たる
+    const beerNames = async (q: string) => (await listAdminBeers(db, { ...ALL, q })).beers.map((beer) => beer.name);
+    expect(await beerNames("やまじょうぞう")).toEqual(["うみの IPA"]);
+    expect(await beerNames("アタラシイビール")).toEqual(expect.arrayContaining(["あたらしいビール"]));
+    expect(await beerNames("new beer")).toEqual(expect.arrayContaining(["あたらしいビール"]));
   });
 });
 
@@ -542,6 +611,16 @@ describe("画像つきの保存", () => {
     await saveWithImage(formOf({ remove_image: "1" }), env.MEDIA, "breweries", "breweries/logo.png", save);
     expect(await env.MEDIA.head("breweries/logo.png")).toBeNull();
     expect(calls).toEqual([undefined, null]);
+  });
+
+  it("保存のあとに、画像が付いているか（ロゴの許可の記録が要るかを決める）", () => {
+    expect(willHaveImage(formOf({ image: jpeg() }), null)).toBe(true);
+    expect(willHaveImage(formOf({}), null)).toBe(false);
+    // 画像を選ばずに送ると、空のファイルが届く
+    expect(willHaveImage(formOf({ image: new File([], "") }), null)).toBe(false);
+    expect(willHaveImage(formOf({}), "breweries/old.png")).toBe(true);
+    expect(willHaveImage(formOf({ remove_image: "1" }), "breweries/old.png")).toBe(false);
+    expect(willHaveImage(formOf({ remove_image: "1", image: jpeg() }), "breweries/old.png")).toBe(true);
   });
 
   it("画像でないファイルは、保存を呼ばずに断る", async () => {

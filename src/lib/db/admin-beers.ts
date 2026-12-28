@@ -7,7 +7,7 @@ import { type DeleteResult, isForeignKeyError, isUniqueError, type SaveResult, s
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beers, beerStyles, breweries, users, type Beer, type ReviewStatus } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { nameContains } from "#/lib/db/search.ts";
 import { sortByName } from "#/lib/name-order.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
@@ -29,11 +29,11 @@ export function countAdminBeers(db: Db): Promise<StatusCounts> {
   return statusCounts(db, beers);
 }
 
-/** ビールの一覧。新しい順で、1 ページ分。キーワードは、ビール名かブルワリー名に含むもの */
+/** ビールの一覧。新しい順で、1 ページ分。キーワードは、ビールかブルワリーの、名前・読み・英語での名前に含むもの */
 export async function listAdminBeers(db: Db, query: AdminListQuery): Promise<{ beers: Array<AdminBeerRow>; totalCount: number }> {
   const where = and(
     query.status ? eq(beers.status, query.status) : undefined,
-    query.q ? or(contains(beers.name, query.q), contains(breweries.name, query.q)) : undefined,
+    query.q ? or(nameContains(beers, query.q), nameContains(breweries, query.q)) : undefined,
   );
   const [total] = await db.select({ value: count() }).from(beers).innerJoin(breweries, eq(beers.breweryId, breweries.id)).where(where);
   const rows = await db
@@ -78,12 +78,12 @@ export type BeerFormOptions = { breweries: Array<FormOption>; styles: Array<Form
 /** ビールのフォームに出す、ブルワリーとスタイル。状態にかかわらず、すべて。名前の順で、「その他」のスタイルは最後 */
 export async function listBeerFormOptions(db: Db): Promise<BeerFormOptions> {
   const [breweryRows, styleRows] = await Promise.all([
-    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).orderBy(asc(breweries.id)),
+    db.select({ id: breweries.id, name: breweries.name, nameKana: breweries.nameKana, status: breweries.status }).from(breweries).orderBy(asc(breweries.id)),
     db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).orderBy(asc(beerStyles.id)),
   ]);
   const styles = sortByName(styleRows);
   return {
-    breweries: sortByName(breweryRows),
+    breweries: sortByName(breweryRows).map(({ id, name, status }) => ({ id, name, status })),
     styles: [...styles.filter((style) => style.name !== OTHER_STYLE_NAME), ...styles.filter((style) => style.name === OTHER_STYLE_NAME)],
   };
 }

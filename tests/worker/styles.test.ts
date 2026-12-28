@@ -60,6 +60,16 @@ describe("スタイルの一覧", () => {
     expect(await names("q=_")).toEqual(["ヘイジーIPA"]);
   });
 
+  it("ひらがなで書いても、カタカナの名前と別名が見つかる", async () => {
+    expect(await names("q=ぴるすなー")).toEqual(["ピルスナー"]);
+    expect(await names("q=ぺーるえーる")).toEqual(["IPA"]);
+  });
+
+  it("長い言葉で探しても、落ちない", async () => {
+    expect(await names(`q=${"あ".repeat(40)}`)).toEqual([]);
+    expect(await names(`q=${"ピルスナー".repeat(8)}`)).toEqual([]);
+  });
+
   it("2 ページ目は、31 件目から", async () => {
     const values = Array.from({ length: 30 }, (_, index) => `('追加 ${String(index).padStart(2, "0")}')`).join(", ");
     await env.DB.prepare(`INSERT INTO beer_styles (name) VALUES ${values}`).run();
@@ -94,6 +104,7 @@ describe("スタイルの詳細", () => {
         ibu: null,
         imageKey: null,
         customStyleText: null,
+        availability: null,
         brewery: { id: 1, name: "A 醸造" },
         style: { id: 1, name: "IPA" },
       },

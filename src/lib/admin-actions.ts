@@ -51,6 +51,18 @@ export async function runRowAction(form: FormData, actions: RowActions, bucket: 
 }
 
 /**
+ * 保存のあとに、画像が付いているか：新しい画像を選んだか、いまの画像（currentKey）を外さないか。
+ * 読み方は、下の saveWithImage と同じ（image の欄と、remove_image）
+ */
+export function willHaveImage(form: FormData, currentKey: string | null): boolean {
+  const upload = form.get("image");
+  if (upload instanceof File && upload.size > 0) {
+    return true;
+  }
+  return currentKey !== null && !form.get("remove_image");
+}
+
+/**
  * フォームの画像（image の欄）を R2 に置いてから、save を呼ぶ。
  * save に渡すキー：新しい画像があれば、そのキー。「この画像を外す」（remove_image）なら null。どちらでもなければ undefined（そのまま）。
  * 保存できなければ、置いたばかりの画像を消す。保存できたら、前の画像（currentKey）を消す

@@ -2,6 +2,7 @@
 // 管理画面：ビールを直す。申請されたもの（未確認）は、ここで中身を足してから、確認済みにする。
 import { env } from "cloudflare:workers";
 import BeerForm from "#/components/admin/BeerForm.astro";
+import ImportRecord from "#/components/admin/ImportRecord.astro";
 import AdminLayout from "#/layouts/AdminLayout.astro";
 import { saveWithImage } from "#/lib/admin-actions.ts";
 import { beerFormValues, parseBeerForm, readBeerFormValues } from "#/lib/admin-forms.ts";
@@ -39,6 +40,7 @@ const options = await listBeerFormOptions(database);
 
 <AdminLayout title="ビールを編集" trail={[{ label: "ビール管理", href: LIST }, { label: "編集" }]}>
   <h1 class="text-3xl font-bold mb-8">ビールを編集</h1>
+  <ImportRecord kind="beer" importKey={beer.importKey} verifiedOn={beer.verifiedOn} sources={beer.sources} />
   <BeerForm
     action={`${LIST}/${beer.id}/edit`}
     values={values}

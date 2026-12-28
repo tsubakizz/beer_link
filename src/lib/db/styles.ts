@@ -5,7 +5,7 @@ import { and, asc, eq, exists, gte, inArray, lte, ne, or, sql, type SQL } from "
 import { OTHER_STYLE_NAME, selectBeerPage, type BeerSummary } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beers, beerStyleOtherNames, beerStyleRelations, beerStyles, STYLE_RELATION, type BeerStyle } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { contains, containsInAnyKana } from "#/lib/db/search.ts";
 import { FLAVORS } from "#/lib/flavors.ts";
 import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import type { StyleFilters } from "#/lib/style-filters.ts";
@@ -31,13 +31,13 @@ function conditionsOf(db: Db, filters: Pick<StyleFilters, "q" | "ranges">): Arra
     // 名前・説明・別名のどれかに含む
     conditions.push(
       or(
-        contains(beerStyles.name, filters.q),
+        containsInAnyKana(beerStyles.name, filters.q),
         contains(beerStyles.description, filters.q),
         exists(
           db
             .select({ one: sql`1` })
             .from(beerStyleOtherNames)
-            .where(and(eq(beerStyleOtherNames.styleId, beerStyles.id), contains(beerStyleOtherNames.name, filters.q))),
+            .where(and(eq(beerStyleOtherNames.styleId, beerStyles.id), containsInAnyKana(beerStyleOtherNames.name, filters.q))),
         ),
       ),
     );

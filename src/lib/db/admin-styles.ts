@@ -8,7 +8,7 @@ import { type DeleteResult, isForeignKeyError, isUniqueError, type SaveResult, s
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import type { Db } from "#/lib/db/client.ts";
 import { beerStyleOtherNames, beerStyles, users, type BeerStyle, type ReviewStatus } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { containsInAnyKana } from "#/lib/db/search.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
 const DUPLICATE = "同じ名前のスタイルが既に登録されています";
@@ -35,12 +35,12 @@ export async function listAdminStyles(db: Db, query: AdminListQuery): Promise<{ 
     query.status ? eq(beerStyles.status, query.status) : undefined,
     query.q
       ? or(
-          contains(beerStyles.name, query.q),
+          containsInAnyKana(beerStyles.name, query.q),
           exists(
             db
               .select({ one: sql`1` })
               .from(beerStyleOtherNames)
-              .where(and(eq(beerStyleOtherNames.styleId, beerStyles.id), contains(beerStyleOtherNames.name, query.q))),
+              .where(and(eq(beerStyleOtherNames.styleId, beerStyles.id), containsInAnyKana(beerStyleOtherNames.name, query.q))),
           ),
         )
       : undefined,

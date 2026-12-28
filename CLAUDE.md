@@ -124,11 +124,14 @@ src/
     ├── site.ts             # サイトの名前・メニュー・title の作り方（pageTitle）、計測のタグ（gtmIdFor）、SNS 用の画像（shareImage）
     ├── query.ts            # URL の ? の後ろの読み方（一覧どうしで共通）
     ├── *-filters.ts        # 一覧ごとの絞り込み（読む・URL にする・転送先を決める）
-    ├── name-order.ts       # 名前の順（一覧と選択肢。D1 の ORDER BY を使わず、Worker の側で並べる）。似た名前を見つけるキー（similarityKey）
+    ├── name-order.ts       # 名前の順（一覧と選択肢。D1 の ORDER BY を使わず、Worker の側で並べる。読みがあれば読みの順）。似た名前を見つけるキー（similarityKey）
     ├── radar.ts            # 味のレーダーチャートの計算（形は、本番の旧版で描かれているものに合わせてある）
     ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
     ├── mail.ts contact.ts  # メールの送信（Resend）、お問い合わせの入力と文面
     ├── labels.ts           # DB に入れる値（regular・open など）の、日本語での呼び名
+    ├── field-rules.ts      # ファイル（data/）と管理画面で同じにする、項目の決まり（読みの字、SNS のドメイン、緯度と経度の範囲、JAN）
+    ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、SNS・出典のリンク、日付）
+    ├── structured-data.ts  # ブルワリーとビールの詳細の、構造化データ（JSON-LD）
     ├── data-files.ts       # 集めたデータのファイル（data/）の、読みと確かめ（通信も DB も使わない）
     ├── d1-cli.ts           # スクリプトから D1 を読み書きする道具（どの環境か、マイグレーション、文を流す、結果を読む）
     └── db/
@@ -220,7 +223,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 計測のタグ（GTM）は、`BaseLayout.astro` が本番だけで出す（`gtmIdFor()`）。ページの側で足さない。計測に混ぜないページの枠は `analytics={false}`（管理画面）
 - 書体は、端末のもの。書体のファイルを読み込まない（本番の旧版で実際に出ている見た目と同じ。並びは `src/styles/global.css` の `--font-sans` に書いて固定してある。Tailwind の既定に任せると、いまの版では別の並びになる）。入れるかどうかは、デザインの段階で tsubaki さんと決める。外の書体の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
-- パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`
+- パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`。ブルワリーとビールの詳細の中身は、`src/lib/structured-data.ts` で組み立てる（ページに直接書かない。値のある項目だけを出す）
+- 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`（`src/lib/detail-facts.ts`）
+- 閉業したブルワリー・終売のビールは、印を付けて出す。購入先のリンクは、自動では隠さない（管理者が URL を外す）
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
 - 人が書いた URL（Web サイト、購入先）は、`externalUrl()`・`shopLinks()`（`src/lib/external-url.ts`）を通してからリンクにする
 - ログインが要る所へのリンクは `AuthRequiredLink.astro`
@@ -245,6 +250,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 読み書きは `src/lib/db/admin*.ts`。公開のページ用の関数（`db/beers.ts` など。公開のものだけを返す）を、管理画面から使い回さない。逆も同じ
 - 書き込みは、会員の機能と同じ形（フォームの POST → 済んだら 303、不備は 400 で同じ画面）。一覧の行のボタン（確認・削除）は `runRowAction()`、画像つきの保存は `saveWithImage()`（`src/lib/admin-actions.ts`）
 - フォームの入力の確かめは `src/lib/admin-forms.ts`。欄を足したら、ここと、DB の関数と、フォームの部品の 3 か所をそろえる
+- 取り込みが書く列のうち、`import_key`・`sources`・`verified_on` は、フォームに入れない（正はファイル。編集の画面の `ImportRecord.astro` で見せるだけ。管理画面で保存しても、残る）。ほかの列（読み、SNS、提供の別など）は、フォームで直せるようにしておく（取り込みの「食い違い」を、管理画面で解けるように）
+- ブルワリーのロゴを載せるときは、許可の記録（`image_permission`）が必須。`parseBreweryForm(values, { hasLogo: willHaveImage(form, いまのキー) })` の形で確かめる
+- 営業の欄の見出しは「営業状況」（「状態」＝確認済みかどうか、と取り違えないように。画面のテストも「状態」の名前で欄を探している）
 - 名前の重なりは、表の制約（UNIQUE）に任せる。作るときは `onConflictDoNothing()` で入らなかったことを見て、直すときはエラーを見分ける（`isUniqueError`）。スタイルの名前と別名の重なりだけは、表をまたぐので、先に調べる（`nameConflict`）
 - 消せないもの（レビューの付いたビールなど）は、外部キーのエラーを見分ける（`isForeignKeyError`）。先に数えてから消す書き方にしない（数えたあとに足されると、すり抜ける）
 - 「その他」のスタイル（`OTHER_STYLE_NAME`）は、名前と状態を変えさせず、消させない
@@ -257,7 +265,8 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 書いた人とは別の人（別のエージェント）が、出典と突き合わせて確かめてから、取り込む
 - ファイルの名前と、ビールの `key` は、一度取り込んだら変えない（DB の `import_key` と結んである）
 - 取り込みは、足すのと、空の項目を埋めるのだけ。入っている値は上書きせず、食い違いは出すだけ。消さない。この決まりを変えるときは、`tests/worker/data-import.test.ts` を先に直す
-- ファイルの項目を足すときは、`src/lib/data-files.ts`（読みと確かめ）・`src/lib/db/data-import.ts`（突き合わせ）・`docs/data-guide.md`（項目の表）の 3 か所をそろえる。DB に入れる値の日本語での呼び名は `src/lib/labels.ts`
+- ファイルの項目を足すときは、`src/lib/data-files.ts`（読みと確かめ）・`src/lib/db/data-import.ts`（突き合わせ）・`docs/data-guide.md`（項目の表）の 3 か所をそろえる。DB に入れる値の日本語での呼び名は `src/lib/labels.ts`。管理画面のフォームにも足す（上の「管理画面」）
+- ファイルと管理画面で同じにする決まり（読みに使える字、SNS のドメインなど）は、`src/lib/field-rules.ts` に書く。`data-files.ts` は YAML を読むので、Worker に載る側（ページ、`admin-forms.ts`）から import しない
 - 検証用・本番への取り込み（`node scripts/data.ts import --staging`／`--production`）は、tsubaki さんが行う
 
 ### その他の規約
@@ -266,7 +275,8 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - DB を読む関数（`src/lib/db/*.ts`）は、`Db`（`createDb` の戻り値）を引数で受け取る。ページからは `db()`（`src/lib/runtime.ts`）を渡す
 - binding（`env.DB` など）は `import { env } from "cloudflare:workers"` で読む。Cloudflare 上の名前や id は `src/lib/cloudflare-resources.ts` に書く
 - D1 は、1 つの文に渡せる値が 100 個まで。番号の並びを `inArray()` に渡すのは、数が決まっているとき（1 ページ分など）だけにして、それ以外は副問い合わせで絞る
-- 名前の順に並べるものは、D1 の `ORDER BY name` で並べない（文字コードの順になり、カタカナとひらがな・濁点・大文字と小文字で分かれる）。`sortByName()`（`src/lib/name-order.ts`）で並べる。ページ送りのある一覧は、番号と名前を全部読む → 並べて 1 ページ分の番号を決める（`pageIds`）→ その番号だけ読み直して並べ直す（`inOrderOf`）、の 3 段（`listStyles` など）。数字の順（度数・苦味の専用ページ）も、同じ道（`selectBeerPage`）を通す
+- 名前の順に並べるものは、D1 の `ORDER BY name` で並べない（文字コードの順になり、カタカナとひらがな・濁点・大文字と小文字で分かれる）。`sortByName()`（`src/lib/name-order.ts`）で並べる。読み（`name_kana`）のある表は、読みも一緒に読んで渡す（読みの順になる。英数字で始まる名前は、読みがあっても名前のまま）。ページ送りのある一覧は、番号と名前を全部読む → 並べて 1 ページ分の番号を決める（`pageIds`）→ その番号だけ読み直して並べ直す（`inOrderOf`）、の 3 段（`listStyles` など）。数字の順（度数・苦味の専用ページ）も、同じ道（`selectBeerPage`）を通す
+- 名前をキーワードで探すときは、`nameContains()`（`src/lib/db/search.ts`）。名前だけの列（スタイルとその別名）は `containsInAnyKana()`。D1 は、かなの種類を区別するので、名前の列に `contains()` を直接当てない（ひらがなで書くと、カタカナの名前に当たらない）。LIKE は使わない（D1 は、LIKE の言葉を 50 バイトまでしか受け付けず、長いキーワードで一覧が落ちる。`contains()` は `instr` で探す）
 - 旧版の見た目に合わせる所は、旧版のコードではなく、本番で実際に出ているものを測って決める（書体・一覧の並び・レーダーチャートで、コードを読んだだけの判断が外れた。プランの「本番との見比べ」）
 - 処理を足したら、テストも足す（通信しない関数は `tests/unit/`、D1・R2 を使うものは `tests/worker/`）
 - TypeScript は、消すだけで JavaScript になる書き方だけを使う（`erasableSyntaxOnly`。スクリプトを Node でそのまま動かすため）。`enum` と、コンストラクタの引数での項目の宣言（`constructor(private readonly x: T)`）は使えない。項目は、クラスの中で宣言して、コンストラクタで代入する

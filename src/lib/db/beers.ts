@@ -11,11 +11,13 @@ import {
   prefectures,
   reviews,
   users,
+  type Availability,
   type Beer,
   type BeerStyle,
+  type OperatingStatus,
   type Prefecture,
 } from "#/lib/db/schema/index.ts";
-import { contains } from "#/lib/db/search.ts";
+import { contains, nameContains } from "#/lib/db/search.ts";
 import { FLAVORS, type FlavorValues } from "#/lib/flavors.ts";
 import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
@@ -33,6 +35,8 @@ export type BeerSummary = {
   ibu: number | null;
   imageKey: string | null;
   customStyleText: string | null;
+  /** 提供の別（定番・季節・限定・終売）。分からなければ null */
+  availability: Availability | null;
   brewery: { id: number; name: string };
   /** スタイルがない・公開でないなら null */
   style: { id: number; name: string } | null;
@@ -53,6 +57,7 @@ export async function selectBeerSummaries(db: Db, where: SQL | undefined, limit:
       ibu: beers.ibu,
       imageKey: beers.imageKey,
       customStyleText: beers.customStyleText,
+      availability: beers.availability,
       brewery: { id: breweries.id, name: breweries.name },
       style: { id: beerStyles.id, name: beerStyles.name },
     })
@@ -85,7 +90,7 @@ export async function selectBeerPage(
   options: { order?: BeerOrder; page?: number; perPage: number },
 ): Promise<{ beers: Array<BeerSummary>; totalCount: number }> {
   const keys = await db
-    .select({ id: beers.id, name: beers.name, abv: beers.abv, ibu: beers.ibu })
+    .select({ id: beers.id, name: beers.name, nameKana: beers.nameKana, abv: beers.abv, ibu: beers.ibu })
     .from(beers)
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .where(and(where, publishedBeer))
@@ -109,7 +114,8 @@ function inLevel(column: AnySQLiteColumn, level: Level): SQL | undefined {
 function conditionsOf(filters: BeerConditions): Array<SQL | undefined> {
   const conditions: Array<SQL | undefined> = [];
   if (filters.q) {
-    conditions.push(or(contains(beers.name, filters.q), contains(beers.description, filters.q)));
+    // 名前・読み・英語での名前・紹介文に含むもの
+    conditions.push(or(nameContains(beers, filters.q), contains(beers.description, filters.q)));
   }
   if (filters.styleId !== null) {
     conditions.push(eq(beers.styleId, filters.styleId));
@@ -164,7 +170,7 @@ export async function listBeerFilterOptions(db: Db): Promise<BeerFilterOptions> 
     .where(and(publishedBeer, eq(beerStyles.status, "approved"), ne(beerStyles.name, OTHER_STYLE_NAME)))
     .orderBy(asc(beerStyles.id));
   const breweryOptions = await db
-    .selectDistinct({ id: breweries.id, name: breweries.name })
+    .selectDistinct({ id: breweries.id, name: breweries.name, nameKana: breweries.nameKana })
     .from(beers)
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .where(publishedBeer)
@@ -187,7 +193,7 @@ export async function listBeerFilterOptions(db: Db): Promise<BeerFilterOptions> 
 
   return {
     styles: sortByName(styles),
-    breweries: sortByName(breweryOptions),
+    breweries: sortByName(breweryOptions).map(({ id, name }) => ({ id, name })),
     prefectures: prefectureOptions,
     bitterness: BITTERNESS_LEVELS.filter((level) => found?.[`bitterness_${level.value}`] === 1),
     abv: ABV_LEVELS.filter((level) => found?.[`abv_${level.value}`] === 1),
@@ -208,7 +214,7 @@ export type ReviewSummary = FlavorValues & {
 
 export type BeerDetail = {
   beer: Beer;
-  brewery: { id: number; name: string };
+  brewery: { id: number; name: string; operatingStatus: OperatingStatus };
   prefecture: Prefecture | null;
   /** スタイルがない・公開でないなら null */
   style: BeerStyle | null;
@@ -228,7 +234,7 @@ export async function getBeerDetail(db: Db, id: number): Promise<BeerDetail | nu
   const [row] = await db
     .select({
       beer: beers,
-      brewery: { id: breweries.id, name: breweries.name },
+      brewery: { id: breweries.id, name: breweries.name, operatingStatus: breweries.operatingStatus },
       prefecture: prefectures,
       style: beerStyles,
     })

@@ -7,6 +7,8 @@ import {
   SAMPLE_BREWERY,
   SAMPLE_LIGHT_BEER,
   SAMPLE_OTHER_STYLE_BEER,
+  SAMPLE_SOURCE,
+  SAMPLE_SOURCE_SHOWN,
   SAMPLE_STYLE,
   SAMPLE_USER,
 } from "#tests/fixtures/sample-data.ts";
@@ -184,6 +186,43 @@ test("レビューがなければ、まだないことを出す。「その他�
   await expect(main.locator('a[href^="/beers/prefecture/"]')).toHaveCount(0);
 });
 
+test("集めたデータの項目（読み・英語名・提供の別・出典と確かめた日）が、詳細に出る", async ({ page }) => {
+  await page.goto(`/beers/${SAMPLE_BEER.id}`);
+  await expect(page.getByTestId("alternate-names")).toHaveText(`${SAMPLE_BEER.nameKana} ／ ${SAMPLE_BEER.nameEn}`);
+  await expect(page.getByTestId("availability")).toHaveText("定番");
+  // 営業中のブルワリーの名前には、印を付けない
+  await expect(page.getByRole("main")).not.toContainText("（閉業）");
+
+  const sources = page.getByTestId("sources");
+  await expect(sources.getByRole("heading", { name: "この情報の出典" })).toBeVisible();
+  await expect(sources.getByRole("link", { name: SAMPLE_SOURCE_SHOWN.text })).toHaveAttribute("href", SAMPLE_SOURCE.url);
+  await expect(sources).toContainText(`${SAMPLE_SOURCE_SHOWN.fetched}に確認`);
+  await expect(sources).toContainText(`最終確認日：${SAMPLE_SOURCE_SHOWN.verified}`);
+});
+
+test("終売のビールと、閉業したブルワリーのビールには、その印が出る。集めたデータのないものには、読みも出典の枠も出ない", async ({ page }) => {
+  await page.goto(`/beers/${SAMPLE_OTHER_STYLE_BEER.id}`);
+  await expect(page.getByTestId("availability")).toHaveText("終売");
+  await expect(page.getByRole("main")).toContainText("（閉業）");
+  await expect(page.getByTestId("alternate-names")).toHaveCount(0);
+  await expect(page.getByTestId("sources")).toHaveCount(0);
+});
+
+test("一覧のカードには、季節・限定・終売の印だけが出る（定番は出さない）", async ({ page }) => {
+  await page.goto("/beers");
+  await expect(page.locator(`main a[href="/beers/${SAMPLE_LIGHT_BEER.id}"]`)).toContainText("季節");
+  await expect(page.locator(`main a[href="/beers/${SAMPLE_OTHER_STYLE_BEER.id}"]`)).toContainText("終売");
+  await expect(page.locator(`main a[href="/beers/${SAMPLE_BEER.id}"]`)).not.toContainText("定番");
+});
+
+test("読み（ひらがな）でも、カタカナでも、英語名でも探せる", async ({ page }) => {
+  // 名前は「見本のIPA」。「あいぴーえー」で探せるのは、読みがあるから
+  for (const keyword of ["あいぴーえー", "アイピーエー", "mihon ipa"]) {
+    await page.goto("/beers?q=" + encodeURIComponent(keyword));
+    await expect(page.locator(cards), keyword).toHaveText([SAMPLE_BEER.name]);
+  }
+});
+
 test("詳細に、構造化データ（パンくずと商品。レビューがあれば評価の集計）が出る", async ({ page }) => {
   await page.goto(`/beers/${SAMPLE_BEER.id}`);
   const data = await page
@@ -194,12 +233,18 @@ test("詳細に、構造化データ（パンくずと商品。レビューが�
   expect(product.brand.name).toBe(SAMPLE_BREWERY.name);
   expect(product.aggregateRating.reviewCount).toBe(SAMPLE_BEER.reviewCount);
   expect(product.aggregateRating.ratingValue).toBe(Number(SAMPLE_BEER.averageRating));
+  // 集めたデータの項目：名前の別の書き方と、JAN コード（13 桁）
+  expect(product.alternateName).toEqual([SAMPLE_BEER.nameKana, SAMPLE_BEER.nameEn]);
+  expect(product.gtin13).toBe(SAMPLE_BEER.janCode);
 
   await page.goto(`/beers/${SAMPLE_LIGHT_BEER.id}`);
   const light = await page
     .locator('script[type="application/ld+json"]')
     .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")).find((item) => item["@type"] === "Product"));
   expect(light.aggregateRating).toBeUndefined();
+  // 読みも JAN コードもないビールには、その項目を出さない
+  expect(light.alternateName).toBeUndefined();
+  expect(light.gtin13).toBeUndefined();
 });
 
 test("横にはみ出さない", async ({ page }) => {

@@ -1,0 +1,73 @@
+---
+// 管理画面：取り込みの記録（どのファイルから入ったか、確かめた日、出典）。見るだけで、ここでは直せない。
+// 出典と確かめた日の正は、data/ のファイル。直すときは、ファイルを直して、取り込み直す（docs/data-guide.md）。
+// 記録がなければ（管理画面から足したもの、申請されたもの、旧版から移したもの）、枠ごと出さない。
+import { formatDay, sourceLinks } from "#/lib/detail-facts.ts";
+
+type Props = {
+  kind: "brewery" | "beer";
+  /** 取り込み用の名前（ブルワリーはファイルの名前、ビールは「ファイルの名前/ビールの key」） */
+  importKey: string | null;
+  verifiedOn: string | null;
+  /** 表の sources の列（JSON） */
+  sources: unknown;
+};
+
+const { kind, importKey, verifiedOn, sources } = Astro.props;
+const links = sourceLinks(sources);
+const [fileKey = "", beerKey = ""] = (importKey ?? "").split("/");
+const file = importKey ? `data/breweries/${fileKey}.yaml` : null;
+---
+
+{
+  (importKey || verifiedOn || links.length > 0) && (
+    <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4 max-w-3xl mb-6" data-testid="import-record">
+      <legend class="fieldset-legend">取り込みの記録</legend>
+      <dl class="text-sm space-y-2">
+        {file && (
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="font-medium">ファイル：</dt>
+            <dd class="break-all">
+              <code>{file}</code>
+              {kind === "beer" && beerKey && (
+                <>
+                  {" "}
+                  の <code>key: {beerKey}</code>
+                </>
+              )}
+            </dd>
+          </div>
+        )}
+        {verifiedOn && (
+          <div class="flex flex-wrap gap-x-2">
+            <dt class="font-medium">確かめた日：</dt>
+            <dd>{formatDay(verifiedOn)}</dd>
+          </div>
+        )}
+        {links.length > 0 && (
+          <div>
+            <dt class="font-medium">出典：</dt>
+            <dd>
+              <ul class="list-disc pl-5 space-y-1 mt-1">
+                {links.map((link) => (
+                  <li>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" class="link break-all">
+                      {link.text}
+                    </a>
+                    <span class="text-base-content/60">
+                      （{link.note && `${link.note}。`}
+                      {formatDay(link.fetched)}）
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <p class="text-sm text-base-content/60 mt-3">
+        出典と確かめた日は、ここでは直せません。ファイルを直して、取り込み直してください。ファイルと違う値をここで保存すると、次の取り込みで「食い違い」として出ます。
+      </p>
+    </fieldset>
+  )
+}

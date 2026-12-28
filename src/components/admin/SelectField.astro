@@ -1,0 +1,33 @@
+---
+// 管理画面のフォームの、決めた値から選ぶ欄 1 つ（見出し・選択肢・補足）。
+type Props = {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  /** 何も選ばない選択肢の文字。書かなければ、その選択肢は出さない */
+  emptyLabel?: string;
+  /** 欄の下に出す補足 */
+  help?: string;
+};
+
+const { id, name, label, value, options, emptyLabel, help } = Astro.props;
+---
+
+<div>
+  <label for={id} class="label">
+    <span class="text-base label-text">{label}</span>
+  </label>
+  <select id={id} name={name} class="w-full select select-bordered">
+    {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
+    {
+      options.map((option) => (
+        <option value={option.value} selected={option.value === value}>
+          {option.label}
+        </option>
+      ))
+    }
+  </select>
+  {help && <p class="text-sm text-base-content/60 mt-1">{help}</p>}
+</div>

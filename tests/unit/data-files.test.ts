@@ -3,7 +3,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stringify } from "yaml";
-import { checkAcrossFiles, isDate, isJanCode, parseBreweryFile, todayInJapan, urlsOf } from "#/lib/data-files.ts";
+import { checkAcrossFiles, isDate, parseBreweryFile, todayInJapan, urlsOf } from "#/lib/data-files.ts";
+import { isJanCode } from "#/lib/field-rules.ts";
 
 const TODAY = "2026-12-28";
 const parse = (text: string, key = "mihon-brewing") => parseBreweryFile(key, text, { today: TODAY });

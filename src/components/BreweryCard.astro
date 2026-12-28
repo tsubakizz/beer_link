@@ -2,6 +2,7 @@
 // ブルワリーのカード（一覧に並べる）。
 import BreweryIcon from "#/components/BreweryIcon.astro";
 import type { BrewerySummary } from "#/lib/db/breweries.ts";
+import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { imageUrl } from "#/lib/runtime.ts";
 
 type Props = {
@@ -39,8 +40,9 @@ const description = brewery.shortDescription || brewery.description;
 
       {description && <p class="text-sm text-base-content/80 line-clamp-2">{description}</p>}
 
-      <div class="mt-2">
+      <div class="flex flex-wrap gap-2 mt-2">
         <span class="badge badge-secondary badge-sm">{brewery.beerCount} ビール</span>
+        {brewery.operatingStatus === "closed" && <span class="badge badge-neutral badge-sm">{OPERATING_STATUS_LABELS.closed}</span>}
       </div>
     </div>
   </div>

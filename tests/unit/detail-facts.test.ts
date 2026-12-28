@@ -1,0 +1,211 @@
+// 詳細ページに出す項目の組み立て（src/lib/detail-facts.ts）、構造化データ（src/lib/structured-data.ts）、
+// ファイルと管理画面で同じにする決まり（src/lib/field-rules.ts）。
+
+import { describe, expect, it } from "vitest";
+import { alternateNames, formatDay, snsLinks, sourceLinks } from "#/lib/detail-facts.ts";
+import { hasHost, isInJapan, SNS_HOSTS } from "#/lib/field-rules.ts";
+import { beerJsonLd, breweryJsonLd, type BeerJsonLdInput, type BreweryJsonLdInput } from "#/lib/structured-data.ts";
+
+describe("名前の別の書き方", () => {
+  it("読みと英語名を、書いた順に出す", () => {
+    expect(alternateNames("伊勢角屋麦酒", ["いせかどやびーる", "ISEKADO"])).toEqual(["いせかどやびーる", "ISEKADO"]);
+    expect(alternateNames("Brewlab.108", ["ぶるーらぼいちまるはち", null])).toEqual(["ぶるーらぼいちまるはち"]);
+    expect(alternateNames("見本", [null, undefined, ""])).toEqual([]);
+  });
+
+  it("名前と同じ読みのもの（かなの種類・大文字と小文字・記号の違いだけ）は、出さない", () => {
+    expect(alternateNames("ヤッホーブルーイング", ["やっほーぶるーいんぐ", "YO-HO BREWING"])).toEqual(["YO-HO BREWING"]);
+    expect(alternateNames("Brewlab.108", ["ぶるーらぼいちまるはち", "BREWLAB 108"])).toEqual(["ぶるーらぼいちまるはち"]);
+    // 読みと英語名が同じなら、1 つだけ
+    expect(alternateNames("見本", ["みほん", "ミホン"])).toEqual(["みほん"]);
+  });
+});
+
+describe("公式の SNS", () => {
+  it("URL のあるものだけを、X・Instagram・Facebook の順に出す", () => {
+    expect(snsLinks({ x: null, instagram: "https://www.instagram.com/mihon/", facebook: "https://www.facebook.com/mihon" })).toEqual([
+      { label: "Instagram", href: "https://www.instagram.com/mihon/" },
+      { label: "Facebook", href: "https://www.facebook.com/mihon" },
+    ]);
+    expect(snsLinks({ x: "https://twitter.com/mihon", instagram: null, facebook: null })).toEqual([{ label: "X", href: "https://twitter.com/mihon" }]);
+    expect(snsLinks({ x: null, instagram: null, facebook: null })).toEqual([]);
+  });
+
+  it("その SNS の URL でないもの、http(s) でないものは、出さない", () => {
+    expect(snsLinks({ x: "https://example.com/x.com/mihon", instagram: "javascript:alert(1)", facebook: "https://facebook.com.example.com/" })).toEqual([]);
+  });
+
+  it("ホストは、頭の www. を除いて比べる。読めない URL は false", () => {
+    expect(hasHost("https://www.x.com/a", SNS_HOSTS.x)).toBe(true);
+    expect(hasHost("https://mobile.x.com/a", SNS_HOSTS.x)).toBe(false);
+    expect(hasHost("x.com/a", SNS_HOSTS.x)).toBe(false);
+  });
+});
+
+describe("出典", () => {
+  it("リンクの文字は、URL から頭の https:// と終わりの / を除いたもの", () => {
+    expect(
+      sourceLinks([
+        { url: "https://example.com/about/", fetched: "2026-12-28", note: "所在地、創業の年" },
+        { url: "http://example.com/beers?page=2", fetched: "2026-12-27" },
+      ]),
+    ).toEqual([
+      { href: "https://example.com/about/", text: "example.com/about", note: "所在地、創業の年", fetched: "2026-12-28" },
+      { href: "http://example.com/beers?page=2", text: "example.com/beers?page=2", note: null, fetched: "2026-12-27" },
+    ]);
+  });
+
+  it("形の違うもの、リンクにできない URL は、飛ばす（ページを落とさない）", () => {
+    expect(sourceLinks(null)).toEqual([]);
+    expect(sourceLinks("https://example.com")).toEqual([]);
+    expect(sourceLinks({ url: "https://example.com", fetched: "2026-12-28" })).toEqual([]);
+    expect(
+      sourceLinks([null, "x", { url: "javascript:alert(1)", fetched: "2026-12-28" }, { url: "https://example.com/a" }, { url: 1, fetched: "2026-12-28" }]),
+    ).toEqual([]);
+    expect(sourceLinks([{ url: "https://example.com/a", fetched: "2026-12-28", note: 3 }])).toEqual([
+      { href: "https://example.com/a", text: "example.com/a", note: null, fetched: "2026-12-28" },
+    ]);
+  });
+
+  it("日付は、年月日で出す。その形でなければ、そのまま", () => {
+    expect(formatDay("2026-12-28")).toBe("2026年12月28日");
+    expect(formatDay("2026-01-05")).toBe("2026年1月5日");
+    expect(formatDay("2026/12/28")).toBe("2026/12/28");
+  });
+});
+
+describe("日本の範囲", () => {
+  it("緯度と経度を逆に書いたものを、見分けられる", () => {
+    expect(isInJapan(35.68, 139.76)).toBe(true);
+    expect(isInJapan(26.21, 127.68)).toBe(true);
+    expect(isInJapan(43.06, 141.35)).toBe(true);
+    expect(isInJapan(139.76, 35.68)).toBe(false);
+    expect(isInJapan(48.85, 2.35)).toBe(false);
+  });
+});
+
+describe("構造化データ：ブルワリー", () => {
+  const input: BreweryJsonLdInput = {
+    brewery: {
+      name: "見本ブルーイング",
+      nameKana: null,
+      nameEn: null,
+      address: null,
+      latitude: null,
+      longitude: null,
+      foundedYear: null,
+      websiteUrl: null,
+      xUrl: null,
+      instagramUrl: null,
+      facebookUrl: null,
+    },
+    prefectureName: null,
+    description: "見本の醸造所。",
+    url: "https://beer-link.com/breweries/1",
+    image: null,
+  };
+
+  it("値のない項目は、出さない", () => {
+    expect(breweryJsonLd(input)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Brewery",
+      name: "見本ブルーイング",
+      description: "見本の醸造所。",
+      url: "https://beer-link.com/breweries/1",
+    });
+  });
+
+  it("読みと英語名、創業の年、所在地、緯度と経度、公式サイトと SNS を出す", () => {
+    const data = breweryJsonLd({
+      ...input,
+      brewery: {
+        ...input.brewery,
+        nameKana: "みほんぶるーいんぐ",
+        nameEn: "Mihon Brewing",
+        address: "見本市見本町1-2-3",
+        latitude: 38.36,
+        longitude: 140.37,
+        foundedYear: 2018,
+        websiteUrl: "https://example.com",
+        xUrl: "https://x.com/mihon",
+        instagramUrl: "https://www.instagram.com/mihon/",
+        facebookUrl: null,
+      },
+      prefectureName: "山形県",
+      image: "https://r2.beer-link.com/breweries/admin/logo.png",
+    });
+    expect(data).toMatchObject({
+      alternateName: ["みほんぶるーいんぐ", "Mihon Brewing"],
+      foundingDate: "2018",
+      image: "https://r2.beer-link.com/breweries/admin/logo.png",
+      sameAs: ["https://example.com/", "https://x.com/mihon", "https://www.instagram.com/mihon/"],
+      address: { "@type": "PostalAddress", addressCountry: "JP", addressRegion: "山形県", streetAddress: "見本市見本町1-2-3" },
+      geo: { "@type": "GeoCoordinates", latitude: 38.36, longitude: 140.37 },
+    });
+  });
+
+  it("別の書き方が 1 つなら、並びにしない。名前と同じ読みは、出さない", () => {
+    expect(breweryJsonLd({ ...input, brewery: { ...input.brewery, nameEn: "Mihon Brewing" } }).alternateName).toBe("Mihon Brewing");
+    expect(breweryJsonLd({ ...input, brewery: { ...input.brewery, name: "ミホン", nameKana: "みほん" } })).not.toHaveProperty("alternateName");
+  });
+
+  it("リンクにできない URL は、sameAs に入れない。緯度と経度は、両方あるときだけ", () => {
+    const data = breweryJsonLd({
+      ...input,
+      brewery: { ...input.brewery, websiteUrl: "javascript:alert(1)", xUrl: "https://example.com/not-x", latitude: 38.36 },
+    });
+    expect(data).not.toHaveProperty("sameAs");
+    expect(data).not.toHaveProperty("geo");
+    expect(data).not.toHaveProperty("address");
+  });
+});
+
+describe("構造化データ：ビール", () => {
+  const input: BeerJsonLdInput = {
+    beer: { name: "見本のIPA", nameKana: null, nameEn: null, janCode: null },
+    brewery: { name: "見本ブルーイング", url: "https://beer-link.com/breweries/1" },
+    category: "IPA",
+    description: "見本のビール。",
+    url: "https://beer-link.com/beers/1",
+    image: null,
+    averageRating: null,
+    reviewCount: 0,
+  };
+
+  it("値のない項目は、出さない。スタイルがなければ、種類は「クラフトビール」", () => {
+    expect(beerJsonLd(input)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: "見本のIPA",
+      description: "見本のビール。",
+      url: "https://beer-link.com/beers/1",
+      category: "IPA",
+      brand: { "@type": "Brand", name: "見本ブルーイング", url: "https://beer-link.com/breweries/1" },
+    });
+    expect(beerJsonLd({ ...input, category: null }).category).toBe("クラフトビール");
+  });
+
+  it("レビューがあれば、評価の集計を出す", () => {
+    expect(beerJsonLd({ ...input, averageRating: 4.5, reviewCount: 2 }).aggregateRating).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.5,
+      reviewCount: 2,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+
+  it("JAN コードは、桁数に合う項目で出す。検査の桁が合わないものは、出さない", () => {
+    expect(beerJsonLd({ ...input, beer: { ...input.beer, janCode: "4901234567894" } })).toMatchObject({ gtin13: "4901234567894" });
+    expect(beerJsonLd({ ...input, beer: { ...input.beer, janCode: "49123456" } })).toMatchObject({ gtin8: "49123456" });
+    const wrong = beerJsonLd({ ...input, beer: { ...input.beer, janCode: "4901234567890" } });
+    expect(wrong).not.toHaveProperty("gtin13");
+    expect(wrong).not.toHaveProperty("gtin8");
+  });
+
+  it("読みと英語名、写真を出す", () => {
+    expect(
+      beerJsonLd({ ...input, beer: { ...input.beer, nameKana: "みほんのあいぴーえー", nameEn: "Mihon IPA" }, image: "https://r2.beer-link.com/beers/x.jpg" }),
+    ).toMatchObject({ alternateName: ["みほんのあいぴーえー", "Mihon IPA"], image: "https://r2.beer-link.com/beers/x.jpg" });
+  });
+});

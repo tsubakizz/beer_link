@@ -112,11 +112,15 @@ describe("ビールのフォーム", () => {
       ok: true,
       input: {
         name: "よなよなエール",
+        nameKana: null,
+        nameEn: null,
         breweryId: 3,
         styleId: 12,
         customStyleText: "フルーツエール",
         abv: 5.5,
         ibu: 41,
+        availability: null,
+        janCode: null,
         shortDescription: "短い",
         description: "1 行目\n2 行目",
         officialUrl: "https://example.com/beer",
@@ -168,6 +172,34 @@ describe("ビールのフォーム", () => {
     expect(parse({ description: "あ".repeat(DESCRIPTION_MAX) })).toMatchObject({ ok: true });
   });
 
+  it("読みは、ひらがなと「ー」だけ。英語名は 1 行", () => {
+    expect(parse({ name_kana: " よなよなえーる ", name_en: " Yona Yona Ale " })).toMatchObject({
+      ok: true,
+      input: { nameKana: "よなよなえーる", nameEn: "Yona Yona Ale" },
+    });
+    for (const kana of ["ヨナヨナエール", "よなよな えーる", "よなよなale", "よなよな108", "よなよな・えーる"]) {
+      expect(parse({ name_kana: kana }), kana).toMatchObject({ ok: false, error: expect.stringContaining("読みは、ひらがなと「ー」だけ") });
+    }
+    expect(parse({ name_kana: "あ".repeat(101) })).toEqual({ ok: false, error: "読みは100文字以内で入力してください" });
+    expect(parse({ name_en: "A".repeat(101) })).toEqual({ ok: false, error: "英語名は100文字以内で入力してください" });
+  });
+
+  it("提供の別は、決めた値だけ。空は「分からない」", () => {
+    for (const availability of ["regular", "seasonal", "limited", "discontinued"]) {
+      expect(parse({ availability }), availability).toMatchObject({ ok: true, input: { availability } });
+    }
+    expect(parse({ availability: "" })).toMatchObject({ ok: true, input: { availability: null } });
+    expect(parse({ availability: "定番" })).toEqual({ ok: false, error: "提供の別を選び直してください" });
+  });
+
+  it("JAN コードは、8 桁か 13 桁で、検査の桁まで合うものだけ", () => {
+    expect(parse({ jan_code: "4901234567894" })).toMatchObject({ ok: true, input: { janCode: "4901234567894" } });
+    expect(parse({ jan_code: "49123456" })).toMatchObject({ ok: true, input: { janCode: "49123456" } });
+    for (const jan of ["4901234567890", "490123456789", "49012345678940", "４９０１２３４５６７８９４", "4901234-567894"]) {
+      expect(parse({ jan_code: jan }), jan).toMatchObject({ ok: false, error: expect.stringContaining("JAN コード") });
+    }
+  });
+
   it("不備がいくつあっても、上の欄のものを 1 つ返す", () => {
     expect(parse({ name: "", brewery_id: "", abv: "abc" })).toEqual({ ok: false, error: "ビール名を入力してください" });
     expect(parse({ abv: "abc", official_url: "x" })).toMatchObject({ error: expect.stringContaining("ABV") });
@@ -207,7 +239,13 @@ describe("ビールのフォーム", () => {
       updatedAt: AT,
     };
     const values = beerFormValues(beer);
-    expect(values).toMatchObject({ breweryId: "3", styleId: "", abv: "4.5", ibu: "0", status: "rejected" });
+    expect(values).toMatchObject({ breweryId: "3", styleId: "", abv: "4.5", ibu: "0", status: "rejected", nameKana: "", availability: "", janCode: "" });
+    expect(beerFormValues({ ...beer, nameKana: "みほんのびーる", nameEn: "Sample Beer", availability: "seasonal", janCode: "49123456" })).toMatchObject({
+      nameKana: "みほんのびーる",
+      nameEn: "Sample Beer",
+      availability: "seasonal",
+      janCode: "49123456",
+    });
     const parsed = parseBeerForm(values);
     expect(parsed).toMatchObject({ ok: true, input: { name: beer.name, breweryId: 3, styleId: null, abv: 4.5, ibu: 0, description: beer.description, rakutenUrl: beer.rakutenUrl, status: "rejected" } });
   });
@@ -233,18 +271,28 @@ describe("ブルワリーのフォーム", () => {
     other_shop_url: "",
     status: "approved",
   };
-  const parse = (values: Record<string, string>) => parseBreweryForm(readBreweryFormValues(form({ ...filled, ...values })));
+  const parse = (values: Record<string, string>, hasLogo = false) => parseBreweryForm(readBreweryFormValues(form({ ...filled, ...values })), { hasLogo });
 
   it("名前のほかは任意", () => {
     expect(parse({})).toEqual({
       ok: true,
       input: {
         name: "見本ブルーイング",
+        nameKana: null,
+        nameEn: null,
         prefectureId: 13,
         address: "見本区1-2-3",
+        latitude: null,
+        longitude: null,
+        foundedYear: null,
+        operatingStatus: "open",
         websiteUrl: "https://example.com",
+        xUrl: null,
+        instagramUrl: null,
+        facebookUrl: null,
         shortDescription: null,
         description: null,
+        imagePermission: null,
         officialShopUrl: "https://example.com/shop",
         amazonUrl: null,
         rakutenUrl: null,
@@ -266,6 +314,59 @@ describe("ブルワリーのフォーム", () => {
       ok: false,
       error: "公式ショップ URLは、http:// か https:// で始まる URL を入力してください",
     });
+  });
+
+  it("読み・英語名・創業年・営業状況を読む", () => {
+    expect(parse({ name_kana: "みほんぶるーいんぐ", name_en: "Mihon Brewing", founded_year: "2018", operating_status: "closed" })).toMatchObject({
+      ok: true,
+      input: { nameKana: "みほんぶるーいんぐ", nameEn: "Mihon Brewing", foundedYear: 2018, operatingStatus: "closed" },
+    });
+    expect(parse({ name_kana: "ミホン" })).toMatchObject({ ok: false, error: expect.stringContaining("読みは、ひらがなと「ー」だけ") });
+    for (const year of ["999", "2101", "2018.5", "平成30"]) {
+      expect(parse({ founded_year: year }), year).toEqual({ ok: false, error: "創業年は、1000〜2100 の整数で入力してください" });
+    }
+    expect(parse({ operating_status: "休業" })).toEqual({ ok: false, error: "営業状況を選び直してください" });
+    // 欄が送られてこなければ、営業中
+    expect(parse({ operating_status: "" })).toMatchObject({ ok: true, input: { operatingStatus: "open" } });
+  });
+
+  it("緯度と経度は、両方か、両方なし。都道府県があるのに日本の外なら、断る", () => {
+    expect(parse({ latitude: "35.681236", longitude: "139.767125" })).toMatchObject({ ok: true, input: { latitude: 35.681236, longitude: 139.767125 } });
+    expect(parse({ latitude: "35.68" })).toEqual({ ok: false, error: "緯度と経度は、両方入力するか、両方空にしてください" });
+    expect(parse({ longitude: "139.76" })).toEqual({ ok: false, error: "緯度と経度は、両方入力するか、両方空にしてください" });
+    expect(parse({ latitude: "91", longitude: "139.76" })).toEqual({ ok: false, error: "緯度は、-90〜90 の数で入力してください" });
+    expect(parse({ latitude: "35.68", longitude: "181" })).toEqual({ ok: false, error: "経度は、-180〜180 の数で入力してください" });
+    expect(parse({ latitude: "abc", longitude: "139.76" })).toMatchObject({ ok: false, error: expect.stringContaining("緯度") });
+    // 逆に入れた
+    expect(parse({ latitude: "139.76", longitude: "35.68" })).toMatchObject({ ok: false, error: expect.stringContaining("緯度") });
+    expect(parse({ latitude: "48.85", longitude: "2.35" })).toMatchObject({ ok: false, error: expect.stringContaining("日本の範囲の外") });
+    // 都道府県のないブルワリー（海外）は、日本の外でもよい
+    expect(parse({ prefecture_id: "", latitude: "48.85", longitude: "2.35" })).toMatchObject({ ok: true, input: { latitude: 48.85, longitude: 2.35 } });
+  });
+
+  it("公式の SNS は、その SNS の URL だけ", () => {
+    expect(
+      parse({ x_url: "https://x.com/mihon", instagram_url: "https://www.instagram.com/mihon/", facebook_url: "https://www.facebook.com/mihon" }),
+    ).toMatchObject({
+      ok: true,
+      input: { xUrl: "https://x.com/mihon", instagramUrl: "https://www.instagram.com/mihon/", facebookUrl: "https://www.facebook.com/mihon" },
+    });
+    expect(parse({ x_url: "https://twitter.com/mihon" })).toMatchObject({ ok: true });
+    expect(parse({ x_url: "https://example.com/x.com/mihon" })).toEqual({ ok: false, error: "X の URLは、x.com か twitter.com の URL を入力してください" });
+    expect(parse({ instagram_url: "https://x.com/mihon" })).toEqual({ ok: false, error: "Instagram の URLは、instagram.com の URL を入力してください" });
+    expect(parse({ facebook_url: "https://facebook.com.example.com/mihon" })).toMatchObject({ ok: false, error: expect.stringContaining("Facebook の URL") });
+    expect(parse({ x_url: "javascript:alert(1)" })).toEqual({ ok: false, error: "X の URLは、http:// か https:// で始まる URL を入力してください" });
+  });
+
+  it("ロゴを載せるときは、許可の記録が要る", () => {
+    const needed = "ロゴを載せるときは、使う許可の記録（誰から、いつ、どの形で許可を得たか）を入力してください";
+    expect(parse({}, true)).toEqual({ ok: false, error: needed });
+    expect(parse({ image_permission: "  " }, true)).toEqual({ ok: false, error: needed });
+    expect(parse({ image_permission: " 2026-12-28、メールで許可 " }, true)).toMatchObject({ ok: true, input: { imagePermission: "2026-12-28、メールで許可" } });
+    // ロゴがなければ、記録はあってもなくてもよい
+    expect(parse({}, false)).toMatchObject({ ok: true, input: { imagePermission: null } });
+    expect(parse({ image_permission: "依頼中" }, false)).toMatchObject({ ok: true, input: { imagePermission: "依頼中" } });
+    expect(parse({ image_permission: "あ".repeat(501) }, true)).toEqual({ ok: false, error: "ロゴの許可の記録は500文字以内で入力してください" });
   });
 
   it("いまのブルワリーを、フォームの値にする", () => {
@@ -301,6 +402,26 @@ describe("ブルワリーのフォーム", () => {
       updatedAt: AT,
     };
     expect(breweryFormValues(brewery)).toEqual({ ...EMPTY_BREWERY_FORM, name: "見本ブルーイング", shortDescription: "短い", websiteUrl: "https://example.com", status: "pending" });
+    expect(
+      breweryFormValues({
+        ...brewery,
+        nameKana: "みほんぶるーいんぐ",
+        latitude: 35.681236,
+        longitude: 139.767125,
+        foundedYear: 2018,
+        operatingStatus: "closed",
+        xUrl: "https://x.com/mihon",
+        imagePermission: "メールで許可",
+      }),
+    ).toMatchObject({
+      nameKana: "みほんぶるーいんぐ",
+      latitude: "35.681236",
+      longitude: "139.767125",
+      foundedYear: "2018",
+      operatingStatus: "closed",
+      xUrl: "https://x.com/mihon",
+      imagePermission: "メールで許可",
+    });
   });
 });
 

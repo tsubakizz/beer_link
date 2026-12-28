@@ -32,13 +32,24 @@ export const SAMPLE_STYLE = { id: 1, name: "見本IPA", otherName: "見本イン
 /** 酸味が 5 のスタイル（絞り込みのテストに使う） */
 export const SAMPLE_SOUR_STYLE = { id: 2, name: "見本ランビック" } as const;
 
-/** 中身のそろったビール（スタイル・度数・IBU・購入先・レビュー 2 件がある）。苦味は強め、度数は普通 */
-export const SAMPLE_BEER = { id: 1, name: "見本のIPA", reviewCount: 2, averageRating: "4.5" } as const;
+/**
+ * 中身のそろったビール（スタイル・度数・IBU・購入先・レビュー 2 件がある）。苦味は強め、度数は普通。
+ * 集めたデータから入ったものの見本でもある（読み、英語名、提供の別＝定番、JAN コード、出典、確かめた日がある）
+ */
+export const SAMPLE_BEER = {
+  id: 1,
+  name: "見本のIPA",
+  reviewCount: 2,
+  averageRating: "4.5",
+  nameKana: "みほんのあいぴーえー",
+  nameEn: "Mihon IPA",
+  janCode: "4901234567894",
+} as const;
 
-/** 苦味も度数も弱めのビール。レビューはない */
+/** 苦味も度数も弱めのビール。レビューはない。提供の別は「季節」 */
 export const SAMPLE_LIGHT_BEER = { id: 2, name: "見本のライトラガー" } as const;
 
-/** スタイルが「その他」のビール（スタイルの名前を自分で書いたもの）。所在地のないブルワリーのもの */
+/** スタイルが「その他」のビール（スタイルの名前を自分で書いたもの）。所在地のない、閉業したブルワリーのもの。提供の別は「終売」 */
 export const SAMPLE_OTHER_STYLE_BEER = { id: 3, name: "見本のフルーツエール", customStyleText: "見本フルーツエール" } as const;
 
 /** 見本のビールの数（公開のもの）。ほかに、申請中のものと、申請中のブルワリーのものが 1 つずつある */
@@ -47,8 +58,34 @@ export const SAMPLE_BEER_COUNT = 3;
 /** レビューを書いた会員 */
 export const SAMPLE_USER = { id: "sample-user-1", displayName: "見本の会員" } as const;
 
-/** ビールが 2 つあり、Web サイトだけを持つブルワリー（購入の枠は出ない） */
-export const SAMPLE_BREWERY = { id: 1, name: "見本ブルワリー", prefectureId: 13, prefectureName: "東京都", beerCount: 2 } as const;
+/**
+ * ビールが 2 つあり、Web サイトだけを持つブルワリー（購入の枠は出ない）。
+ * 集めたデータから入ったものの見本でもある（読み、英語名、創業の年、公式の SNS、出典、確かめた日がある）
+ */
+export const SAMPLE_BREWERY = {
+  id: 1,
+  name: "見本ブルワリー",
+  prefectureId: 13,
+  prefectureName: "東京都",
+  beerCount: 2,
+  nameKana: "みほんぶるわりー",
+  nameEn: "Mihon Brewery",
+  foundedYear: 2018,
+  importKey: "mihon-brewery",
+} as const;
+
+/** 見本の出典（ブルワリーとビールに、同じものを付けてある）と、確かめた日 */
+export const SAMPLE_SOURCE = { url: "https://brewery.example.com/about", fetched: "2026-12-01", note: "所在地、創業の年" } as const;
+const SAMPLE_VERIFIED_ON = "2026-12-02";
+
+/** 上の出典と日付が、画面に出るときの形（リンクの文字、見た日、確かめた日） */
+export const SAMPLE_SOURCE_SHOWN = { text: "brewery.example.com/about", fetched: "2026年12月1日", verified: "2026年12月2日" } as const;
+
+/** 見本のブルワリーの、公式の SNS */
+export const SAMPLE_BREWERY_SNS = { x: "https://x.com/mihon_brewery", instagram: "https://www.instagram.com/mihon_brewery/" } as const;
+
+/** 閉業したブルワリー（所在地もない）。「その他」のスタイルのビールが 1 つある */
+export const SAMPLE_CLOSED_BREWERY = { id: 3, name: "見本の所在地なし醸造" } as const;
 
 /** ビールがなく、公式ショップと Amazon を持つブルワリー */
 export const SAMPLE_SHOP_BREWERY = { id: 2, name: "見本ショップ醸造", prefectureId: 1, prefectureName: "北海道" } as const;
@@ -229,6 +266,14 @@ export function sampleStatements(): Array<Statement> {
       officialShopUrl: null,
       amazonUrl: null,
       status: "approved" as const,
+      nameKana: SAMPLE_BREWERY.nameKana,
+      nameEn: SAMPLE_BREWERY.nameEn,
+      foundedYear: SAMPLE_BREWERY.foundedYear,
+      xUrl: SAMPLE_BREWERY_SNS.x,
+      instagramUrl: SAMPLE_BREWERY_SNS.instagram,
+      importKey: SAMPLE_BREWERY.importKey,
+      sources: [{ ...SAMPLE_SOURCE }],
+      verifiedOn: SAMPLE_VERIFIED_ON,
     },
     {
       id: SAMPLE_SHOP_BREWERY.id,
@@ -243,8 +288,8 @@ export function sampleStatements(): Array<Statement> {
       status: "approved" as const,
     },
     {
-      id: 3,
-      name: "見本の所在地なし醸造",
+      id: SAMPLE_CLOSED_BREWERY.id,
+      name: SAMPLE_CLOSED_BREWERY.name,
       shortDescription: null,
       description: null,
       prefectureId: null,
@@ -253,6 +298,7 @@ export function sampleStatements(): Array<Statement> {
       officialShopUrl: null,
       amazonUrl: null,
       status: "approved" as const,
+      operatingStatus: "closed" as const,
     },
     {
       id: 4,
@@ -292,6 +338,13 @@ export function sampleStatements(): Array<Statement> {
       officialUrl: "https://brewery.example.com/beers/ipa",
       rakutenUrl: "https://item.rakuten.co.jp/example/ipa",
       status: "approved" as const,
+      nameKana: SAMPLE_BEER.nameKana,
+      nameEn: SAMPLE_BEER.nameEn,
+      availability: "regular" as const,
+      janCode: SAMPLE_BEER.janCode,
+      importKey: `${SAMPLE_BREWERY.importKey}/ipa`,
+      sources: [{ ...SAMPLE_SOURCE }],
+      verifiedOn: SAMPLE_VERIFIED_ON,
     },
     {
       id: SAMPLE_LIGHT_BEER.id,
@@ -306,6 +359,7 @@ export function sampleStatements(): Array<Statement> {
       officialUrl: null,
       rakutenUrl: null,
       status: "approved" as const,
+      availability: "seasonal" as const,
     },
     {
       id: SAMPLE_OTHER_STYLE_BEER.id,
@@ -320,6 +374,7 @@ export function sampleStatements(): Array<Statement> {
       officialUrl: null,
       rakutenUrl: null,
       status: "approved" as const,
+      availability: "discontinued" as const,
     },
     {
       id: 4,

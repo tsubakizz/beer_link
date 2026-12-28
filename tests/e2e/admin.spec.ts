@@ -4,7 +4,17 @@
 
 import { expect, test, type Page } from "@playwright/test";
 import { login, memberEmail } from "#tests/e2e/helpers.ts";
-import { SAMPLE_BEER, SAMPLE_BREWERY, SAMPLE_BREWERY_COUNT, SAMPLE_STYLE, SAMPLE_STYLE_COUNT } from "#tests/fixtures/sample-data.ts";
+import {
+  SAMPLE_BEER,
+  SAMPLE_BREWERY,
+  SAMPLE_BREWERY_COUNT,
+  SAMPLE_BREWERY_SNS,
+  SAMPLE_LIGHT_BEER,
+  SAMPLE_SOURCE,
+  SAMPLE_SOURCE_SHOWN,
+  SAMPLE_STYLE,
+  SAMPLE_STYLE_COUNT,
+} from "#tests/fixtures/sample-data.ts";
 
 /** 中身の先頭だけが JPEG のファイル（サーバーは、先頭で種類を決める） */
 const JPEG = { name: "写真.jpg", mimeType: "image/jpeg", buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]) };
@@ -204,6 +214,112 @@ test("会員が申請したブルワリーは、未確認の一覧に出る。�
   await expect(mine).toHaveCount(0);
   await page.goto("/breweries");
   await expect(page.getByTestId("total-count")).toHaveText(`全${SAMPLE_BREWERY_COUNT}件`);
+});
+
+test("ブルワリーに、読み・創業年・営業状況・公式の SNS を入れられる。ロゴは、許可の記録がなければ載せられない", async ({ page, request }, testInfo) => {
+  const name = `管理の醸造所 ${testInfo.project.name}`;
+  const permission = "2026-12-28 に、見本の担当者からメールで許可";
+  const logoError = "ロゴを載せるときは、使う許可の記録（誰から、いつ、どの形で許可を得たか）を入力してください";
+  const adminList = `/admin/breweries?q=${encodeURIComponent(name)}`;
+  const row = rowOf(page, name);
+  await page.goto("/admin/breweries");
+  await page.getByRole("link", { name: "新規作成" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ブルワリーを新規作成");
+  await page.getByLabel("ブルワリー名 *").fill(name);
+  await page.getByLabel("読み").fill("かんりのじょうぞうしょ");
+  await page.getByLabel("英語名").fill("Kanri Brewing");
+  await page.getByLabel("創業年").fill("2020");
+  // 営業状況は、はじめは「営業中」
+  await expect(page.getByLabel("営業状況")).toHaveValue("open");
+  await page.getByLabel("営業状況").selectOption({ label: "閉業" });
+  await page.getByLabel("X の URL").fill("https://x.com/kanri_brewing");
+
+  // 許可の記録を書かずにロゴを載せようとすると、断る。入力は残る
+  await page.getByLabel("画像を選ぶ").setInputFiles(JPEG);
+  await page.getByRole("button", { name: "作成" }).click();
+  await expect(page.getByRole("alert")).toHaveText(logoError);
+  await expect(page.getByLabel("読み")).toHaveValue("かんりのじょうぞうしょ");
+  await expect(page.getByLabel("営業状況")).toHaveValue("closed");
+  await page.getByLabel("ロゴの許可の記録").fill(permission);
+  await page.getByLabel("画像を選ぶ").setInputFiles(JPEG);
+  await page.getByRole("button", { name: "作成" }).click();
+  await expect(page).toHaveURL(/\/admin\/breweries$/);
+  await expect(row).toContainText("確認済み");
+
+  // 公開のページに、入れたものが出る。許可の記録は、公開のページに出さない
+  await page.goto(`/breweries?q=${encodeURIComponent(name)}`);
+  await expect(page.getByTestId("total-count")).toHaveText("全1件");
+  const card = page.locator("main").getByRole("link", { name });
+  await expect(card).toContainText("閉業");
+  await card.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.getByTestId("alternate-names")).toHaveText("かんりのじょうぞうしょ ／ Kanri Brewing");
+  await expect(page.getByTestId("operating-status")).toContainText("閉業");
+  await expect(page.getByRole("main")).toContainText("2020年");
+  await expect(page.getByTestId("sns-links").getByRole("link")).toHaveText(["X"]);
+  await expect(page.getByRole("main")).not.toContainText("メールで許可");
+  // 管理画面から足したものには、出典の枠は出ない
+  await expect(page.getByTestId("sources")).toHaveCount(0);
+
+  // 編集に、入れたものがそのまま入っている。取り込みの記録は、ない
+  await page.goto(adminList);
+  await row.getByRole("link", { name: "編集" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ブルワリーを編集");
+  await expect(page.getByLabel("読み")).toHaveValue("かんりのじょうぞうしょ");
+  await expect(page.getByLabel("英語名")).toHaveValue("Kanri Brewing");
+  await expect(page.getByLabel("創業年")).toHaveValue("2020");
+  await expect(page.getByLabel("営業状況")).toHaveValue("closed");
+  await expect(page.getByLabel("X の URL")).toHaveValue("https://x.com/kanri_brewing");
+  await expect(page.getByLabel("ロゴの許可の記録")).toHaveValue(permission);
+  await expect(page.getByTestId("import-record")).toHaveCount(0);
+  const imageUrl = (await page.getByAltText("いまの画像").getAttribute("src")) ?? "";
+  expect(imageUrl).toMatch(/^\/media\/breweries\/admin\/[0-9a-f-]{36}\.jpg$/);
+
+  // ロゴが付いたままでは、許可の記録を空にできない。ロゴを外せば、空にできる（画像も消える）
+  await page.getByLabel("ロゴの許可の記録").fill("");
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText(logoError);
+  await page.getByLabel("この画像を外す").check();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/breweries$/);
+  expect((await request.get(imageUrl, { maxRedirects: 0 })).status()).toBe(302);
+
+  // 消す
+  await page.goto(adminList);
+  await deleteRow(page, name);
+  await expect(page.getByText("該当するブルワリーがありません")).toBeVisible();
+  await page.goto("/breweries");
+  await expect(page.getByTestId("total-count")).toHaveText(`全${SAMPLE_BREWERY_COUNT}件`);
+});
+
+test("取り込みで入ったものの編集には、取り込みの記録が出る。集めたデータの欄に、入っている値が出る", async ({ page }) => {
+  await page.goto(`/admin/breweries/${SAMPLE_BREWERY.id}/edit`);
+  const record = page.getByTestId("import-record");
+  await expect(record).toContainText(`data/breweries/${SAMPLE_BREWERY.importKey}.yaml`);
+  await expect(record).toContainText(SAMPLE_SOURCE_SHOWN.verified);
+  await expect(record.getByRole("link", { name: SAMPLE_SOURCE_SHOWN.text })).toHaveAttribute("href", SAMPLE_SOURCE.url);
+  await expect(record).toContainText("ここでは直せません");
+  await expect(page.getByLabel("読み")).toHaveValue(SAMPLE_BREWERY.nameKana);
+  await expect(page.getByLabel("英語名")).toHaveValue(SAMPLE_BREWERY.nameEn);
+  await expect(page.getByLabel("創業年")).toHaveValue(String(SAMPLE_BREWERY.foundedYear));
+  await expect(page.getByLabel("営業状況")).toHaveValue("open");
+  await expect(page.getByLabel("Instagram の URL")).toHaveValue(SAMPLE_BREWERY_SNS.instagram);
+
+  // ビールの記録には、ファイルの中の key も出る
+  await page.goto(`/admin/beers/${SAMPLE_BEER.id}/edit`);
+  await expect(record).toContainText(`data/breweries/${SAMPLE_BREWERY.importKey}.yaml`);
+  await expect(record).toContainText("key: ipa");
+  await expect(page.getByLabel("読み")).toHaveValue(SAMPLE_BEER.nameKana);
+  await expect(page.getByLabel("英語名")).toHaveValue(SAMPLE_BEER.nameEn);
+  await expect(page.getByLabel("提供の別")).toHaveValue("regular");
+  await expect(page.getByLabel("JAN コード")).toHaveValue(SAMPLE_BEER.janCode);
+
+  // 取り込みの記録のないものには、枠を出さない
+  await page.goto(`/admin/beers/${SAMPLE_LIGHT_BEER.id}/edit`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("ビールを編集");
+  await expect(record).toHaveCount(0);
+  await expect(page.getByLabel("提供の別")).toHaveValue("seasonal");
+  await expect(page.getByLabel("JAN コード")).toHaveValue("");
 });
 
 test("申請されたスタイルは、一覧の「確認」で、確認済みにできる。別名を足すと、別名でも探せる", async ({ page }, testInfo) => {

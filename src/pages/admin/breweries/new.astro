@@ -3,7 +3,7 @@
 import { env } from "cloudflare:workers";
 import BreweryForm from "#/components/admin/BreweryForm.astro";
 import AdminLayout from "#/layouts/AdminLayout.astro";
-import { saveWithImage } from "#/lib/admin-actions.ts";
+import { saveWithImage, willHaveImage } from "#/lib/admin-actions.ts";
 import { EMPTY_BREWERY_FORM, parseBreweryForm, readBreweryFormValues } from "#/lib/admin-forms.ts";
 import { createAdminBrewery } from "#/lib/db/admin-breweries.ts";
 import { listPrefectures } from "#/lib/db/prefectures.ts";
@@ -17,7 +17,7 @@ let error: string | null = null;
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   values = readBreweryFormValues(form);
-  const parsed = parseBreweryForm(values);
+  const parsed = parseBreweryForm(values, { hasLogo: willHaveImage(form, null) });
   const result = parsed.ok
     ? await saveWithImage(form, env.MEDIA, "breweries", null, (imageKey) => createAdminBrewery(database, parsed.input, imageKey ?? null))
     : parsed;

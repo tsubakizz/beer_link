@@ -2,14 +2,18 @@
 // 管理画面の、ブルワリーのフォーム（新規作成・編集）。欄と文言は旧版（BreweryForm.tsx）と同じ。
 // 旧版との違い：公式ショップの欄と、状態の欄を足した。画像の参照元 URL の欄は外した
 // （ロゴは、公式サイトから取ってこない。使ってよいと確かめたものだけを上げる。プランの §7）。
+// 集めたデータ（data/）と同じ項目も足した：読み、英語名、創業年、営業状況（営業中・閉業）、緯度と経度、公式の SNS。ロゴには、許可の記録の欄。
+// 営業の欄の見出しは「営業状況」（下の「状態」＝確認済みかどうか、と取り違えないように）。
 import Field from "#/components/admin/Field.astro";
 import FormActions from "#/components/admin/FormActions.astro";
+import SelectField from "#/components/admin/SelectField.astro";
 import StatusFieldset from "#/components/admin/StatusFieldset.astro";
 import ImageField from "#/components/ImageField.astro";
-import { ADDRESS_MAX, type BreweryFormValues } from "#/lib/admin-forms.ts";
+import { ADDRESS_MAX, FOUNDED_YEAR_SPEC, IMAGE_PERMISSION_MAX, type BreweryFormValues } from "#/lib/admin-forms.ts";
 import type { Submitter } from "#/lib/db/admin.ts";
 import type { Prefecture } from "#/lib/db/schema/prefectures.ts";
-import { SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { OPERATING_STATUSES, SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 
 type Props = {
@@ -28,6 +32,7 @@ type Props = {
 
 const { action, values, error, prefectures, submitLabel, currentImageKey, submitter, pending } = Astro.props;
 const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを入力";
+const operatingStatusOptions = OPERATING_STATUSES.map((status) => ({ value: status, label: OPERATING_STATUS_LABELS[status] }));
 ---
 
 <form method="post" action={action} enctype="multipart/form-data" class="space-y-6 max-w-3xl">
@@ -52,7 +57,43 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
         maxlength={SUBMIT_NAME_MAX}
         required
       />
+      <Field
+        id="brewery-name-kana"
+        name="name_kana"
+        label="読み"
+        value={values.nameKana}
+        maxlength={SUBMIT_NAME_MAX}
+        placeholder="例: よなよなえーるじょうぞうじょ"
+        help="ひらがなと「ー」だけ。一覧の並びと、かなでの検索に使います"
+      />
+      <Field id="brewery-name-en" name="name_en" label="英語名" value={values.nameEn} maxlength={SUBMIT_NAME_MAX} placeholder="例: Yona Yona Ale Brewery" />
+      <Field
+        id="brewery-founded-year"
+        name="founded_year"
+        type="number"
+        label="創業年"
+        value={values.foundedYear}
+        min={FOUNDED_YEAR_SPEC.min}
+        max={FOUNDED_YEAR_SPEC.max}
+        step="1"
+        placeholder="2018"
+        help="西暦"
+      />
+      <SelectField
+        id="brewery-operating-status"
+        name="operating_status"
+        label="営業状況"
+        value={values.operatingStatus}
+        options={operatingStatusOptions}
+        help="閉業したブルワリーも、消さずに「閉業」として残します"
+      />
+    </div>
+  </fieldset>
 
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">所在地</legend>
+
+    <div class="space-y-4">
       <div>
         <label for="brewery-prefecture" class="label">
           <span class="text-base label-text">都道府県</span>
@@ -78,6 +119,18 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
         placeholder="渋谷区恵比寿南1-1-1"
         help="都道府県は上で選択してください。表示時に自動で結合されます。"
       />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Field id="brewery-latitude" name="latitude" type="number" label="緯度" value={values.latitude} min={-90} max={90} step="any" placeholder="35.6812" />
+        <Field id="brewery-longitude" name="longitude" type="number" label="経度" value={values.longitude} min={-180} max={180} step="any" placeholder="139.7671" />
+      </div>
+      <p class="text-sm text-base-content/60">緯度と経度は、公式が示している場所だけ。両方入力するか、両方空にしてください。</p>
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">Web サイトと SNS</legend>
+
+    <div class="space-y-4">
       <Field
         id="brewery-website-url"
         name="website_url"
@@ -86,6 +139,23 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
         value={values.websiteUrl}
         placeholder="https://..."
         help="詳細ページに「Website」として表示されます"
+      />
+      <Field id="brewery-x-url" name="x_url" type="url" label="X の URL" value={values.xUrl} placeholder="https://x.com/..." />
+      <Field
+        id="brewery-instagram-url"
+        name="instagram_url"
+        type="url"
+        label="Instagram の URL"
+        value={values.instagramUrl}
+        placeholder="https://www.instagram.com/..."
+      />
+      <Field
+        id="brewery-facebook-url"
+        name="facebook_url"
+        type="url"
+        label="Facebook の URL"
+        value={values.facebookUrl}
+        placeholder="https://www.facebook.com/..."
       />
     </div>
   </fieldset>
@@ -113,6 +183,15 @@ const AFFILIATE_HELP = "アフィリエイトリンクを含む完全なURLを�
     <div class="space-y-4">
       <ImageField name="image" currentKey={currentImageKey} removeName="remove_image" />
       <p class="text-sm text-base-content/60">ロゴは、公式サイトから取らず、使ってよいと確かめたものだけを上げてください。</p>
+      <Field
+        id="brewery-image-permission"
+        name="image_permission"
+        label="ロゴの許可の記録"
+        value={values.imagePermission}
+        maxlength={IMAGE_PERMISSION_MAX}
+        placeholder="例: 2026-12-28 に、お問い合わせフォームから依頼。◯◯さんからメールで許可（サイトへの掲載のみ）"
+        help="ロゴを載せるときは、必ず書いてください（誰から、いつ、どの形で許可を得たか）。公開のページには出ません"
+      />
     </div>
   </fieldset>
 

@@ -28,7 +28,11 @@ function selectable(table: typeof breweries | typeof beerStyles, userId: string)
 /** ビールの申請のフォームに出す、ブルワリーとスタイル。名前の順。「その他」のスタイルは最後 */
 export async function listSubmitOptions(db: Db, userId: string): Promise<SubmitOptions> {
   const [breweryRows, styleRows] = await Promise.all([
-    db.select({ id: breweries.id, name: breweries.name, status: breweries.status }).from(breweries).where(selectable(breweries, userId)).orderBy(asc(breweries.id)),
+    db
+      .select({ id: breweries.id, name: breweries.name, nameKana: breweries.nameKana, status: breweries.status })
+      .from(breweries)
+      .where(selectable(breweries, userId))
+      .orderBy(asc(breweries.id)),
     db.select({ id: beerStyles.id, name: beerStyles.name, status: beerStyles.status }).from(beerStyles).where(selectable(beerStyles, userId)).orderBy(asc(beerStyles.id)),
   ]);
   const option = (row: { id: number; name: string; status: string }): SubmitOption => ({ id: row.id, name: row.name, pending: row.status === "pending" });

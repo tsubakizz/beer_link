@@ -2,7 +2,7 @@
 // 例に使っている名前は、本番にあるスタイル・ブルワリー・ビールの名前。本番（旧版）の並びと比べて確かめたもの（2026-12-28）。
 
 import { describe, expect, it } from "vitest";
-import { inOrderOf, pageIds, similarityKey, sortByName } from "#/lib/name-order.ts";
+import { inOrderOf, kanaToHiragana, kanaToKatakana, pageIds, similarityKey, sortByName, sortKey } from "#/lib/name-order.ts";
 
 const namesOf = (rows: Array<{ name: string }>): Array<string> => rows.map((row) => row.name);
 
@@ -175,5 +175,65 @@ describe("似た名前を見つけるキー", () => {
     expect(similar("ハート", "バード")).toBe(false);
     expect(similar("IPA no.1", "IPA no.2")).toBe(false);
     expect(similar("ペールエール", "ペールエールズ")).toBe(false);
+  });
+});
+
+describe("読みのある名前", () => {
+  const names = (rows: Array<{ name: string; nameKana?: string | null }>) => sortByName(rows).map((row) => row.name);
+
+  it("読みがあれば、読みで並べる（漢字の名前が、かなの所に来る）。読みのない漢字の名前は、最後のまま", () => {
+    expect(
+      names([
+        { name: "やま醸造" },
+        { name: "伊勢角屋麦酒", nameKana: "いせかどやびーる" },
+        { name: "麦雑穀工房", nameKana: null },
+        { name: "うみ醸造" },
+        { name: "箕面ビール", nameKana: "みのおびーる" },
+      ]),
+    ).toEqual(["伊勢角屋麦酒", "うみ醸造", "箕面ビール", "やま醸造", "麦雑穀工房"]);
+  });
+
+  it("英数字で始まる名前は、読みがあっても、名前のまま並べる（見えている字の所に来る）", () => {
+    expect(
+      names([
+        { name: "ぶどう園ビール" },
+        { name: "Brewlab.108", nameKana: "ぶるーらぼいちまるはち" },
+        { name: "あかビール" },
+        { name: "#006 KOJI【こうじ】", nameKana: "こうじ" },
+        { name: "ＣＯＥＤＯ 瑠璃", nameKana: "こえどるり" },
+      ]),
+    ).toEqual(["#006 KOJI【こうじ】", "Brewlab.108", "ＣＯＥＤＯ 瑠璃", "あかビール", "ぶどう園ビール"]);
+  });
+
+  it("読みの中の長音と濁点も、名前と同じ決まりで読む", () => {
+    expect(
+      names([
+        { name: "王", nameKana: "おう" },
+        { name: "大", nameKana: "おお" },
+        { name: "オートミール" },
+        { name: "尾", nameKana: "お" },
+      ]),
+    ).toEqual(["尾", "王", "大", "オートミール"]);
+    // 読みが同じなら、もとの名前の文字コードの順
+    expect(sortKey("神", "かみ") < sortKey("紙", "かみ")).toBe(true);
+    expect(sortKey("紙", "かみ") < sortKey("髪", "かみ")).toBe(true);
+  });
+
+  it("読みが空なら、ないのと同じ", () => {
+    expect(sortKey("伊勢", "")).toBe(sortKey("伊勢"));
+    expect(sortKey("伊勢", null)).toBe(sortKey("伊勢"));
+  });
+});
+
+describe("かなの種類をそろえる", () => {
+  it("カタカナを、ひらがなにする。ほかの字は、そのまま", () => {
+    expect(kanaToHiragana("ブルーラボ 108 エール")).toBe("ぶるーらぼ 108 えーる");
+    expect(kanaToHiragana("ヴァイツェン")).toBe("ゔぁいつぇん");
+    expect(kanaToHiragana("伊勢角屋 ISEKADO")).toBe("伊勢角屋 ISEKADO");
+  });
+
+  it("ひらがなを、カタカナにする。ほかの字は、そのまま", () => {
+    expect(kanaToKatakana("ぺーるえーる")).toBe("ペールエール");
+    expect(kanaToKatakana("ゔぁいつぇん 春 IPA")).toBe("ヴァイツェン 春 IPA");
   });
 });

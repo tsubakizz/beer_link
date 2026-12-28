@@ -1,17 +1,21 @@
 ---
-// ブルワリーの詳細：紹介、所在地、Web サイト、製造ビール、購入先。
+// ブルワリーの詳細：紹介、所在地、創業の年、Web サイトと公式の SNS、製造ビール、購入先、出典。
 import BeerCard from "#/components/BeerCard.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import BreweryIcon from "#/components/BreweryIcon.astro";
 import JsonLd from "#/components/JsonLd.astro";
 import ShopLinks from "#/components/ShopLinks.astro";
+import Sources from "#/components/Sources.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { breweryPrefecturePath } from "#/lib/brewery-filters.ts";
 import { getBreweryDetail } from "#/lib/db/breweries.ts";
+import { alternateNames, snsLinks } from "#/lib/detail-facts.ts";
 import { externalUrl, shopLinks } from "#/lib/external-url.ts";
+import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { positiveId } from "#/lib/query.ts";
 import { db, imageUrl } from "#/lib/runtime.ts";
 import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
+import { breweryJsonLd } from "#/lib/structured-data.ts";
 
 const id = positiveId(Astro.params.id);
 const detail = id === null ? null : await getBreweryDetail(db(), id);
@@ -27,6 +31,10 @@ const description =
   brewery.description ||
   `${brewery.name}の詳細情報と製造しているビール一覧。${SITE_NAME}でクラフトビール醸造所の情報をチェック。`;
 const websiteUrl = externalUrl(brewery.websiteUrl);
+// 名前の下に出す、読みと、英語での名前（名前と同じ読みのものは出さない）
+const otherNames = alternateNames(brewery.name, [brewery.nameKana, brewery.nameEn]);
+const sns = snsLinks({ x: brewery.xUrl, instagram: brewery.instagramUrl, facebook: brewery.facebookUrl });
+const closed = brewery.operatingStatus === "closed";
 
 // 公式のボタンは、公式ショップを指す。Web サイトしかないブルワリーには、購入の枠を出さない
 const shops = shopLinks([
@@ -36,25 +44,13 @@ const shops = shopLinks([
   { label: "その他", url: brewery.otherShopUrl },
 ]);
 
-const structured = {
-  "@context": "https://schema.org",
-  "@type": "Brewery",
-  name: brewery.name,
+const structured = breweryJsonLd({
+  brewery,
+  prefectureName: prefecture?.name ?? null,
   description,
   url: absoluteUrl(path),
-  ...(websiteUrl ? { sameAs: [websiteUrl] } : {}),
-  ...(brewery.imageKey ? { image: new URL(imageUrl(brewery.imageKey), absoluteUrl("/")).toString() } : {}),
-  ...(prefecture
-    ? {
-        address: {
-          "@type": "PostalAddress",
-          addressCountry: "JP",
-          addressRegion: prefecture.name,
-          ...(brewery.address ? { streetAddress: brewery.address } : {}),
-        },
-      }
-    : {}),
-};
+  image: brewery.imageKey ? new URL(imageUrl(brewery.imageKey), absoluteUrl("/")).toString() : null,
+});
 ---
 
 <BaseLayout
@@ -91,6 +87,23 @@ const structured = {
         <h1 class="text-4xl font-bold mb-4">{brewery.name}</h1>
 
         {
+          otherNames.length > 0 && (
+            <p class="text-sm text-base-content/60 -mt-2 mb-4" data-testid="alternate-names">
+              {otherNames.join(" ／ ")}
+            </p>
+          )
+        }
+
+        {
+          closed && (
+            <p class="mb-4" data-testid="operating-status">
+              <span class="badge badge-neutral">{OPERATING_STATUS_LABELS.closed}</span>
+              <span class="text-sm text-base-content/60 ml-2">このブルワリーは、営業を終えています。</span>
+            </p>
+          )
+        }
+
+        {
           prefecture && (
             <p class="text-lg text-base-content/60 mb-4">
               📍{" "}
@@ -116,12 +129,34 @@ const structured = {
             )
           }
           {
+            brewery.foundedYear !== null && (
+              <div class="flex items-start gap-2">
+                <span class="font-medium min-w-20">創業:</span>
+                <span class="text-base-content/80">{brewery.foundedYear}年</span>
+              </div>
+            )
+          }
+          {
             websiteUrl && (
               <div class="flex items-start gap-2">
                 <span class="font-medium min-w-20 shrink-0">Website:</span>
                 <a href={websiteUrl} target="_blank" rel="noopener noreferrer" class="link link-primary break-all">
                   {brewery.websiteUrl}
                 </a>
+              </div>
+            )
+          }
+          {
+            sns.length > 0 && (
+              <div class="flex items-start gap-2" data-testid="sns-links">
+                <span class="font-medium min-w-20 shrink-0">SNS:</span>
+                <span class="flex flex-wrap gap-x-4 gap-y-1">
+                  {sns.map((link) => (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" class="link link-primary">
+                      {link.label}
+                    </a>
+                  ))}
+                </span>
               </div>
             )
           }
@@ -182,5 +217,7 @@ const structured = {
     </div>
 
     <ShopLinks heading="このブルワリーのビールを購入" links={shops} />
+
+    <Sources sources={brewery.sources} verifiedOn={brewery.verifiedOn} />
   </div>
 </BaseLayout>

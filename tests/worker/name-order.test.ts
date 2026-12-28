@@ -220,3 +220,74 @@ describe("ページ送り", () => {
     expect((await listBreweries(db, { q: null, prefectureId: null, page: 3 })).breweries).toEqual([]);
   });
 });
+
+// ここから下は、沖縄県（47）のブルワリーを足して確かめる（上のテストの数を変えないように、都道府県で分ける）
+describe("読み（name_kana）のある名前", () => {
+  beforeAll(async () => {
+    await env.DB.batch(
+      [
+        `INSERT INTO breweries (id, name, name_kana, name_en, prefecture_id, status) VALUES
+          (101, '伊勢角屋麦酒', 'いせかどやびーる', 'ISEKADO', 47, 'approved'),
+          (102, '麦雑穀工房', NULL, NULL, 47, 'approved'),
+          (103, 'うみ醸造', NULL, NULL, 47, 'approved'),
+          (104, 'Brewlab.108', 'ぶるーらぼいちまるはち', NULL, 47, 'approved'),
+          (105, '箕面ビール', 'みのおびーる', 'Minoh Beer', 47, 'approved'),
+          (106, 'やま醸造', NULL, NULL, 47, 'approved')`,
+        `INSERT INTO beers (id, name, name_kana, name_en, brewery_id, status) VALUES
+          (101, '神都麥酒', 'しんとびーる', 'Shinto Beer', 101, 'approved'),
+          (102, 'ねこにひき', NULL, NULL, 101, 'approved'),
+          (103, '#006 KOJI', 'こうじ', NULL, 101, 'approved'),
+          (104, '麦の音', NULL, NULL, 101, 'approved'),
+          (105, 'あかエール', NULL, NULL, 101, 'approved')`,
+      ].map((statement) => env.DB.prepare(statement)),
+    );
+  });
+
+  it("ブルワリー：読みがあれば、読みの所に来る。英数字で始まる名前は、名前のまま。読みのない漢字の名前は、最後", async () => {
+    const { breweries, totalCount } = await listBreweries(db, { q: null, prefectureId: 47, page: 1 });
+    expect(namesOf(breweries)).toEqual(["Brewlab.108", "伊勢角屋麦酒", "うみ醸造", "箕面ビール", "やま醸造", "麦雑穀工房"]);
+    expect(totalCount).toBe(6);
+  });
+
+  it("ビール：一覧も、ブルワリーの詳細も、読みの順", async () => {
+    const expected = ["#006 KOJI", "あかエール", "神都麥酒", "ねこにひき", "麦の音"];
+    const { beers } = await listBeers(db, { ...NO_BEER_CONDITIONS, breweryId: 101, page: 1 });
+    expect(namesOf(beers)).toEqual(expected);
+    expect(namesOf((await getBreweryDetail(db, 101))?.beers ?? [])).toEqual(expected);
+  });
+
+  it("選択肢：ブルワリーは、読みの順。読みは、選択肢には付けない", async () => {
+    const options = await listBeerFilterOptions(db);
+    expect(options.breweries).toEqual([
+      { id: 2, name: "VectorBrewing" },
+      { id: 1, name: "VOYAGER BREWING" },
+      { id: 101, name: "伊勢角屋麦酒" },
+    ]);
+    const kanji = (rows: Array<{ id: number; name: string }>) => namesOf(rows.filter((row) => row.id > 100));
+    const inOrder = ["Brewlab.108", "伊勢角屋麦酒", "うみ醸造", "箕面ビール", "やま醸造", "麦雑穀工房"];
+    expect(kanji((await listSubmitOptions(db, "u1")).breweries)).toEqual(inOrder);
+    const formOptions = await listBeerFormOptions(db);
+    expect(kanji(formOptions.breweries)).toEqual(inOrder);
+    expect(formOptions.breweries.find((brewery) => brewery.id === 101)).toEqual({ id: 101, name: "伊勢角屋麦酒", status: "approved" });
+  });
+
+  it("探す：読みと英語名でも当たる。ひらがなで書いても、カタカナで書いても、同じ", async () => {
+    const find = async (q: string) => namesOf((await listBreweries(db, { q, prefectureId: null, page: 1 })).breweries);
+    expect(await find("いせかど")).toEqual(["伊勢角屋麦酒"]);
+    expect(await find("イセカド")).toEqual(["伊勢角屋麦酒"]);
+    expect(await find("isekado")).toEqual(["伊勢角屋麦酒"]);
+    expect(await find("minoh")).toEqual(["箕面ビール"]);
+    expect(await find("ぶるーらぼ")).toEqual(["Brewlab.108"]);
+    // 名前がかなだけのものは、読みがなくても、かなの種類を問わずに当たる
+    expect(await find("あわじ")).toEqual([]);
+    expect(await find("アワヂビール")).toEqual(["あわぢびーる"]);
+    expect(await find("くらふとばんく")).toEqual(["クラフトバンク"]);
+
+    const findBeers = async (q: string) => namesOf((await listBeers(db, { ...NO_BEER_CONDITIONS, q, page: 1 })).beers);
+    expect(await findBeers("しんと")).toEqual(["神都麥酒"]);
+    expect(await findBeers("シントビール")).toEqual(["神都麥酒"]);
+    expect(await findBeers("shinto")).toEqual(["神都麥酒"]);
+    expect(await findBeers("ぺーるえーる")).toEqual(["ペールエール"]);
+    expect(await findBeers("ネコニヒキ")).toEqual(["ねこにひき"]);
+  });
+});

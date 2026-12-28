@@ -1,6 +1,7 @@
 // 集めたデータのファイル（data/breweries/<取り込み用の名前>.yaml）を読んで、確かめる。通信もしないし、DB も見ない。
 // 書き方は docs/data-guide.md。DB との突き合わせ（スタイルの名前、すでにある行）は src/lib/db/data-import.ts。
 // Worker には入らない（scripts/data.ts とテストだけが読む。yaml は開発用の依存）。
+// 管理画面のフォームと同じにする決まり（読みの形、SNS のホスト、JAN の検査）は src/lib/field-rules.ts。
 
 import { parse as parseYaml } from "yaml";
 import { ABV_SPEC, ADDRESS_MAX, DESCRIPTION_MAX, IBU_SPEC, URL_MAX } from "#/lib/admin-forms.ts";
@@ -16,6 +17,7 @@ import {
   SHORT_DESCRIPTION_MAX,
 } from "#/lib/db/schema/columns.ts";
 import { externalUrl } from "#/lib/external-url.ts";
+import { hasHost, isInJapan, isJanCode, KANA_PATTERN, SNS_HOSTS } from "#/lib/field-rules.ts";
 import { AVAILABILITY_LABELS, OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { similarityKey } from "#/lib/name-order.ts";
 import { CONTROL, SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
@@ -24,21 +26,8 @@ import { CONTROL, SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 export const IMPORT_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const IMPORT_KEY_MAX = 60;
 
-/** 読み。ひらがなと「ー」だけ（並べるのと、探すのに使う） */
-export const KANA_PATTERN = /^[ぁ-ゖー]+$/;
-
 /** 出典の覚え書き（何を確かめたページか）の長さ */
 export const SOURCE_NOTE_MAX = 200;
-
-/** 公式の SNS として書ける、URL のホスト（頭の www. は、あってもよい） */
-const SNS_HOSTS = {
-  x: ["x.com", "twitter.com"],
-  instagram: ["instagram.com"],
-  facebook: ["facebook.com"],
-} as const;
-
-/** 日本の、緯度と経度のおおよその範囲。都道府県を書いたブルワリーが、この外なら、書き間違い（逆に書いた、など） */
-const JAPAN = { latitude: [20, 46], longitude: [122, 154] } as const;
 
 export type BeerEntry = {
   /** ブルワリーの中で、このビールを指す名前。DB の import_key は「<ブルワリーの名前>/<これ>」 */
@@ -106,18 +95,6 @@ export function isDate(value: string): boolean {
 /** 今日の日付（日本の時間で。YYYY-MM-DD）。コンテナの時計は UTC なので、そのまま切ると、朝の 9 時まで前の日になる */
 export function todayInJapan(now: Date = new Date()): string {
   return new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-/** JAN コード（8 桁か 13 桁）として、最後の桁（検査用の数字）まで合っているか */
-export function isJanCode(value: string): boolean {
-  if (!/^(?:\d{8}|\d{13})$/.test(value)) {
-    return false;
-  }
-  const digits = [...value].map(Number);
-  const check = digits.pop();
-  // 検査の桁の隣から左へ、3・1・3・1…を掛けて足す
-  const sum = digits.reverse().reduce((total, digit, index) => total + digit * (index % 2 === 0 ? 3 : 1), 0);
-  return (10 - (sum % 10)) % 10 === check;
 }
 
 function labelsToValues<Value extends string>(labels: Record<Value, string>): Map<string, Value> {
@@ -242,7 +219,7 @@ class Reader {
     if (externalUrl(value) === null || /\s/.test(value)) {
       return this.fail(key, "http:// か https:// で始まる URL を書く");
     }
-    if (hosts && !hosts.includes(new URL(value).hostname.replace(/^www\./, ""))) {
+    if (hosts && !hasHost(value, hosts)) {
       return this.fail(key, `${hosts.join(" か ")} の URL を書く`);
     }
     return value;
@@ -434,9 +411,7 @@ export function parseBreweryFile(key: string, text: string, { today }: { today: 
   if ((latitude === null) !== (longitude === null)) {
     reader.fail(latitude === null ? "latitude" : "longitude", "緯度と経度は、両方書くか、両方書かない");
   } else if (latitude !== null && longitude !== null && prefecture !== null) {
-    const inJapan =
-      latitude >= JAPAN.latitude[0] && latitude <= JAPAN.latitude[1] && longitude >= JAPAN.longitude[0] && longitude <= JAPAN.longitude[1];
-    if (!inJapan) {
+    if (!isInJapan(latitude, longitude)) {
       reader.fail("latitude", "日本の範囲の外になっている（緯度と経度を、逆に書いていないか）");
     }
   }
