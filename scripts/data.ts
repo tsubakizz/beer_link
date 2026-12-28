@@ -1,4 +1,4 @@
-// 集めたデータ（data/breweries/*.yaml）を確かめて、D1 に取り込む。ファイルの書き方は docs/data-guide.md。
+// 集めたデータ（data/breweries/*.yaml と、スタイルの解説 data/styles/*.yaml）を確かめて、D1 に取り込む。ファイルの書き方は docs/data-guide.md。
 //
 //   node scripts/data.ts check [--links]                               ファイルを読んで確かめる（通信しない）。--links を付けると、書いてある URL が開くかも見る
 //   node scripts/data.ts import [--dry-run] [--staging|--production]    確かめてから、D1 にあるものと突き合わせて、足りないものを入れる
@@ -12,8 +12,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { d1Query, d1Run, readStage, STAGE_NAMES } from "#/lib/d1-cli.ts";
 import { type BreweryEntry, checkAcrossFiles, parseBreweryFile, todayInJapan, urlsOf } from "#/lib/data-files.ts";
 import { loadState, planImport } from "#/lib/db/data-import.ts";
+import { loadStyleState, planStyleImport } from "#/lib/db/style-import.ts";
+import { checkAcrossStyleFiles, parseStyleFile, type StyleEntry, styleUrlsOf } from "#/lib/style-files.ts";
 
 const DIR = "data/breweries";
+const STYLE_DIR = "data/styles";
 const EXTENSION = ".yaml";
 
 /** 開くかを見ないサイト。機械からの読み出しを断るので、開かなくても、リンク切れとは限らない（人が見る） */
@@ -61,6 +64,36 @@ function readEntries(): { entries: Array<BreweryEntry>; failed: number } {
   return { entries, failed };
 }
 
+/** スタイルの解説のファイルを全部読んで確かめる。読み方は、上の readEntries と同じ */
+function readStyleEntries(): { entries: Array<StyleEntry>; failed: number } {
+  const today = todayInJapan();
+  const files = existsSync(STYLE_DIR) ? readdirSync(STYLE_DIR).sort() : [];
+  const entries: Array<StyleEntry> = [];
+  let failed = 0;
+  for (const file of files) {
+    const path = `${STYLE_DIR}/${file}`;
+    if (!file.endsWith(EXTENSION)) {
+      console.error(`${path}\n  - 拡張子は ${EXTENSION} にする`);
+      failed += 1;
+      continue;
+    }
+    const { entry, problems } = parseStyleFile(file.slice(0, -EXTENSION.length), readFileSync(path, "utf8"), { today });
+    if (entry) {
+      entries.push(entry);
+    } else {
+      console.error(`${path}\n${problems.map((problem) => `  - ${problem}`).join("\n")}`);
+      failed += 1;
+    }
+  }
+  const across = checkAcrossStyleFiles(entries);
+  if (across.length > 0) {
+    console.error(`${STYLE_DIR}/\n${across.map((problem) => `  - ${problem}`).join("\n")}`);
+    failed += 1;
+  }
+  console.log(`${STYLE_DIR}：${files.length} ファイル（読めたのは、スタイル ${entries.length}）`);
+  return { entries, failed };
+}
+
 /** URL が開くか。開けば null、開かなければ、その理由 */
 async function linkProblem(url: string): Promise<string | null> {
   try {
@@ -78,8 +111,8 @@ async function linkProblem(url: string): Promise<string | null> {
 }
 
 /** 書いてある URL が開くかを見る。開かなかった数を返す */
-async function checkLinks(entries: ReadonlyArray<BreweryEntry>): Promise<number> {
-  const urls = [...new Set(entries.flatMap(urlsOf))];
+async function checkLinks(entries: ReadonlyArray<BreweryEntry>, styles: ReadonlyArray<StyleEntry>): Promise<number> {
+  const urls = [...new Set([...entries.flatMap(urlsOf), ...styles.flatMap(styleUrlsOf)])];
   const lastFetched = new Map<string, number>();
   let failed = 0;
   let unchecked = 0;
@@ -109,8 +142,10 @@ async function check(): Promise<void> {
   if (stage !== "local" || options.some((option) => option !== "--links")) {
     throw new Error("使い方: node scripts/data.ts check [--links]");
   }
-  const { entries, failed } = readEntries();
-  const broken = links ? await checkLinks(entries) : 0;
+  const breweryFiles = readEntries();
+  const styleFiles = readStyleEntries();
+  const failed = breweryFiles.failed + styleFiles.failed;
+  const broken = links ? await checkLinks(breweryFiles.entries, styleFiles.entries) : 0;
   if (failed > 0 || broken > 0) {
     console.error(`不備がある（ファイル ${failed} 件${links ? `、開かない URL ${broken} 件` : ""}）`);
     process.exitCode = 1;
@@ -131,23 +166,29 @@ async function importData(): Promise<void> {
     throw new Error("使い方: node scripts/data.ts import [--dry-run] [--staging|--production]");
   }
   const { entries, failed } = readEntries();
-  if (failed > 0) {
+  const styleFiles = readStyleEntries();
+  if (failed + styleFiles.failed > 0) {
     console.error("ファイルに不備があるので、入れていない");
     process.exitCode = 1;
     return;
   }
   const state = await loadState((sql) => d1Query(stage, sql));
-  const { statements, errors, conflicts, changes, counts } = planImport(entries, state);
+  const breweryPlan = planImport(entries, state);
+  const stylePlan = planStyleImport(styleFiles.entries, await loadStyleState((sql) => d1Query(stage, sql)));
+  const errors = [...breweryPlan.errors, ...stylePlan.errors];
   if (errors.length > 0) {
     list("取り込めない不備（何も入れていない）", errors);
     process.exitCode = 1;
     return;
   }
-  list("すること", changes);
-  list("人が見て決めること（その分は、入れていない）", conflicts);
+  const statements = [...breweryPlan.statements, ...stylePlan.statements];
+  const { counts } = breweryPlan;
+  list("すること", [...breweryPlan.changes, ...stylePlan.changes]);
+  list("人が見て決めること（その分は、入れていない）", [...breweryPlan.conflicts, ...stylePlan.conflicts]);
   console.log(
     `\n新しいブルワリー ${counts.newBreweries}、新しいビール ${counts.newBeers}、項目を入れるブルワリー ${counts.updatedBreweries}、項目を入れるビール ${counts.updatedBeers}、変わらないもの ${counts.unchanged}`,
   );
+  console.log(`解説を入れるスタイル ${stylePlan.counts.updated}、変わらないスタイル ${stylePlan.counts.unchanged}`);
   if (dryRun) {
     console.log(`--dry-run なので、${stageName}の D1 には入れていない（${statements.length} 件の文）`);
     return;

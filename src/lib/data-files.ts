@@ -77,9 +77,9 @@ export type BreweryEntry = {
 /** 1 つのファイルを読んだ結果。不備があれば、entry は null */
 export type ParsedFile = { entry: BreweryEntry | null; problems: Array<string> };
 
-type YamlMap = Record<string, unknown>;
+export type YamlMap = Record<string, unknown>;
 
-function isMap(value: unknown): value is YamlMap {
+export function isMap(value: unknown): value is YamlMap {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -105,7 +105,7 @@ const AVAILABILITY_BY_LABEL = labelsToValues(AVAILABILITY_LABELS);
 const OPERATING_STATUS_BY_LABEL = labelsToValues(OPERATING_STATUS_LABELS);
 
 /** 項目を 1 つずつ読んで、確かめる。不備は problems に足していく（最初の 1 つで止めずに、全部を出す） */
-class Reader {
+export class Reader {
   private readonly seen = new Set<string>();
   private readonly map: YamlMap;
   /** 不備を書くときの、場所の頭（ブルワリーは ""、ビールは「beers の 2 件目「…」の 」） */
@@ -205,7 +205,7 @@ class Reader {
   kana(key: string): string | null {
     const value = this.line(key, SUBMIT_NAME_MAX);
     if (value !== null && !KANA_PATTERN.test(value)) {
-      return this.fail(key, "ひらがなと「ー」だけで書く（カタカナ、空白、数字、記号は使わない。例：ぶるーらぼいちまるはち）");
+      return this.fail(key, "ひらがなと「ー」だけで書く（カタカナ、空白、数字、記号は使わない。例：ぶりゅーらぼとうはち）");
     }
     return value;
   }
@@ -291,6 +291,15 @@ class Reader {
     return value;
   }
 
+  /** 項目の入れ子（specs）。書いていなければ null */
+  nested(key: string): YamlMap | null {
+    const value = this.take(key);
+    if (value === null) {
+      return null;
+    }
+    return isMap(value) ? value : this.fail(key, "「項目: 値」の並びで書く");
+  }
+
   /** 読まなかった項目があれば、書き間違いとして出す */
   done(known: string): void {
     for (const key of Object.keys(this.map)) {
@@ -301,7 +310,7 @@ class Reader {
   }
 }
 
-function readSources(reader: Reader, where: string, today: string, problems: Array<string>): Array<DataSource> {
+export function readSources(reader: Reader, where: string, today: string, problems: Array<string>): Array<DataSource> {
   const sources: Array<DataSource> = [];
   const items = reader.maps("sources");
   items.forEach((item, index) => {

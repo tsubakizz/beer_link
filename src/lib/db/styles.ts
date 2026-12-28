@@ -9,6 +9,7 @@ import { contains, containsInAnyKana } from "#/lib/db/search.ts";
 import { FLAVORS } from "#/lib/flavors.ts";
 import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import type { StyleFilters } from "#/lib/style-filters.ts";
+import { readStyleGuide, type StyleGuide } from "#/lib/style-guide.ts";
 
 /** スタイルの詳細に並べるビールの数 */
 export const STYLE_BEERS_LIMIT = 12;
@@ -65,8 +66,15 @@ export async function listStyles(db: Db, filters: StyleFilters): Promise<{ style
 
 export type StyleLink = { id: number; name: string };
 
+/** 似たスタイルとの違い：相手のスタイル、どこが違うかの 1 文、数字の比較に使う幅 */
+export type StyleComparison = Pick<BeerStyle, "id" | "name" | "abvMin" | "abvMax" | "ibuMin" | "ibuMax" | "srmMin" | "srmMax"> & { text: string };
+
 export type StyleDetail = {
   style: BeerStyle;
+  /** 解説の本文（data/styles/ から取り込んだもの）。なければ null */
+  guide: StyleGuide | null;
+  /** 解説の「似たスタイルとの違い」のうち、公開のスタイルのもの。書かれた順 */
+  comparisons: Array<StyleComparison>;
   otherNames: Array<string>;
   parents: Array<StyleLink>;
   children: Array<StyleLink>;
@@ -111,11 +119,44 @@ export async function getStyleDetail(db: Db, id: number): Promise<StyleDetail | 
     return related.filter((link) => ids.has(link.id));
   };
 
+  const guide = readStyleGuide(style.guide);
+  const differences = guide?.differences ?? [];
+  const compared =
+    differences.length > 0
+      ? await db
+          .select({
+            id: beerStyles.id,
+            name: beerStyles.name,
+            abvMin: beerStyles.abvMin,
+            abvMax: beerStyles.abvMax,
+            ibuMin: beerStyles.ibuMin,
+            ibuMax: beerStyles.ibuMax,
+            srmMin: beerStyles.srmMin,
+            srmMax: beerStyles.srmMax,
+          })
+          .from(beerStyles)
+          .where(
+            and(
+              inArray(
+                beerStyles.name,
+                differences.map((difference) => difference.style),
+              ),
+              published,
+            ),
+          )
+      : [];
+  const comparisons = differences.flatMap((difference) => {
+    const found = compared.find((row) => row.name === difference.style);
+    return found ? [{ ...found, text: difference.text }] : [];
+  });
+
   // 並びは、このスタイルのビールの一覧（/beers/style/<番号>）の頭と同じ
   const { beers: styleBeers } = await selectBeerPage(db, eq(beers.styleId, id), { perPage: STYLE_BEERS_LIMIT });
 
   return {
     style,
+    guide,
+    comparisons,
     otherNames: otherNames.map((row) => row.name),
     parents: linksOf(STYLE_RELATION.parent),
     children: linksOf(STYLE_RELATION.child),

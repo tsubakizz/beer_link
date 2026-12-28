@@ -1,0 +1,137 @@
+// スタイルの解説（data/styles/*.yaml）の取り込み（src/lib/db/style-import.ts）を、D1 に流した結果と、詳細の読み出し。
+// テストは、上から順に、同じ D1 に積んでいく。
+
+import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
+import { beforeAll, describe, expect, it } from "vitest";
+import { createDb } from "#/lib/db/client.ts";
+import { beerStyles } from "#/lib/db/schema/index.ts";
+import { loadStyleState, planStyleImport, type StyleImportPlan } from "#/lib/db/style-import.ts";
+import { getStyleDetail } from "#/lib/db/styles.ts";
+import { inlineSql } from "#/lib/sql.ts";
+import { parseStyleFile, type StyleEntry } from "#/lib/style-files.ts";
+
+const db = createDb(env.DB);
+const TODAY = "2026-12-29";
+
+function entryOf(key: string, yaml: string): StyleEntry {
+  const { entry, problems } = parseStyleFile(key, yaml, { today: TODAY });
+  if (!entry) {
+    throw new Error(problems.join("\n"));
+  }
+  return entry;
+}
+
+// scripts/data.ts と同じ流れ：D1 を読む → 計画を立てる → 値を埋め込んだ SQL にして流す
+async function plan(...entries: Array<StyleEntry>): Promise<StyleImportPlan> {
+  return planStyleImport(entries, await loadStyleState(async (sql) => (await env.DB.prepare(sql).all()).results));
+}
+
+async function apply({ statements }: StyleImportPlan): Promise<void> {
+  if (statements.length > 0) {
+    await env.DB.batch(statements.map((statement) => env.DB.prepare(inlineSql(statement))));
+  }
+}
+
+const styleOf = async (name: string) => (await db.select().from(beerStyles).where(eq(beerStyles.name, name)))[0];
+
+const IPA = `
+name: IPA
+summary: IPA とは、ホップをたっぷり使った、苦味と香りの強いエール。「100%」や 'quote' も、そのまま入る。
+appearance: 金色から銅色。
+differences:
+  - style: ペールエール
+    text: IPA のほうが、苦味と度数が高い。
+  - style: 申請中のスタイル
+    text: 公開でないスタイルは、ページに出さない。
+examples:
+  - name: Mihon IPA
+    brewery: Mihon Brewing
+faqs:
+  - q: なぜ苦いのか
+    a: ホップを多く使うから。
+specs:
+  abv_min: 5.5
+  abv_max: 7.5
+  ibu_min: 40
+  ibu_max: 70
+  srm_min: 6
+  srm_max: 14
+verified: 2026-12-29
+sources:
+  - url: https://example.com/ipa
+    fetched: 2026-12-28
+`;
+
+beforeAll(async () => {
+  await env.DB.batch(
+    [
+      // IPA は、度数の幅だけが入っている（上はファイルと同じ、下は違う）。IBU と色は空
+      `INSERT INTO beer_styles (id, name, abv_min, abv_max, status) VALUES
+        (1, 'IPA', 5.0, 7.5, 'approved'),
+        (2, 'ペールエール', 4.5, 6.2, 'approved'),
+        (3, '申請中のスタイル', NULL, NULL, 'pending')`,
+    ].map((statement) => env.DB.prepare(statement)),
+  );
+});
+
+describe("スタイルの解説の取り込み", () => {
+  it("登録にないスタイルの名前が 1 つでもあれば、何も入れない", async () => {
+    const unknown = entryOf("unknown", IPA.replace("name: IPA", "name: どこにもないスタイル"));
+    const unknownDifference = entryOf("ipa", IPA.replace("  - style: ペールエール", "  - style: どこにもないスタイル"));
+    const result = await plan(unknown, unknownDifference);
+    expect(result.errors).toEqual([
+      "unknown.yaml：スタイル「どこにもないスタイル」が、登録にない（name は、登録してある名前とぴったり同じに書く）",
+      "ipa.yaml：differences のスタイル「どこにもないスタイル」が、登録にない",
+    ]);
+    expect(result.statements).toEqual([]);
+  });
+
+  it("解説を入れる。数値は、空の項目だけを入れて、食い違いは出すだけ", async () => {
+    const result = await plan(entryOf("ipa", IPA));
+    expect(result.errors).toEqual([]);
+    expect(result.changes).toEqual(["IPA：解説を入れる、IBU の下を入れる（40）、IBU の上を入れる（70）、色（SRM）の下を入れる（6）、色（SRM）の上を入れる（14）"]);
+    expect(result.conflicts).toEqual(["IPA：度数の下が食い違う（DB は 5、ファイルは 5.5）"]);
+    expect(result.counts).toEqual({ updated: 1, unchanged: 0 });
+    await apply(result);
+
+    const style = await styleOf("IPA");
+    expect(style).toMatchObject({ abvMin: 5, abvMax: 7.5, ibuMin: 40, ibuMax: 70, srmMin: 6, srmMax: 14 });
+    expect(style?.guide).toMatchObject({
+      summary: "IPA とは、ホップをたっぷり使った、苦味と香りの強いエール。「100%」や 'quote' も、そのまま入る。",
+      verifiedOn: "2026-12-29",
+      faqs: [{ question: "なぜ苦いのか", answer: "ホップを多く使うから。" }],
+    });
+  });
+
+  it("もう一度流しても、何も変わらない（食い違いは、出つづける）", async () => {
+    const result = await plan(entryOf("ipa", IPA));
+    expect(result.statements).toEqual([]);
+    expect(result.changes).toEqual([]);
+    expect(result.conflicts).toHaveLength(1);
+    expect(result.counts).toEqual({ updated: 0, unchanged: 1 });
+  });
+
+  it("ファイルを直すと、解説をまるごと入れ替える", async () => {
+    const result = await plan(entryOf("ipa", IPA.replace("appearance: 金色から銅色。\n", "aroma: 柑橘の香り。\n")));
+    expect(result.changes).toEqual(["IPA：解説を入れ替える"]);
+    await apply(result);
+    expect((await styleOf("IPA"))?.guide).toMatchObject({ appearance: null, aroma: "柑橘の香り。" });
+  });
+});
+
+describe("スタイルの詳細の、解説", () => {
+  it("解説と、似たスタイルとの違い（公開のスタイルだけ。数字の幅つき）を返す", async () => {
+    const detail = await getStyleDetail(db, 1);
+    expect(detail?.guide?.summary).toContain("IPA とは");
+    expect(detail?.comparisons).toEqual([
+      { id: 2, name: "ペールエール", abvMin: 4.5, abvMax: 6.2, ibuMin: null, ibuMax: null, srmMin: null, srmMax: null, text: "IPA のほうが、苦味と度数が高い。" },
+    ]);
+  });
+
+  it("解説のないスタイルは、null と、空の並び", async () => {
+    const detail = await getStyleDetail(db, 2);
+    expect(detail?.guide).toBeNull();
+    expect(detail?.comparisons).toEqual([]);
+  });
+});

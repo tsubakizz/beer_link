@@ -133,6 +133,8 @@ src/
     ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、SNS・出典のリンク、日付）
     ├── structured-data.ts  # ブルワリーとビールの詳細の、構造化データ（JSON-LD）
     ├── data-files.ts       # 集めたデータのファイル（data/）の、読みと確かめ（通信も DB も使わない）
+    ├── style-guide.ts      # スタイルの解説（beer_styles.guide の列の JSON）の形と読み方、色（SRM）の見本。ページからも読む
+    ├── style-files.ts      # スタイルの解説のファイル（data/styles/）の、読みと確かめ（YAML を読むので Worker には載せない）
     ├── d1-cli.ts           # スクリプトから D1 を読み書きする道具（どの環境か、マイグレーション、文を流す、結果を読む）
     └── db/
         ├── schema/         # Drizzle スキーマ定義（テーブルの形の正）
@@ -140,9 +142,11 @@ src/
         ├── master.ts       # マスターデータ
         ├── admin.ts admin-*.ts  # 管理画面からの読み書き（状態にかかわらず全部を読む）
         ├── data-import.ts  # 集めたデータの取り込みの計画（D1 にあるものと突き合わせて、流す文・食い違い・不備を返す）
+        ├── style-import.ts # スタイルの解説の取り込みの計画（解説はまるごと入れ替え、数値は空だけ埋める）
         └── *.ts            # テーブルごとの読み書き（公開のページと会員の機能）
 migrations/                 # D1 のマイグレーション（定義から作る。手で直さない）
 data/breweries/             # 集めたデータ（ブルワリーとビール）。1 ブルワリーが 1 ファイル（YAML）
+data/styles/                # スタイルの解説（ページの本文、分類、数値の幅）。1 スタイルが 1 ファイル（YAML）
 docs/renewal-plan.md        # 改修の計画と進み具合
 docs/data-guide.md          # データのファイルの書き方（集めてよいもの、項目、出典、紹介文、取り込みの決まり）
 .claude/skills/             # データを集めて書く（collect-beer-data）、出典と突き合わせて確かめる（verify-beer-data）
@@ -268,6 +272,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 取り込みは、足すのと、空の項目を埋めるのだけ。入っている値は上書きせず、食い違いは出すだけ。消さない。この決まりを変えるときは、`tests/worker/data-import.test.ts` を先に直す
 - ファイルの項目を足すときは、`src/lib/data-files.ts`（読みと確かめ）・`src/lib/db/data-import.ts`（突き合わせ）・`docs/data-guide.md`（項目の表）の 3 か所をそろえる。DB に入れる値の日本語での呼び名は `src/lib/labels.ts`。管理画面のフォームにも足す（上の「管理画面」）
 - ファイルと管理画面で同じにする決まり（読みに使える字、SNS のドメインなど）は、`src/lib/field-rules.ts` に書く。`data-files.ts` は YAML を読むので、Worker に載る側（ページ、`admin-forms.ts`）から import しない
+- スタイルの解説（スタイルのページの本文）は、`data/styles/<名前>.yaml` に書く（`docs/data-guide.md` の「スタイルの解説」）。スタイルは足さず、登録してある名前と結ぶ。解説（`beer_styles.guide`）はファイルが正で、取り込むたびにまるごと入れ替える。管理画面のフォームに入れない。数値の幅は、ブルワリーと同じく、空だけ埋めて、食い違いは出すだけ。この決まりを変えるときは、`tests/worker/style-import.test.ts` を先に直す
+- 解説の項目を足すときは、`src/lib/style-guide.ts`（形と読み直し）・`src/lib/style-files.ts`（読みと確かめ）・`src/pages/styles/[id].astro`（出す所）・`docs/data-guide.md`（項目の表）をそろえる。`guide` の列には表の制約がないので、ページは `readStyleGuide()` を通したものだけを使う
+- 資料（BJCP など）の文を写さない・訳しただけにしない。使うのは、分類の番号と名前、数値の幅、事実だけ
 - 検証用・本番への取り込み（`node scripts/data.ts import --staging`／`--production`）は、tsubaki さんが行う
 
 ### その他の規約

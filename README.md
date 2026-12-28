@@ -42,7 +42,7 @@ dip ls          # 使えるコマンドの一覧
 | `dip db seed` | 当ててから、マスターデータ（`src/lib/db/master.ts`。いまは都道府県）を入れる。何度流しても同じ結果になる。ほかのデータには触れない |
 | `dip db sample` | 当ててから、マスターデータと、画面のテスト用の見本データ（`tests/fixtures/sample-data.ts`。作りもの）を入れる。手元だけ。`dip e2e` が、始めるときに自分で流す |
 | `dip db import-legacy <ファイル> [--dry-run]` | 旧版（Supabase）から取り出したデータを入れる（[旧版のデータを入れる](#旧版のデータを入れる)） |
-| `dip data check [--links]` | 集めたデータのファイル（`data/breweries/*.yaml`）を確かめる。通信しない。`--links` を付けると、書いてある URL が開くかも見る（[データを集めて入れる](#データを集めて入れる)） |
+| `dip data check [--links]` | 集めたデータのファイル（`data/breweries/*.yaml` と、スタイルの解説の `data/styles/*.yaml`）を確かめる。通信しない。`--links` を付けると、書いてある URL が開くかも見る（[データを集めて入れる](#データを集めて入れる)） |
 | `dip data import [--dry-run]` | 確かめてから、手元の D1 にあるものと突き合わせて、足りないものを入れる。`--dry-run` は、何をするかを出すだけ |
 | `dip test` | 自動テスト（vitest） |
 | `dip e2e` | 画面のテスト（Playwright）。初回は `dip compose build e2e` でブラウザ入りのイメージを作る。時間がかかるので、検証用・本番に出す前にだけ流す |
@@ -69,6 +69,7 @@ dip ls          # 使えるコマンドの一覧
 | `scripts/db.ts` | D1 の準備（マイグレーションを作る・当てる、マスターデータを入れる、旧版のデータを入れる） |
 | `scripts/data.ts` | 集めたデータのファイルを確かめて、D1 に取り込む |
 | `data/breweries/` | **集めたデータ**（ブルワリーとビール）。1 ブルワリーが 1 ファイル（YAML）。書き方は `docs/data-guide.md` |
+| `data/styles/` | **スタイルの解説**（ページの本文、分類、数値の幅）。1 スタイルが 1 ファイル（YAML） |
 | `scripts/og-image.ts` | SNS 用の画像を作る（HTML を Chromium で描いて撮る） |
 | `tests/` | テスト。`unit/`（Node）・`worker/`（workerd と D1・R2）・`e2e/`（Playwright） |
 | `public/` | そのまま配る静的なファイル（`favicon.ico`、SNS 用の画像 `og-image.png`） |
@@ -100,6 +101,9 @@ dip ls          # 使えるコマンドの一覧
 | `db/statements.ts`・`sql.ts` | Drizzle で文を組み立てて、コマンド（`cf d1 raw`）に渡せる形にする |
 | `d1-cli.ts` | スクリプト（`scripts/db.ts`・`scripts/data.ts`）から D1 を読み書きする道具。どの環境かの読み方（`--staging`・`--production`）、マイグレーションを当てる、文を流す、SELECT の結果を読む |
 | `data-files.ts` | 集めたデータのファイルの、読みと確かめ（通信も DB も使わない）。項目の決まりは、ここが正 |
+| `style-guide.ts` | スタイルの解説（`beer_styles.guide` の列に JSON で入れるもの）の形と読み方、色の数字（SRM）を画面の色にする表。ページからも読む |
+| `style-files.ts` | スタイルの解説のファイルの、読みと確かめ（YAML を読むので Worker には載せない） |
+| `db/style-import.ts` | スタイルの解説の取り込みの計画（解説はファイルでまるごと入れ替え、数値は空だけ埋める） |
 | `db/data-import.ts` | 取り込みの計画。ファイルの中身と D1 にあるものを突き合わせて、流す文・食い違い・不備を返す（流すのは `scripts/data.ts`） |
 | `labels.ts` | DB に入れる値（`regular`・`open` など）の、日本語での呼び名。ファイルに書くときも、画面に出すときも、ここから |
 | `field-rules.ts` | ファイルと管理画面で同じにする、項目の決まり（読みに使える字、SNS のドメイン、日本の緯度と経度の範囲、JAN の検査の桁）。Worker に載る側から読めるように、`data-files.ts`（YAML を読むので Worker には載せない）から分けてある |
@@ -187,7 +191,8 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 - 閉業したブルワリー・終売のビールも、消さずに残す（印が付く）。購入先のリンクは、自動では隠さない。なくなっていたら、管理画面で URL を外す
 - 出典と確かめた日の正は、ファイル。管理画面では直せず、編集の画面の「取り込みの記録」で見るだけ（管理画面でほかの欄を保存しても、記録は残る）
 - 進め方は、スキルにしてある：`.claude/skills/collect-beer-data/`（調べて書く）と `.claude/skills/verify-beer-data/`（出典と突き合わせて確かめる。書いた本人ではないエージェントが行う）
-- 不備のあるファイルを置いたままにすると、`dip test` が落ちる（`tests/unit/data-files.test.ts` が、repo のファイルを同じ検査に通す）
+- 不備のあるファイルを置いたままにすると、`dip test` が落ちる（`tests/unit/data-files.test.ts`・`tests/unit/style-files.test.ts` が、repo のファイルを同じ検査に通す）
+- **スタイルの解説**（スタイルのページの本文）も、同じコマンドで扱う：`data/styles/<名前>.yaml` に書く → 検査 → 別の人が確かめる → 取り込み。スタイルは足さず、登録してある名前と結ぶ。解説はファイルが正で、取り込むたびにまるごと入れ替える（`beer_styles.guide`、マイグレーション 0009）。数値の幅は、空の項目だけを入れ、食い違いは出すだけ。試しに 5 スタイルを書いた
 
 ## テスト
 

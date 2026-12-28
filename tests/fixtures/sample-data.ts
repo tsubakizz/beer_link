@@ -27,7 +27,14 @@ const AT = new Date("2025-01-02T03:04:05Z");
 export const SAMPLE_STYLE_COUNT = 35;
 
 /** 見本のうち、中身のそろったスタイル（別名・関連・ビールがある） */
-export const SAMPLE_STYLE = { id: 1, name: "見本IPA", otherName: "見本インディア・ペールエール" } as const;
+/** 解説（guide）の入ったスタイル。ほかのスタイルには、解説がない */
+export const SAMPLE_STYLE = {
+  id: 1,
+  name: "見本IPA",
+  otherName: "見本インディア・ペールエール",
+  summary: "見本IPAとは、ホップの香りと苦味を前に出した、見本のビールです。",
+  question: "見本IPAは、なぜ苦いのですか？",
+} as const;
 
 /** 酸味が 5 のスタイル（絞り込みのテストに使う） */
 export const SAMPLE_SOUR_STYLE = { id: 2, name: "見本ランビック" } as const;
@@ -151,6 +158,26 @@ export function sampleStatements(): Array<Statement> {
       srmMax: 14,
       servingTempMin: 7,
       servingTempMax: 10,
+      guide: {
+        summary: SAMPLE_STYLE.summary,
+        appearance: "金色から銅色。",
+        aroma: "柑橘のような香り。",
+        taste: "しっかりした苦味。",
+        mouthfeel: "中くらいの軽さ。",
+        ingredients: "見本のホップを、たっぷり使います。",
+        pairing: "見本の揚げもの。",
+        glassware: "見本のグラス。",
+        differences: [
+          { style: SAMPLE_SOUR_STYLE.name, text: "見本ランビックは、苦味がなく、酸味が強い。" },
+          // 登録にない名前。ページには出ない
+          { style: "登録にないスタイル", text: "出ないはずの文。" },
+        ],
+        examples: [{ name: "見本の定番IPA", brewery: "見本の海外醸造所", country: "見本の国" }],
+        faqs: [{ question: SAMPLE_STYLE.question, answer: "ホップをたくさん使うからです。" }],
+        classifications: [{ guide: "見本の分類 2021", code: "21A", name: "Mihon IPA" }],
+        sources: [{ ...SAMPLE_SOURCE }],
+        verifiedOn: SAMPLE_VERIFIED_ON,
+      },
     },
     {
       id: SAMPLE_SOUR_STYLE.id,

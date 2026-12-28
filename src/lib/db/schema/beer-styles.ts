@@ -38,6 +38,12 @@ export const beerStyles = sqliteTable(
     srmMax: integer("srm_max"),
     servingTempMin: integer("serving_temp_min"),
     servingTempMax: integer("serving_temp_max"),
+    /**
+     * 解説の本文（ひとことで、見た目・香り・味わい・飲み口、原料、似たスタイルとの違い、代表的な銘柄、合う料理、よくある質問、分類、出典）。
+     * 正は data/styles/<名前>.yaml。取り込み（dip data import）が、まるごと入れ替える。形は src/lib/style-guide.ts。
+     * 制約（JSON として読めること）は付けていない：付けると表の作り直しになる。読む側（readStyleGuide）が、形の違うものを飛ばす
+     */
+    guide: text("guide", { mode: "json" }).$type<unknown>(),
     status: text("status", { enum: REVIEW_STATUSES }).notNull().default("approved"),
     /** 申請した会員。管理画面で足したものと、旧版から移したものは空 */
     submittedBy: text("submitted_by").references(() => users.id),

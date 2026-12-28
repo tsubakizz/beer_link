@@ -1,10 +1,14 @@
 ---
-// ビアスタイルの詳細：概要、歴史、スペック、味の特性、関連するスタイル、このスタイルのビール。
+// ビアスタイルの詳細：ひとことで、概要、スペックと色の見本、特徴（見た目・香り・味わい・飲み口）、原料と造り方、歴史、味の特性、
+// 似たスタイルとの違い、関連するスタイル、代表的な銘柄、合う料理とグラス、このスタイルのビール、よくある質問、分類と出典。
+// 解説の節（ひとことで、特徴、違い、銘柄、質問、出典）は、解説（data/styles/）を取り込んだスタイルにだけ出る。
+import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
 import BeerCard from "#/components/BeerCard.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import FlavorRadar from "#/components/FlavorRadar.astro";
 import JsonLd from "#/components/JsonLd.astro";
 import RelatedStyles from "#/components/RelatedStyles.astro";
+import Sources from "#/components/Sources.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { formatAbv } from "#/lib/beer-format.ts";
 import { getStyleDetail, STYLE_BEERS_LIMIT } from "#/lib/db/styles.ts";
@@ -12,6 +16,7 @@ import { FLAVOR_MAX, FLAVORS, flavorLevelLabel } from "#/lib/flavors.ts";
 import { db } from "#/lib/runtime.ts";
 import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
 import { flavorShortcutQuery } from "#/lib/style-filters.ts";
+import { srmColor } from "#/lib/style-guide.ts";
 
 const { id = "" } = Astro.params;
 
@@ -26,11 +31,12 @@ if (!detail) {
   return Astro.rewrite("/404");
 }
 
-const { style, otherNames, parents, children, siblings, beers } = detail;
+const { style, guide, comparisons, otherNames, parents, children, siblings, beers } = detail;
 const path = `/styles/${style.id}`;
 const nameWithOtherNames = otherNames.length > 0 ? `${style.name}（${otherNames.join("・")}）` : style.name;
 const description =
   style.shortDescription ||
+  guide?.summary ||
   style.description ||
   `${nameWithOtherNames}の特徴、歴史、おすすめビールを紹介。${style.origin ? `発祥: ${style.origin}。` : ""}${SITE_NAME}でビアスタイルを学ぼう。`;
 
@@ -40,6 +46,43 @@ const specs = [
   style.srmMin && style.srmMax && { title: "SRM (色)", value: `${style.srmMin}-${style.srmMax}` },
   style.servingTempMin && style.servingTempMax && { title: "適温", value: `${style.servingTempMin}-${style.servingTempMax}°C` },
 ].filter((spec) => !!spec);
+
+// 色の見本：幅の下から上までを、帯で見せる
+const colorBand =
+  style.srmMin && style.srmMax ? `linear-gradient(to right, ${srmColor(style.srmMin)}, ${srmColor(style.srmMax)})` : null;
+
+// 特徴の 4 つ（書いてあるものだけ）
+const traits = [
+  { title: "見た目", text: guide?.appearance },
+  { title: "香り", text: guide?.aroma },
+  { title: "味わい", text: guide?.taste },
+  { title: "飲み口", text: guide?.mouthfeel },
+].filter((trait) => !!trait.text);
+
+// 数字の比較表：このスタイルを先頭に、似たスタイルを並べる
+type Ranges = { abvMin: number | null; abvMax: number | null; ibuMin: number | null; ibuMax: number | null; srmMin: number | null; srmMax: number | null };
+const range = (min: number | null, max: number | null, format: (value: number) => string = String) =>
+  min !== null && max !== null ? `${format(min)}〜${format(max)}` : "—";
+const rangesOf = (row: Ranges) => ({
+  abv: range(row.abvMin, row.abvMax, formatAbv),
+  ibu: range(row.ibuMin, row.ibuMax),
+  srm: range(row.srmMin, row.srmMax),
+});
+const comparisonRows = [
+  { id: null, name: style.name, ...rangesOf(style) },
+  ...comparisons.map((comparison) => ({ id: comparison.id, name: comparison.name, ...rangesOf(comparison) })),
+];
+
+const faqPage = guide &&
+  guide.faqs.length > 0 && {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: guide.faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
 
 const article = {
   "@context": "https://schema.org",
@@ -59,6 +102,7 @@ const article = {
   <div class="container mx-auto px-4 py-8">
     <Breadcrumb items={[{ label: "ビアスタイル", href: "/styles" }, { label: style.name }]} />
     <JsonLd data={article} />
+    {faqPage && <JsonLd data={faqPage} />}
 
     <div class="mb-10">
       <h1 class="text-4xl font-bold mb-2">
@@ -66,6 +110,13 @@ const article = {
         {otherNames.length > 0 && <span class="text-2xl font-normal text-base-content/70">（{otherNames.join("・")}）</span>}
       </h1>
       {style.origin && <p class="text-lg text-base-content/60">発祥: {style.origin}</p>}
+      {
+        guide && (
+          <p class="text-lg mt-4 max-w-3xl" data-testid="style-summary">
+            {guide.summary}
+          </p>
+        )
+      }
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
@@ -105,8 +156,47 @@ const article = {
                 ))
               }
             </div>
+            {
+              colorBand && (
+                <div class="mt-4" data-testid="color-band">
+                  <div class="h-6 rounded-lg border border-base-300" style={`background: ${colorBand}`} role="img" aria-label={`色の見本（SRM ${style.srmMin}〜${style.srmMax}）`} />
+                  <p class="text-xs text-base-content/60 mt-1">
+                    色の目安（SRM {style.srmMin}〜{style.srmMax}）。画面の色は、グラスに注いだ実際の見え方とは少し違います。
+                  </p>
+                </div>
+              )
+            }
           </div>
         </div>
+
+        {
+          traits.length > 0 && (
+            <div class="card bg-base-100 shadow" data-testid="style-traits">
+              <div class="card-body">
+                <h2 class="card-title">特徴</h2>
+                <dl class="space-y-4">
+                  {traits.map((trait) => (
+                    <div>
+                      <dt class="font-bold">{trait.title}</dt>
+                      <dd class="text-base-content/80 whitespace-pre-wrap">{trait.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          )
+        }
+
+        {
+          guide?.ingredients && (
+            <div class="card bg-base-100 shadow">
+              <div class="card-body">
+                <h2 class="card-title">原料と造り方</h2>
+                <p class="text-base-content/80 whitespace-pre-wrap">{guide.ingredients}</p>
+              </div>
+            </div>
+          )
+        }
       </div>
 
       <div class="lg:col-span-1">
@@ -144,9 +234,91 @@ const article = {
       </div>
     </div>
 
+    {
+      comparisons.length > 0 && (
+        <div class="mb-12" data-testid="style-comparisons">
+          <h2 class="text-2xl font-bold mb-6">似たスタイルとの違い</h2>
+          <ul class="space-y-3 mb-6">
+            {comparisons.map((comparison) => (
+              <li>
+                <a href={`/styles/${comparison.id}`} class="link link-primary font-bold">
+                  {comparison.name}
+                </a>
+                <span class="text-base-content/80">：{comparison.text}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="overflow-x-auto">
+            <table class="table bg-base-100">
+              <thead>
+                <tr>
+                  <th>スタイル</th>
+                  <th>度数（%）</th>
+                  <th>IBU（苦味）</th>
+                  <th>SRM（色）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((row) => (
+                  <tr>
+                    <th>{row.id === null ? row.name : <a href={`/styles/${row.id}`} class="link">{row.name}</a>}</th>
+                    <td>{row.abv}</td>
+                    <td>{row.ibu}</td>
+                    <td>{row.srm}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )
+    }
+
     <div class="mb-12">
       <RelatedStyles parents={parents} children={children} siblings={siblings} />
     </div>
+
+    {
+      guide && guide.examples.length > 0 && (
+        <div class="mb-12" data-testid="style-examples">
+          <h2 class="text-2xl font-bold mb-2">代表的な銘柄</h2>
+          <p class="text-sm text-base-content/60 mb-4">このスタイルの手本として、よく挙げられるビールです。</p>
+          <ul class="list-disc pl-6 space-y-1">
+            {guide.examples.map((example) => (
+              <li>
+                {example.name}
+                {(example.brewery || example.country) && (
+                  <span class="text-base-content/60">（{[example.brewery, example.country].filter((part) => !!part).join("、")}）</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      guide && (guide.pairing || guide.glassware) && (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12" data-testid="style-pairing">
+          {guide.pairing && (
+            <div class="card bg-base-100 shadow">
+              <div class="card-body">
+                <h2 class="card-title">合う料理</h2>
+                <p class="text-base-content/80 whitespace-pre-wrap">{guide.pairing}</p>
+              </div>
+            </div>
+          )}
+          {guide.glassware && (
+            <div class="card bg-base-100 shadow">
+              <div class="card-body">
+                <h2 class="card-title">グラス</h2>
+                <p class="text-base-content/80 whitespace-pre-wrap">{guide.glassware}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      )
+    }
 
     <div>
       <div class="flex items-center justify-between mb-6">
@@ -176,11 +348,50 @@ const article = {
             )}
           </>
         ) : (
-          <div class="text-center py-12 bg-base-200 rounded-lg">
-            <p class="text-base-content/60">このスタイルのビールはまだ登録されていません</p>
+          // 中に「ログインが必要です」の窓（dialog）が入るので、p ではなく div（p の中には置けない）
+          <div class="text-base-content/80" data-testid="no-style-beers">
+            {SITE_NAME}には、このスタイルのビールがまだありません。飲んだことのあるビールがあれば、
+            <AuthRequiredLink href="/submit/beer" class="link link-primary">
+              ビールを追加
+            </AuthRequiredLink>
+            してください。
           </div>
         )
       }
     </div>
+
+    {
+      guide && guide.faqs.length > 0 && (
+        <div class="mt-12" data-testid="style-faqs">
+          <h2 class="text-2xl font-bold mb-6">よくある質問</h2>
+          <dl class="space-y-6 max-w-3xl">
+            {guide.faqs.map((faq) => (
+              <div>
+                <dt class="font-bold">{faq.question}</dt>
+                <dd class="text-base-content/80 whitespace-pre-wrap mt-1">{faq.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )
+    }
+
+    {
+      guide && guide.classifications.length > 0 && (
+        <div class="mt-12 pt-8 border-t border-base-300" data-testid="style-classifications">
+          <h2 class="text-xl font-bold mb-4">ほかの資料での分類</h2>
+          <ul class="space-y-1 text-sm">
+            {guide.classifications.map((classification) => (
+              <li>
+                {classification.guide}：{classification.code && `${classification.code} `}
+                {classification.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {guide && <Sources sources={guide.sources} verifiedOn={guide.verifiedOn} />}
   </div>
 </BaseLayout>

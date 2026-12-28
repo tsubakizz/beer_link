@@ -1,7 +1,7 @@
 // スタイルの一覧と詳細、共通の枠（ヘッダー・フッター）。データは見本（tests/fixtures/sample-data.ts）。
 
 import { expect, test } from "@playwright/test";
-import { SAMPLE_BEER, SAMPLE_SOUR_STYLE, SAMPLE_STYLE, SAMPLE_STYLE_COUNT } from "#tests/fixtures/sample-data.ts";
+import { SAMPLE_BEER, SAMPLE_SOUR_STYLE, SAMPLE_SOURCE_SHOWN, SAMPLE_STYLE, SAMPLE_STYLE_COUNT } from "#tests/fixtures/sample-data.ts";
 
 test("スタイルの一覧が開き、カードとページ送りが出る", async ({ page }) => {
   const response = await page.goto("/styles");
@@ -92,19 +92,55 @@ test("詳細に、別名・スペック・関連するスタイル・ビール�
   await expect(page.locator(`main a[href="/beers/${SAMPLE_BEER.id}"]`)).toContainText("ABV: 6.50%");
 });
 
+test("解説のあるスタイルには、ひとこと・特徴・違い・銘柄・料理・質問・分類・出典が出る", async ({ page }) => {
+  await page.goto(`/styles/${SAMPLE_STYLE.id}`);
+  await expect(page.getByTestId("style-summary")).toHaveText(SAMPLE_STYLE.summary);
+  await expect(page.getByTestId("color-band")).toBeVisible();
+  for (const text of ["金色から銅色。", "柑橘のような香り。", "しっかりした苦味。", "中くらいの軽さ。"]) {
+    await expect(page.getByTestId("style-traits")).toContainText(text);
+  }
+  await expect(page.getByRole("main")).toContainText("見本のホップを、たっぷり使います。");
+  // 違いは、公開のスタイルの分だけ。相手のページへ進める。数字の幅も並ぶ
+  const comparisons = page.getByTestId("style-comparisons");
+  await expect(comparisons.getByRole("link", { name: SAMPLE_SOUR_STYLE.name }).first()).toHaveAttribute("href", `/styles/${SAMPLE_SOUR_STYLE.id}`);
+  await expect(comparisons).toContainText("見本ランビックは、苦味がなく、酸味が強い。");
+  await expect(comparisons).not.toContainText("出ないはずの文。");
+  await expect(page.getByTestId("style-examples")).toContainText("見本の定番IPA");
+  await expect(page.getByTestId("style-examples")).toContainText("見本の海外醸造所");
+  await expect(page.getByTestId("style-pairing")).toContainText("見本の揚げもの。");
+  await expect(page.getByTestId("style-pairing")).toContainText("見本のグラス。");
+  await expect(page.getByTestId("style-faqs")).toContainText(SAMPLE_STYLE.question);
+  await expect(page.getByTestId("style-classifications")).toContainText("21A");
+  await expect(page.getByRole("main").getByRole("link", { name: SAMPLE_SOURCE_SHOWN.text })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText(SAMPLE_SOURCE_SHOWN.verified);
+});
+
+test("解説のないスタイルには、解説の節を出さない", async ({ page }) => {
+  await page.goto(`/styles/${SAMPLE_SOUR_STYLE.id}`);
+  for (const id of ["style-summary", "style-traits", "style-comparisons", "style-examples", "style-pairing", "style-faqs", "style-classifications"]) {
+    await expect(page.getByTestId(id)).toHaveCount(0);
+  }
+});
+
 test("ビールのないスタイルには、まだないことを出す。0（ない）の味には、リンクを付けない", async ({ page }) => {
   await page.goto(`/styles/${SAMPLE_SOUR_STYLE.id}`);
-  await expect(page.getByText("このスタイルのビールはまだ登録されていません")).toBeVisible();
+  // ビールがなければ、空の枠を出さずに、追加への導線を出す（ログインしていなければ、ログインの窓を開くボタン）
+  await page.getByTestId("no-style-beers").getByRole("button", { name: "ビールを追加" }).click();
+  await expect(page.getByRole("dialog", { name: "ログインが必要です" })).toBeVisible();
+  await page.getByRole("button", { name: "キャンセル" }).click();
   await expect(page.getByRole("link", { name: "5 (強め)" })).toHaveCount(2);
   await expect(page.locator('main a[href^="/styles/bitterness-"]')).toHaveCount(0);
 });
 
-test("詳細に、構造化データ（パンくずと記事）が出る", async ({ page }) => {
+test("詳細に、構造化データ（パンくずと記事）が出る。質問があれば、質問の分も出る", async ({ page }) => {
+  const typesOf = () =>
+    page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")["@type"]));
   await page.goto(`/styles/${SAMPLE_STYLE.id}`);
-  const types = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")["@type"]));
-  expect(types.sort()).toEqual(["Article", "BreadcrumbList"]);
+  expect((await typesOf()).sort()).toEqual(["Article", "BreadcrumbList", "FAQPage"]);
+  await page.goto(`/styles/${SAMPLE_SOUR_STYLE.id}`);
+  expect((await typesOf()).sort()).toEqual(["Article", "BreadcrumbList"]);
 });
 
 test("味の特性のリンク（/styles/bitterness-3 の形）は、絞り込みの一覧へ進む", async ({ page }) => {

@@ -1,0 +1,42 @@
+name: ペールエール
+summary: ペールエールとは、ホップの香りを前に出しながら、麦芽とのつり合いで飲みやすくまとめた、ふつうの度数の淡色のエールです。このページの特徴と数値は、BJCP の分類でいうアメリカン・ペールエール（18B）のものです。
+appearance: 色は、淡い金色から琥珀色まで。たいていはよく澄んでいます。泡は白からオフホワイトで、やや多めに立ち、よく持ちます。
+aroma: アメリカや New World の品種のホップに由来する香りが、中くらいからやや強めに立ちます。柑橘、花、松、トロピカルフルーツなど、出方は品種で変わります。麦芽の香りは穀物のような印象で、弱めから中くらい。発酵に由来する果実のような香りは、あっても中くらいまでです。
+taste: ホップと麦芽の印象は、香りとほぼ同じです。苦味は中くらいから強め。発酵はクリーンで、後味は、ややドライからドライ。カラメルの風味は、ないか、あっても控えめです。
+mouthfeel: ボディは、やや軽めから中くらい。炭酸は中くらいから強めで、とげとげしさのない、なめらかな後口です。
+ingredients: くせのない淡色の麦芽を主体に、特殊な麦芽を少しだけ加えます。ホップは、アメリカや New World の品種。酵母は、くせがないか、わずかに果実感のある、アメリカ系・イギリス系のエール酵母です。
+pairing: アメリカの醸造所の業界団体（Brewers Association）の CraftBeer.com は、合わせる料理として、マイルドからミディアムのチェダーチーズ、ローストやグリルにした肉、アップルパイを挙げています。
+glassware: CraftBeer.com は、チューリップ型のグラスと、7〜13℃（45〜55°F）の温度を挙げています。
+differences:
+  - style: IPA
+    text: BJCP は、アメリカン・ペールエールを、アメリカンIPAより苦味が弱く、度数も低いものとしています。
+  - style: セッションIPA
+    text: BJCP によると、アメリカン・ペールエールのほうがつり合いが取れていて飲みやすく、ホップと苦味への偏りは、セッションIPAほど強くありません。
+examples:
+  - name: Sierra Nevada Pale Ale
+  - name: Deschutes Mirror Pond Pale Ale
+  - name: Half Acre Daisy Cutter Pale Ale
+faqs:
+  - q: ペールエールの度数と苦味は、どのくらいですか？
+    a: BJCP 2021 のアメリカン・ペールエールの目安は、度数が 4.5〜6.2%、苦味の単位（IBU）が 30〜50 です。
+  - q: ペールエールとIPAは、何が違いますか？
+    a: BJCP は、アメリカン・ペールエールを、アメリカンIPAより苦味が弱く、度数も低いものとしています。ホップの香りを楽しみつつ、麦芽とのつり合いで飲みやすいのが特徴です。
+classifications:
+  - guide: BJCP 2021
+    code: 18B
+    name: American Pale Ale
+specs:
+  abv_min: 4.5
+  abv_max: 6.2
+  ibu_min: 30
+  ibu_max: 50
+  srm_min: 5
+  srm_max: 10
+verified: 2026-12-29
+sources:
+  - url: https://www.bjcp.org/style/2021/18/18B/american-pale-ale/
+    fetched: 2026-12-29
+    note: 分類、数値の幅、外観・香り・味・口あたり・原料、ほかのスタイルとの比較、代表的な銘柄
+  - url: https://www.craftbeer.com/styles/american-pale-ale
+    fetched: 2026-12-29
+    note: 合う料理、グラス、温度

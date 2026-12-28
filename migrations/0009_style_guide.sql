@@ -1,0 +1,1 @@
+ALTER TABLE `beer_styles` ADD `guide` text;

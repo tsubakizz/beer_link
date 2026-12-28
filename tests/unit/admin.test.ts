@@ -536,6 +536,7 @@ describe("スタイルのフォーム", () => {
       srmMax: null,
       servingTempMin: 8,
       servingTempMax: 12,
+      guide: null,
       status: "approved",
       submittedBy: null,
       createdAt: AT,
