@@ -1,0 +1,32 @@
+---
+// ロゴのないブルワリーの見た目：名前の頭文字と、都道府県。
+// ロゴは、許可をもらったものだけ載せる（基本は付けない）ので、こちらがふつうの見た目。
+type Props = {
+  name: string;
+  prefecture?: string | null;
+  size?: "card" | "detail";
+};
+
+const { name, prefecture = null, size = "card" } = Astro.props;
+// 頭文字。絵文字や、2 つの符号でできた字を割らないように、字の単位で取る
+const initial = Array.from(name.trim())[0] ?? "";
+---
+
+<div
+  class:list={[
+    "rounded-xl w-full bg-gradient-to-br from-yellow-100 to-amber-200 flex flex-col items-center justify-center gap-2",
+    size === "card" ? "h-48" : "aspect-square shadow-lg",
+  ]}
+  data-testid="brewery-placeholder"
+  aria-hidden="true"
+>
+  <span
+    class:list={[
+      "rounded-full bg-white/70 text-amber-900 font-bold flex items-center justify-center",
+      size === "card" ? "w-20 h-20 text-4xl" : "w-32 h-32 text-6xl",
+    ]}
+  >
+    {initial}
+  </span>
+  {prefecture && <span class:list={["font-medium text-amber-900", size === "card" ? "text-xs" : "text-sm"]}>{prefecture}</span>}
+</div>

@@ -123,7 +123,7 @@ const operatingStatusOptions = OPERATING_STATUSES.map((status) => ({ value: stat
         <Field id="brewery-latitude" name="latitude" type="number" label="緯度" value={values.latitude} min={-90} max={90} step="any" placeholder="35.6812" />
         <Field id="brewery-longitude" name="longitude" type="number" label="経度" value={values.longitude} min={-180} max={180} step="any" placeholder="139.7671" />
       </div>
-      <p class="text-sm text-base-content/60">緯度と経度は、公式が示している場所だけ。両方入力するか、両方空にしてください。</p>
+      <p class="text-sm text-base-content/70">緯度と経度は、公式が示している場所だけ。両方入力するか、両方空にしてください。</p>
     </div>
   </fieldset>
 
@@ -182,7 +182,7 @@ const operatingStatusOptions = OPERATING_STATUSES.map((status) => ({ value: stat
 
     <div class="space-y-4">
       <ImageField name="image" currentKey={currentImageKey} removeName="remove_image" />
-      <p class="text-sm text-base-content/60">ロゴは、公式サイトから取らず、使ってよいと確かめたものだけを上げてください。</p>
+      <p class="text-sm text-base-content/70">ロゴは、公式サイトから取らず、使ってよいと確かめたものだけを上げてください。</p>
       <Field
         id="brewery-image-permission"
         name="image_permission"

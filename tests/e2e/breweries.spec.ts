@@ -97,7 +97,9 @@ test("公式ショップがあれば、購入の枠に出る。ビールがな�
   await expect(shops.getByRole("heading", { name: "このブルワリーのビールを購入" })).toBeVisible();
   await expect(shops.getByRole("link")).toHaveText(["公式ショップ", "Amazon"]);
   await expect(shops.getByRole("link", { name: "公式ショップ" })).toHaveAttribute("href", "https://shop-brewery.example.com/shop");
-  await expect(page.getByText("このブルワリーのビールはまだ登録されていません")).toBeVisible();
+  await expect(page.getByTestId("no-brewery-beers")).toContainText("このブルワリーのビールはまだ登録されていません");
+  await expect(page.getByTestId("no-brewery-beers").getByRole("button", { name: "ビールを追加" })).toBeVisible();
+  await expect(page.getByTestId("beer-count")).toHaveCount(0);
 });
 
 test("集めたデータの項目（読み・英語名・創業の年・公式の SNS・出典と確かめた日）が、詳細に出る", async ({ page }) => {

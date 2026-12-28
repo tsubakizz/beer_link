@@ -60,7 +60,7 @@ const params = styleFilterParams(filters);
 
     <div class="mb-6 flex items-center gap-4">
       <span class="badge badge-lg badge-primary" data-testid="total-count">全{totalCount}件</span>
-      {hasFilters && <span class="text-sm text-base-content/60">フィルター適用中</span>}
+      {hasFilters && <span class="text-sm text-base-content/70">フィルター適用中</span>}
     </div>
 
     {
@@ -73,7 +73,7 @@ const params = styleFilterParams(filters);
       ) : (
         <div class="text-center py-20">
           <div class="text-6xl mb-4">🍺</div>
-          <p class="text-lg text-base-content/60">
+          <p class="text-lg text-base-content/70">
             {hasFilters ? "条件に合うビアスタイルが見つかりませんでした" : "ビアスタイルがまだ登録されていません"}
           </p>
         </div>

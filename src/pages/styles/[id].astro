@@ -10,13 +10,12 @@ import JsonLd from "#/components/JsonLd.astro";
 import RelatedStyles from "#/components/RelatedStyles.astro";
 import Sources from "#/components/Sources.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
-import { formatAbv } from "#/lib/beer-format.ts";
+import { formatAbv, srmColor } from "#/lib/beer-format.ts";
 import { getStyleDetail, STYLE_BEERS_LIMIT } from "#/lib/db/styles.ts";
 import { FLAVOR_MAX, FLAVORS, flavorLevelLabel } from "#/lib/flavors.ts";
 import { db } from "#/lib/runtime.ts";
 import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
 import { flavorShortcutQuery } from "#/lib/style-filters.ts";
-import { srmColor } from "#/lib/style-guide.ts";
 
 const { id = "" } = Astro.params;
 
@@ -49,7 +48,7 @@ const specs = [
 
 // 色の見本：幅の下から上までを、帯で見せる
 const colorBand =
-  style.srmMin && style.srmMax ? `linear-gradient(to right, ${srmColor(style.srmMin)}, ${srmColor(style.srmMax)})` : null;
+  style.srmMin && style.srmMax ? `linear-gradient(to right, ${srmColor(style.srmMin, style.srmMin)}, ${srmColor(style.srmMax, style.srmMax)})` : null;
 
 // 特徴の 4 つ（書いてあるものだけ）
 const traits = [
@@ -109,7 +108,7 @@ const article = {
         {style.name}
         {otherNames.length > 0 && <span class="text-2xl font-normal text-base-content/70">（{otherNames.join("・")}）</span>}
       </h1>
-      {style.origin && <p class="text-lg text-base-content/60">発祥: {style.origin}</p>}
+      {style.origin && <p class="text-lg text-base-content/70">発祥: {style.origin}</p>}
       {
         guide && (
           <p class="text-lg mt-4 max-w-3xl" data-testid="style-summary">
@@ -160,7 +159,7 @@ const article = {
               colorBand && (
                 <div class="mt-4" data-testid="color-band">
                   <div class="h-6 rounded-lg border border-base-300" style={`background: ${colorBand}`} role="img" aria-label={`色の見本（SRM ${style.srmMin}〜${style.srmMax}）`} />
-                  <p class="text-xs text-base-content/60 mt-1">
+                  <p class="text-xs text-base-content/70 mt-1">
                     色の目安（SRM {style.srmMin}〜{style.srmMax}）。画面の色は、グラスに注いだ実際の見え方とは少し違います。
                   </p>
                 </div>
@@ -282,13 +281,13 @@ const article = {
       guide && guide.examples.length > 0 && (
         <div class="mb-12" data-testid="style-examples">
           <h2 class="text-2xl font-bold mb-2">代表的な銘柄</h2>
-          <p class="text-sm text-base-content/60 mb-4">このスタイルの手本として、よく挙げられるビールです。</p>
+          <p class="text-sm text-base-content/70 mb-4">このスタイルの手本として、よく挙げられるビールです。</p>
           <ul class="list-disc pl-6 space-y-1">
             {guide.examples.map((example) => (
               <li>
                 {example.name}
                 {(example.brewery || example.country) && (
-                  <span class="text-base-content/60">（{[example.brewery, example.country].filter((part) => !!part).join("、")}）</span>
+                  <span class="text-base-content/70">（{[example.brewery, example.country].filter((part) => !!part).join("、")}）</span>
                 )}
               </li>
             ))}

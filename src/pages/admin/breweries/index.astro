@@ -65,7 +65,7 @@ if (breweries.length === 0 && query.page > 1 && error === null) {
                 {/* スマホの幅では、表を横に送る。名前の列が細く折れないように、幅を取っておく */}
                 <td class="font-medium min-w-40">{brewery.name}</td>
                 <td class="whitespace-nowrap">{brewery.prefectureName ?? "-"}</td>
-                <td class="text-sm text-base-content/60 whitespace-nowrap">{formatDate(brewery.createdAt)}</td>
+                <td class="text-sm text-base-content/70 whitespace-nowrap">{formatDate(brewery.createdAt)}</td>
                 <td>
                   <RowActions id={brewery.id} status={brewery.status} editHref={`${BASE}/${brewery.id}/edit`} />
                 </td>
@@ -76,7 +76,7 @@ if (breweries.length === 0 && query.page > 1 && error === null) {
       </div>
     ) : (
       <div class="text-center py-12 bg-base-100 rounded-lg">
-        <p class="text-base-content/60">該当するブルワリーがありません</p>
+        <p class="text-base-content/70">該当するブルワリーがありません</p>
       </div>
     )
   }

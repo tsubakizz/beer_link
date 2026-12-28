@@ -54,7 +54,7 @@ const file = importKey ? `data/breweries/${fileKey}.yaml` : null;
                     <a href={link.href} target="_blank" rel="noopener noreferrer" class="link break-all">
                       {link.text}
                     </a>
-                    <span class="text-base-content/60">
+                    <span class="text-base-content/70">
                       （{link.note && `${link.note}。`}
                       {formatDay(link.fetched)}）
                     </span>
@@ -65,7 +65,7 @@ const file = importKey ? `data/breweries/${fileKey}.yaml` : null;
           </div>
         )}
       </dl>
-      <p class="text-sm text-base-content/60 mt-3">
+      <p class="text-sm text-base-content/70 mt-3">
         出典と確かめた日は、ここでは直せません。ファイルを直して、取り込み直してください。ファイルと違う値をここで保存すると、次の取り込みで「食い違い」として出ます。
       </p>
     </fieldset>

@@ -80,7 +80,7 @@ const styleName = (beer: (typeof beers)[number]) =>
                   {beer.style && beer.style.status !== "approved" && <StatusBadge status={beer.style.status} size="xs" />}
                 </td>
                 <td class="whitespace-nowrap">{beer.abv === null ? "-" : `${formatAbv(beer.abv)}%`}</td>
-                <td class="text-sm text-base-content/60 whitespace-nowrap">{formatDate(beer.createdAt)}</td>
+                <td class="text-sm text-base-content/70 whitespace-nowrap">{formatDate(beer.createdAt)}</td>
                 <td>
                   <RowActions id={beer.id} status={beer.status} editHref={`${BASE}/${beer.id}/edit`} />
                 </td>
@@ -91,7 +91,7 @@ const styleName = (beer: (typeof beers)[number]) =>
       </div>
     ) : (
       <div class="text-center py-12 bg-base-100 rounded-lg">
-        <p class="text-base-content/60">該当するビールがありません</p>
+        <p class="text-base-content/70">該当するビールがありません</p>
       </div>
     )
   }

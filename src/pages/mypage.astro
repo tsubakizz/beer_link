@@ -186,10 +186,10 @@ const saved = Astro.url.searchParams.has("saved");
                           <a href={`/beers/${review.beer.id}`} class="hover:underline">
                             <h3 class="font-bold text-lg truncate">{review.beer.name}</h3>
                           </a>
-                          <p class="text-sm text-base-content/60">{review.breweryName}</p>
+                          <p class="text-sm text-base-content/70">{review.breweryName}</p>
                           <div class="flex items-center gap-2 mt-1">
                             <StarRating value={review.rating} size="sm" />
-                            <span class="text-sm text-base-content/60">{formatDate(review.createdAt)}</span>
+                            <span class="text-sm text-base-content/70">{formatDate(review.createdAt)}</span>
                           </div>
                           {review.comment && <p class="text-sm mt-2 line-clamp-2 break-words">{review.comment}</p>}
                           <ReviewActions beerId={review.beer.id} reviewId={review.id} back="mypage" />
@@ -205,7 +205,7 @@ const saved = Astro.url.searchParams.has("saved");
               ) : (
                 <div class="text-center py-8">
                   <div class="text-4xl mb-2">📝</div>
-                  <p class="text-base-content/60">まだレビューがありません</p>
+                  <p class="text-base-content/70">まだレビューがありません</p>
                   <a href="/beers" class="btn btn-primary btn-sm mt-4">
                     ビールを探す
                   </a>
@@ -229,7 +229,7 @@ const saved = Astro.url.searchParams.has("saved");
               ) : (
                 <div class="text-center py-8">
                   <div class="text-4xl mb-2">❤️</div>
-                  <p class="text-base-content/60">お気に入りはまだありません</p>
+                  <p class="text-base-content/70">お気に入りはまだありません</p>
                   <a href="/beers" class="btn btn-primary btn-sm mt-4">
                     ビールを探す
                   </a>

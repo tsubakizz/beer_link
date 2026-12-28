@@ -1,5 +1,5 @@
 ---
-// フッター。見た目は旧版（FooterClient）と同じ。
+// フッター。組み方は旧版（FooterClient）と同じ（色は、テーマの色）。
 // ログインしていれば、ログアウトのボタンも出す（フォームの POST）。
 import Bubbles from "#/components/Bubbles.astro";
 import { FOOTER_LINKS, SITE_NAME } from "#/lib/site.ts";
@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear();
 
     <div class="text-center">
       <p class="text-amber-900">Copyright {currentYear} {SITE_NAME}. All rights reserved.</p>
-      <p class="text-sm mt-2 text-amber-800">お酒は20歳になってから。飲酒運転は法律で禁止されています。</p>
+      <p class="text-sm mt-2 text-amber-900">お酒は20歳になってから。飲酒運転は法律で禁止されています。</p>
     </div>
   </div>
 </footer>

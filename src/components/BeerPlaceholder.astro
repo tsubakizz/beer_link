@@ -1,0 +1,27 @@
+---
+// 画像のないビールの見た目：スタイルの色で満たしたグラスの絵と、スタイルの名前。
+// 画像は、ないのがふつう（ほかのサイトから取ってこない）。その前提で、ない状態を「欠けている」ように見せない。
+import BeerGlass from "#/components/BeerGlass.astro";
+
+type Props = {
+  /** スタイルの名前（「その他」のときは、自分で書いた名前）。なければ出さない */
+  label?: string | null;
+  srmMin?: number | null;
+  srmMax?: number | null;
+  /** カード（一覧）か、詳細か */
+  size?: "card" | "detail";
+};
+
+const { label = null, srmMin = null, srmMax = null, size = "card" } = Astro.props;
+---
+
+<div
+  class:list={[
+    "rounded-xl w-full bg-gradient-to-b from-amber-50 to-amber-100 flex flex-col items-center justify-center gap-2",
+    size === "card" ? "h-48" : "aspect-square shadow-lg",
+  ]}
+  data-testid="beer-placeholder"
+>
+  <BeerGlass srmMin={srmMin} srmMax={srmMax} class={size === "card" ? "h-28 w-auto" : "h-48 w-auto"} />
+  {label && <span class:list={["font-medium text-amber-900 px-3 text-center line-clamp-1", size === "card" ? "text-xs" : "text-sm"]}>{label}</span>}
+</div>

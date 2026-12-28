@@ -1,8 +1,7 @@
 ---
-// すべてのページの枠：head（メタ情報）、ヘッダー、フッター、後ろの泡。見た目は旧版（src/app/layout.tsx）と同じ。
+// すべてのページの枠：head（メタ情報）、ヘッダー、フッター。泡は、ヘッダーとフッターと、トップの帯だけ（本文の後ろには出さない）。
 // 計測（GTM）は、本番だけで読み込む。広告のスクリプトは、まだ入れていない（審査が通るまで読み込まない）。
 import "#/styles/global.css";
-import BackgroundBubbles from "#/components/BackgroundBubbles.astro";
 import SiteFooter from "#/components/SiteFooter.astro";
 import SiteHeader from "#/components/SiteHeader.astro";
 import { stage } from "#/lib/runtime.ts";
@@ -78,7 +77,6 @@ const gtmId = gtmIdFor(stage(), analytics);
         </noscript>
       )
     }
-    <BackgroundBubbles />
     <div class="min-h-screen flex flex-col relative z-10">
       <SiteHeader />
       <main class="flex-1">

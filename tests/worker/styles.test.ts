@@ -106,7 +106,7 @@ describe("スタイルの詳細", () => {
         customStyleText: null,
         availability: null,
         brewery: { id: 1, name: "A 醸造" },
-        style: { id: 1, name: "IPA" },
+        style: { id: 1, name: "IPA", srmMin: null, srmMax: null },
       },
     ]);
   });

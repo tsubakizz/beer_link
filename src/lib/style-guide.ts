@@ -1,4 +1,4 @@
-// スタイルの解説の本文（beer_styles.guide の列に、JSON で入れるもの）の形と、読み方。色（SRM）の見本。
+// スタイルの解説の本文（beer_styles.guide の列に、JSON で入れるもの）の形と、読み方。
 // 正は data/styles/<名前>.yaml（読みと確かめは src/lib/style-files.ts）。ここは、ページ（Worker）からも読む。
 
 import type { DataSource } from "#/lib/db/schema/columns.ts";
@@ -82,20 +82,4 @@ export function readStyleGuide(value: unknown): StyleGuide | null {
     sources: list(value.sources) as Array<DataSource>,
     verifiedOn,
   };
-}
-
-/**
- * 色の数字（SRM）を、画面の色にする。1〜40 の、よく使われている対応表。
- * 画面の色は、グラスの厚みや光で変わる実際の見え方とは合わない。目安として出す
- */
-const SRM_COLORS = [
-  "#FFE699", "#FFD878", "#FFCA5A", "#FFBF42", "#FBB123", "#F8A600", "#F39C00", "#EA8F00", "#E58500", "#DE7C00",
-  "#D77200", "#CF6900", "#CB6200", "#C35900", "#BB5100", "#B54C00", "#B04500", "#A63E00", "#A13700", "#9B3200",
-  "#952D00", "#8E2900", "#882300", "#821E00", "#7B1A00", "#771900", "#701400", "#6A0E00", "#660D00", "#5E0B00",
-  "#5A0A02", "#600903", "#520907", "#4C0505", "#470606", "#440607", "#3F0708", "#3B0607", "#3A070B", "#36080A",
-] as const;
-
-export function srmColor(srm: number): string {
-  const index = Math.min(Math.max(Math.round(srm), 1), SRM_COLORS.length) - 1;
-  return SRM_COLORS[index] ?? SRM_COLORS[0];
 }

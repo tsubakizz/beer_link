@@ -19,10 +19,8 @@ const { style } = Astro.props;
     </div>
 
     <div class="card-body pt-4">
-      {style.origin && <p class="text-sm text-base-content/60">発祥: {style.origin}</p>}
-      <p class="text-sm text-base-content/80 line-clamp-3">
-        {style.shortDescription || style.description || "説明はまだありません"}
-      </p>
+      {style.origin && <p class="text-sm text-base-content/70">発祥: {style.origin}</p>}
+      {(style.shortDescription || style.description) && <p class="text-sm text-base-content/80 line-clamp-3">{style.shortDescription || style.description}</p>}
 
       <div class="flex flex-wrap gap-2 mt-auto pt-2">
         {

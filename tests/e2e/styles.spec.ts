@@ -31,9 +31,26 @@ test("2 ページ目は、タイトルと canonical が変わる", async ({ page
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://beer-link.com/styles?page=2");
 });
 
-test("絞り込むと、見出しが変わり、検索に載せない。空の欄は URL に残らない", async ({ page }) => {
+test("スマホでは、味の欄を畳んでおく。絞り込んでいるときは、開いたまま出す", async ({ page, isMobile }) => {
+  await page.goto("/styles");
+  if (isMobile) {
+    await expect(page.getByTestId("style-ranges")).toBeHidden();
+    // 欄より先に、結果のカードが 1 画面目に入る
+    const firstCard = page.locator('main a[href^="/styles/"]').first();
+    expect((await firstCard.boundingBox())?.y ?? Infinity).toBeLessThan(page.viewportSize()?.height ?? 0);
+    await page.getByTestId("style-ranges-toggle").click();
+  }
+  await expect(page.getByTestId("style-ranges")).toBeVisible();
+  await page.goto("/styles?bitterness_min=4");
+  await expect(page.getByTestId("style-ranges")).toBeVisible();
+});
+
+test("絞り込むと、見出しが変わり、検索に載せない。空の欄は URL に残らない", async ({ page, isMobile }) => {
   await page.goto("/styles");
   await page.getByLabel("キーワード検索").fill("IPA");
+  if (isMobile) {
+    await page.getByTestId("style-ranges-toggle").click();
+  }
   await page.getByLabel("苦味の下限").selectOption("4");
   await page.getByRole("button", { name: "検索" }).click();
   await expect(page).toHaveURL(/\/styles\?q=IPA&bitterness_min=4$/);

@@ -1,5 +1,5 @@
 ---
-// 管理画面のダッシュボード：確認済みの件数と、確認を待っているもの。見た目は旧版（src/app/admin/page.tsx）と同じ。
+// 管理画面のダッシュボード：確認済みの件数と、確認を待っているもの。組み方は旧版（src/app/admin/page.tsx）と同じ（色は、テーマの色）。
 // 旧版になかった、未対応のお問い合わせの枠を足した。
 import AdminLayout from "#/layouts/AdminLayout.astro";
 import { dashboardCounts } from "#/lib/db/admin.ts";
@@ -88,7 +88,7 @@ const waiting = [
             <p class="text-4xl font-bold text-warning" data-testid="waiting-count">
               {item.value}
             </p>
-            <p class="text-base-content/60">{item.unit}</p>
+            <p class="text-base-content/70">{item.unit}</p>
             <div class="card-actions justify-end mt-4">
               <a href={item.href} class="btn btn-primary btn-sm">
                 確認する

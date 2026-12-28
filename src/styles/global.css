@@ -1,17 +1,45 @@
 /*
- * Tailwind（v4）と DaisyUI（v5）。旧版の src/app/globals.css を持ってきた（移植では見た目を変えない）。違いは 3 つ：
+ * Tailwind（v4）と DaisyUI（v5）。もとは、旧版の src/app/globals.css。違いは 3 つ：
  * - クラスを探す範囲を src/ だけにした（legacy/ にある旧版のコードを読みに行かないように）
  * - 書体（Geist）の指定は、持ってこなかった。端末の書体で出す（下の --font-sans。本番で実際に出ている並びを、そのまま書いた）。
  *   旧版は Geist を読み込む書き方だったが、本番では効いていなかった：Geist の変数（--font-geist-sans）を body に付けていたのに、
  *   それを使う --font-sans は :root で決めていたので空になり、body の font-family がまるごと無効になって、html の既定を継いでいた
  *   （2026-12-28 に、本番の全部の要素の書体を調べて確かめた）。移植では見た目を変えないので、本番で実際に出ている並びに合わせる。
  *   Geist を入れるかどうかは、デザインの段階（プランの §5.6 の 8）で決める
- * - DaisyUI のテーマを、明るいもの 1 つだけにした。旧版は既定のまま（端末がダークモードだと暗いテーマに切り替わる）で、
+ * - DaisyUI のテーマを、明るいもの 1 つだけにした（色は、下の daisyui/theme で、ビールの色に置き換えてある）。旧版は既定のまま（端末がダークモードだと暗いテーマに切り替わる）で、
  *   ページの地と文字の色は明るいまま固定なので、カードと入力欄だけが黒くなって文字が読めなかった（プランの §2 の 18）
  */
 @import "tailwindcss" source("..");
 @plugin "daisyui" {
   themes: light --default;
+}
+
+/*
+ * 色のテーマ（DaisyUI 5 の書き方。明るいテーマの色を、ビールの色に置き換える）。
+ * - primary は、深い琥珀色。ボタンの地（文字は白）にも、リンクの文字（地は白）にも使うので、どちらでも読める濃さにしてある
+ *   （白との比は 5.0。金色 #eab308 を primary にすると、リンクの文字が 1.9 になって読めない）
+ * - secondary は、ホップの緑。数や印を、琥珀色と見分けるための色
+ * - accent は、濃い茶色（ヘッダーとフッターの文字と同じ）
+ * - base は、ページの地（--background）になじむ、少し暖かい灰色
+ * 色を変えるときは、文字と地の比（4.5 以上）を測る
+ */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  --color-primary: #b45309;
+  --color-primary-content: #ffffff;
+  --color-secondary: #3f6212;
+  --color-secondary-content: #ffffff;
+  --color-accent: #78350f;
+  --color-accent-content: #fffbeb;
+  --color-neutral: #292524;
+  --color-neutral-content: #fafaf9;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f3ea;
+  --color-base-300: #e8e2d4;
+  --color-base-content: #1f2937;
+  --radius-box: 1rem;
+  --radius-field: 0.5rem;
 }
 
 @theme {
@@ -48,47 +76,6 @@
 :root {
   --background: #fffdf7;
   --foreground: #1f2937;
-
-  /*
-   * DaisyUI のテーマ（金と琥珀色）。DaisyUI 4 までの変数名なので、DaisyUI 5 では効いていない
-   * （ボタンやバッジは DaisyUI の既定の色で出る。プランの §2 の 11）。色のねらいを残すために、旧版のまま置いてある。
-   * DaisyUI 5 の書き方（--color-primary など）に直すのは、本番を切り替えた直後（プランの §6 の 5）
-   */
-  --p: 45 93% 47%;        /* primary: golden yellow */
-  --pf: 43 96% 40%;       /* primary-focus */
-  --pc: 20 14% 10%;       /* primary-content: dark text */
-
-  --s: 38 92% 50%;        /* secondary: amber */
-  --sf: 32 95% 44%;       /* secondary-focus */
-  --sc: 0 0% 100%;        /* secondary-content */
-
-  --a: 32 95% 44%;        /* accent: deep amber */
-  --af: 28 80% 38%;       /* accent-focus */
-  --ac: 0 0% 100%;        /* accent-content */
-
-  --n: 220 13% 18%;       /* neutral: gray-800 */
-  --nf: 220 13% 13%;      /* neutral-focus */
-  --nc: 0 0% 100%;        /* neutral-content */
-
-  --b1: 0 0% 100%;        /* base-100: white */
-  --b2: 0 0% 96%;         /* base-200: light gray */
-  --b3: 0 0% 92%;         /* base-300: gray */
-  --bc: 220 13% 18%;      /* base-content */
-
-  --in: 217 91% 60%;      /* info */
-  --su: 142 71% 45%;      /* success */
-  --wa: 48 96% 53%;       /* warning */
-  --er: 0 84% 60%;        /* error */
-
-  --rounded-box: 1rem;
-  --rounded-btn: 0.5rem;
-  --rounded-badge: 1.9rem;
-  --animation-btn: 0.25s;
-  --animation-input: 0.2s;
-  --btn-focus-scale: 0.95;
-  --border-btn: 1px;
-  --tab-border: 1px;
-  --tab-radius: 0.5rem;
 }
 
 body {
@@ -148,13 +135,9 @@ body {
   }
 }
 
-/* 浮遊アニメーション（背景泡用） */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-15px);
+/* 動きを減らす設定の端末では、泡を上げない（止まった泡は、見えない） */
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
   }
 }

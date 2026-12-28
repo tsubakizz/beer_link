@@ -65,7 +65,7 @@ if (styles.length === 0 && query.page > 1 && error === null) {
                 </td>
                 {/* スマホの幅では、表を横に送る。名前の列が細く折れないように、幅を取っておく */}
                 <td class="font-medium min-w-40">{style.name}</td>
-                <td class="max-w-xs text-sm text-base-content/60">
+                <td class="max-w-xs text-sm text-base-content/70">
                   {style.otherNames.length > 0 ? (
                     <div class="flex flex-wrap gap-1">
                       {style.otherNames.map((name) => (
@@ -76,8 +76,8 @@ if (styles.length === 0 && query.page > 1 && error === null) {
                     "-"
                   )}
                 </td>
-                <td class="max-w-xs truncate text-sm text-base-content/60">{style.description || "-"}</td>
-                <td class="text-sm text-base-content/60 whitespace-nowrap">{formatDate(style.createdAt)}</td>
+                <td class="max-w-xs truncate text-sm text-base-content/70">{style.description || "-"}</td>
+                <td class="text-sm text-base-content/70 whitespace-nowrap">{formatDate(style.createdAt)}</td>
                 <td>
                   <RowActions id={style.id} status={style.status} editHref={`${BASE}/${style.id}/edit`} />
                 </td>
@@ -88,7 +88,7 @@ if (styles.length === 0 && query.page > 1 && error === null) {
       </div>
     ) : (
       <div class="text-center py-12 bg-base-100 rounded-lg">
-        <p class="text-base-content/60">該当するスタイルがありません</p>
+        <p class="text-base-content/70">該当するスタイルがありません</p>
       </div>
     )
   }

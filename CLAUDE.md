@@ -141,6 +141,7 @@ src/
         ├── client.ts       # DB接続（createDb）
         ├── master.ts       # マスターデータ
         ├── admin.ts admin-*.ts  # 管理画面からの読み書き（状態にかかわらず全部を読む）
+        ├── home.ts         # トップページに出すもの（登録数、新しいビールとレビュー、ビールの多いスタイル、都道府県）
         ├── data-import.ts  # 集めたデータの取り込みの計画（D1 にあるものと突き合わせて、流す文・食い違い・不備を返す）
         ├── style-import.ts # スタイルの解説の取り込みの計画（解説はまるごと入れ替え、数値は空だけ埋める）
         └── *.ts            # テーブルごとの読み書き（公開のページと会員の機能）
@@ -226,6 +227,12 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
 - SNS で共有したときの画像（`og:image`）は、何も渡さなければサイトの画像（`public/og-image.png`）。そのページの写真があるときは、`BaseLayout.astro` の `ogImage` に `imageUrl()` の結果を渡す
 - 計測のタグ（GTM）は、`BaseLayout.astro` が本番だけで出す（`gtmIdFor()`）。ページの側で足さない。計測に混ぜないページの枠は `analytics={false}`（管理画面）
+- 色は、DaisyUI のテーマ（`src/styles/global.css` の `daisyui/theme`）で決める：primary は深い琥珀色、secondary はホップの緑、accent は濃い茶色。ボタン・バッジ・リンクは、テーマの色のクラス（`btn-primary`・`link-primary` など）で書き、琥珀色を直接（`bg-amber-600 text-white` など）書かない。色を足す・変えるときは、文字と地の比（4.5 以上）を測る。補足の文字の薄さは `text-base-content/70` まで（`/60` は足りない）
+- 画像は、ないのがふつう（ほかのサイトから取ってこない）。画像のないビールは `BeerPlaceholder.astro`（スタイルの色のグラスの絵）、ロゴのないブルワリーは `BreweryPlaceholder.astro`（頭文字と都道府県）。カードに出すビール（`BeerSummary`）は、そのためにスタイルの色（SRM）も読む
+- 星は `StarRating.astro`（数字も一緒に出る。横に数字を足さない）
+- 0 件のときは、数（「0 ビール」）や空の枠を出さない。足せるものなら、追加への導線にする
+- 泡は、ヘッダー・フッターと、トップのいちばん下の帯だけ。本文の後ろに置かない。動きを減らす設定の端末では止める
+- 見た目を直すときは、前と後の画面写真を撮る（`dip e2e -- --grep @shots`。`tmp/shots/current/` にできるので、フォルダの名前を変えて残す）
 - 書体は、端末のもの。書体のファイルを読み込まない（本番の旧版で実際に出ている見た目と同じ。並びは `src/styles/global.css` の `--font-sans` に書いて固定してある。Tailwind の既定に任せると、いまの版では別の並びになる）。入れるかどうかは、デザインの段階で tsubaki さんと決める。外の書体の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`。ブルワリーとビールの詳細の中身は、`src/lib/structured-data.ts` で組み立てる（ページに直接書かない。値のある項目だけを出す）

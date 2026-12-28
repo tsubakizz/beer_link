@@ -25,7 +25,7 @@ const links = sourceLinks(sources);
               <a href={link.href} target="_blank" rel="noopener noreferrer" class="link link-primary break-all">
                 {link.text}
               </a>
-              <span class="text-base-content/60">
+              <span class="text-base-content/70">
                 （{link.note && `${link.note}。`}
                 <time datetime={link.fetched}>{formatDay(link.fetched)}</time>に確認）
               </span>
@@ -34,11 +34,11 @@ const links = sourceLinks(sources);
         </ul>
       )}
       {verifiedOn && (
-        <p class="text-sm text-base-content/60 mt-3">
+        <p class="text-sm text-base-content/70 mt-3">
           最終確認日：<time datetime={verifiedOn}>{formatDay(verifiedOn)}</time>
         </p>
       )}
-      <p class="text-sm text-base-content/60 mt-1">
+      <p class="text-sm text-base-content/70 mt-1">
         内容に誤りがあれば、<a href="/contact" class="link">お問い合わせ</a>からお知らせください。
       </p>
     </section>

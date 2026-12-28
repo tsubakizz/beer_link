@@ -1,6 +1,8 @@
 ---
 // スタイル一覧の絞り込み。ふつうのフォーム（GET）で、JavaScript なしで動く。
 // 空のままの欄も URL に付いて送られるが、ページの側（src/pages/styles/index.astro）が、整えた URL へ転送する。
+// スマホでは、味の欄（5 行）を畳んでおく（最初の 1 画面が欄で埋まって、結果が見えなかった）。開け閉めは、チェックボックスと CSS だけ。
+// 味で絞り込んでいるときは、開いたまま出す。PC の幅では、いつも開いている。
 import { FLAVORS } from "#/lib/flavors.ts";
 import { filterDescriptions, rangeDescription, type StyleFilters } from "#/lib/style-filters.ts";
 
@@ -10,6 +12,7 @@ type Props = {
 
 const { filters } = Astro.props;
 const hasFilters = filterDescriptions(filters).length > 0;
+const hasRanges = FLAVORS.some(({ key }) => filters.ranges[key].min !== null || filters.ranges[key].max !== null);
 const LEVELS = [1, 2, 3, 4, 5];
 ---
 
@@ -22,7 +25,19 @@ const LEVELS = [1, 2, 3, 4, 5];
       <input id="style-q" type="text" name="q" placeholder="スタイル名で検索..." class="input input-bordered w-full" value={filters.q ?? ""} />
     </div>
 
-    <div class="space-y-3 mb-4">
+    {/* name を付けないので、フォームでは送られない */}
+    <input id="style-ranges-toggle" type="checkbox" class="peer sr-only" checked={hasRanges} />
+    <label
+      for="style-ranges-toggle"
+      class="md:hidden btn btn-ghost btn-sm justify-start mb-2 peer-focus-visible:outline peer-focus-visible:outline-2"
+      data-testid="style-ranges-toggle"
+    >
+      味の特徴で絞り込む
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </label>
+    <div class="hidden peer-checked:block md:block space-y-3 mb-4" data-testid="style-ranges">
       {
         FLAVORS.map(({ key, label }) => {
           const range = filters.ranges[key];
@@ -40,7 +55,7 @@ const LEVELS = [1, 2, 3, 4, 5];
                   </option>
                 ))}
               </select>
-              <span class="text-sm text-base-content/60">〜</span>
+              <span class="text-sm text-base-content/70">〜</span>
               <select class="select select-bordered select-sm w-20" name={`${key}_max`} aria-label={`${label}の上限`}>
                 <option value="" selected={range.max === null}>
                   -
@@ -51,7 +66,7 @@ const LEVELS = [1, 2, 3, 4, 5];
                   </option>
                 ))}
               </select>
-              {description && <span class="text-sm text-base-content/60">({description})</span>}
+              {description && <span class="text-sm text-base-content/70">({description})</span>}
             </div>
           );
         })

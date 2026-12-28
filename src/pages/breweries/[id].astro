@@ -2,7 +2,8 @@
 // ブルワリーの詳細：紹介、所在地、創業の年、Web サイトと公式の SNS、製造ビール、購入先、出典。
 import BeerCard from "#/components/BeerCard.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
-import BreweryIcon from "#/components/BreweryIcon.astro";
+import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
+import BreweryPlaceholder from "#/components/BreweryPlaceholder.astro";
 import JsonLd from "#/components/JsonLd.astro";
 import ShopLinks from "#/components/ShopLinks.astro";
 import Sources from "#/components/Sources.astro";
@@ -76,9 +77,7 @@ const structured = breweryJsonLd({
               class="rounded-xl w-full h-auto min-h-64 object-contain shadow-lg bg-base-200"
             />
           ) : (
-            <div class="rounded-xl w-full aspect-square bg-base-200 flex items-center justify-center shadow-lg">
-              <BreweryIcon class="w-24 h-24 text-base-content/30" />
-            </div>
+            <BreweryPlaceholder name={brewery.name} prefecture={prefecture?.name} size="detail" />
           )
         }
       </div>
@@ -88,7 +87,7 @@ const structured = breweryJsonLd({
 
         {
           otherNames.length > 0 && (
-            <p class="text-sm text-base-content/60 -mt-2 mb-4" data-testid="alternate-names">
+            <p class="text-sm text-base-content/70 -mt-2 mb-4" data-testid="alternate-names">
               {otherNames.join(" ／ ")}
             </p>
           )
@@ -98,14 +97,14 @@ const structured = breweryJsonLd({
           closed && (
             <p class="mb-4" data-testid="operating-status">
               <span class="badge badge-neutral">{OPERATING_STATUS_LABELS.closed}</span>
-              <span class="text-sm text-base-content/60 ml-2">このブルワリーは、営業を終えています。</span>
+              <span class="text-sm text-base-content/70 ml-2">このブルワリーは、営業を終えています。</span>
             </p>
           )
         }
 
         {
           prefecture && (
-            <p class="text-lg text-base-content/60 mb-4">
+            <p class="text-lg text-base-content/70 mb-4">
               📍{" "}
               <a href={breweryPrefecturePath(prefecture.id)} class="hover:text-primary transition-colors">
                 {prefecture.name}
@@ -162,9 +161,16 @@ const structured = breweryJsonLd({
           }
         </div>
 
-        <div class="mt-6">
-          <span class="badge badge-lg badge-secondary" data-testid="beer-count">{beerCount} ビール</span>
-        </div>
+        {
+          // 0 件のときは、数を出さない（「0 ビール」は、欠けているように見えるだけ）
+          beerCount > 0 && (
+            <div class="mt-6">
+              <span class="badge badge-lg badge-secondary" data-testid="beer-count">
+                {beerCount} ビール
+              </span>
+            </div>
+          )
+        }
 
         {
           prefecture && (
@@ -209,8 +215,13 @@ const structured = breweryJsonLd({
             )}
           </>
         ) : (
-          <div class="text-center py-12 bg-base-200 rounded-lg">
-            <p class="text-base-content/60">このブルワリーのビールはまだ登録されていません</p>
+          // 空の枠を出さずに、追加への導線を出す（中に dialog が入るので、p ではなく div）
+          <div class="text-base-content/80" data-testid="no-brewery-beers">
+            このブルワリーのビールはまだ登録されていません。飲んだことのあるビールがあれば、
+            <AuthRequiredLink href="/submit/beer" class="link link-primary">
+              ビールを追加
+            </AuthRequiredLink>
+            してください。
           </div>
         )
       }

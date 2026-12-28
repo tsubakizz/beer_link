@@ -1,6 +1,6 @@
 ---
 // ブルワリーのカード（一覧に並べる）。
-import BreweryIcon from "#/components/BreweryIcon.astro";
+import BreweryPlaceholder from "#/components/BreweryPlaceholder.astro";
 import type { BrewerySummary } from "#/lib/db/breweries.ts";
 import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { imageUrl } from "#/lib/runtime.ts";
@@ -27,21 +27,19 @@ const description = brewery.shortDescription || brewery.description;
             class="rounded-xl h-48 w-full object-contain bg-base-200"
           />
         ) : (
-          <div class="rounded-xl h-48 w-full bg-base-200 flex items-center justify-center">
-            <BreweryIcon class="w-16 h-16 text-base-content/30" />
-          </div>
+          <BreweryPlaceholder name={brewery.name} prefecture={brewery.prefecture?.name} />
         )
       }
     </figure>
     <div class="card-body">
       <h3 class="card-title text-lg">{brewery.name}</h3>
 
-      {brewery.prefecture && <p class="text-sm text-base-content/60">{brewery.prefecture.name}</p>}
+      {brewery.prefecture && <p class="text-sm text-base-content/70">{brewery.prefecture.name}</p>}
 
       {description && <p class="text-sm text-base-content/80 line-clamp-2">{description}</p>}
 
       <div class="flex flex-wrap gap-2 mt-2">
-        <span class="badge badge-secondary badge-sm">{brewery.beerCount} ビール</span>
+        {brewery.beerCount > 0 && <span class="badge badge-secondary badge-sm">{brewery.beerCount} ビール</span>}
         {brewery.operatingStatus === "closed" && <span class="badge badge-neutral badge-sm">{OPERATING_STATUS_LABELS.closed}</span>}
       </div>
     </div>

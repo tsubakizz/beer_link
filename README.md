@@ -46,6 +46,7 @@ dip ls          # 使えるコマンドの一覧
 | `dip data import [--dry-run]` | 確かめてから、手元の D1 にあるものと突き合わせて、足りないものを入れる。`--dry-run` は、何をするかを出すだけ |
 | `dip test` | 自動テスト（vitest） |
 | `dip e2e` | 画面のテスト（Playwright）。初回は `dip compose build e2e` でブラウザ入りのイメージを作る。時間がかかるので、検証用・本番に出す前にだけ流す |
+| `dip e2e -- --grep @shots` | 主なページの画面写真を、スマホと PC の幅で撮る（`tmp/shots/current/`。git には入れない）。見た目を直す前と後を並べて見るため。ふだんの `dip e2e` では流れない |
 | `dip check` | binding の型を作り直してから、型の検査（`astro check`。テストとスクリプトも見る） |
 | `dip build` | 本番向けのビルド。検証用は `dip build --mode staging` |
 | `dip og-image` | SNS 用の画像（`public/og-image.png`）を作り直す（[書体・計測のタグ・SNS 用の画像](#書体計測のタグsns-用の画像)）。見た目を変えたときだけ |

@@ -11,13 +11,30 @@ test("トップが開き、検索に載る。構造化データ（サイト）�
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://beer-link.com/");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.getByText("知って繋がる、ビールの楽しさ").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Beer Linkの特徴" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beer Linkでできること" })).toBeVisible();
   await expect(page.getByRole("link", { name: "ガイドを見る" })).toHaveAttribute("href", "/guides");
   await expect(page.getByRole("link", { name: "無料で登録する" })).toHaveAttribute("href", "/register");
   const types = await page
     .locator('script[type="application/ld+json"]')
     .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")["@type"]));
   expect(types).toEqual(["WebSite"]);
+});
+
+test("トップに、実際の中身（登録数・新しいビール・スタイル・レビュー・都道府県）が出る。泡は、本文の後ろに出さない", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("home-stats")).toContainText("ビール");
+  // 画像のないビールは、グラスの絵で出る
+  const beers = page.getByTestId("home-new-beers");
+  await expect(beers.locator('a[href^="/beers/"]').first()).toBeVisible();
+  await expect(beers.getByTestId("beer-glass").first()).toBeVisible();
+  await expect(page.getByTestId("home-styles").locator('a[href^="/beers/style/"]').first()).toBeVisible();
+  await expect(page.getByTestId("home-reviews").getByTestId("star-rating").first()).toBeVisible();
+  await expect(page.getByTestId("home-prefectures").locator('a[href^="/breweries/prefecture/"]').first()).toBeVisible();
+  // 後ろの泡は、いちばん下の帯の中だけ（画面に貼り付いていない）
+  await expect(page.getByTestId("background-bubbles")).toHaveCount(1);
+  await expect(page.getByTestId("background-bubbles")).toHaveCSS("position", "absolute");
+  await page.goto("/beers");
+  await expect(page.getByTestId("background-bubbles")).toHaveCount(0);
 });
 
 test("文章のページが、それぞれの見出しと title で開く", async ({ page }) => {

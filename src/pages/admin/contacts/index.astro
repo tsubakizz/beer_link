@@ -1,5 +1,5 @@
 ---
-// 管理画面：お問い合わせ。状態ごとに並べ、状態を変える・管理者メモを書く。見た目は旧版（src/app/admin/contacts）と同じ。
+// 管理画面：お問い合わせ。状態ごとに並べ、状態を変える・管理者メモを書く。組み方は旧版（src/app/admin/contacts）と同じ（色は、テーマの色）。
 // 旧版との違い：1 ページ 30 件（旧版は 20 件）。「未対応に戻す」を足した。
 import ContactCard from "#/components/admin/ContactCard.astro";
 import Pagination from "#/components/Pagination.astro";
@@ -78,7 +78,7 @@ const tabs = CONTACT_STATUSES.map((status) => ({
           <div class="text-5xl mb-4" aria-hidden="true">
             📭
           </div>
-          <p class="text-base-content/60">{CONTACT_EMPTY_TEXTS[query.status]}</p>
+          <p class="text-base-content/70">{CONTACT_EMPTY_TEXTS[query.status]}</p>
         </div>
       )
     }

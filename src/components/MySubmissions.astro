@@ -22,7 +22,7 @@ const STATUS_BADGES: Record<ReviewStatus, string> = { pending: "badge-warning", 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
     <h2 class="card-title">申請したもの</h2>
-    <p class="text-sm text-base-content/60 mb-4">申請したものは、内容を確認したあと、公開のページに掲載されます。</p>
+    <p class="text-sm text-base-content/70 mb-4">申請したものは、内容を確認したあと、公開のページに掲載されます。</p>
 
     {
       submissions.length > 0 ? (
@@ -40,7 +40,7 @@ const STATUS_BADGES: Record<ReviewStatus, string> = { pending: "badge-warning", 
                       item.name
                     )}
                   </p>
-                  <p class="text-sm text-base-content/60">
+                  <p class="text-sm text-base-content/70">
                     {KIND_LABELS[item.kind]}
                     {item.breweryName && <span>（{item.breweryName}）</span>}・<time datetime={item.createdAt.toISOString()}>{formatDate(item.createdAt)}</time>
                   </p>
@@ -49,13 +49,13 @@ const STATUS_BADGES: Record<ReviewStatus, string> = { pending: "badge-warning", 
               </li>
             ))}
           </ul>
-          {truncated && <p class="text-xs text-base-content/60 mt-2">新しいものから {MY_SUBMISSIONS_MAX} 件を出しています。</p>}
+          {truncated && <p class="text-xs text-base-content/70 mt-2">新しいものから {MY_SUBMISSIONS_MAX} 件を出しています。</p>}
         </>
       ) : (
         <div class="text-center py-8">
           <div class="text-4xl mb-2">🍻</div>
-          <p class="text-base-content/60">まだ申請はありません</p>
-          <p class="text-sm text-base-content/60 mt-1">一覧にないビールやブルワリーを見つけたら、追加できます。</p>
+          <p class="text-base-content/70">まだ申請はありません</p>
+          <p class="text-sm text-base-content/70 mt-1">一覧にないビールやブルワリーを見つけたら、追加できます。</p>
           <div class="flex flex-wrap justify-center gap-2 mt-4">
             <a href="/submit/beer" class="btn btn-primary btn-sm">
               ビールを追加

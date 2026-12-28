@@ -10,8 +10,12 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 const mobile = devices["Pixel 7"];
 const desktop = { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } };
 
+// 画面写真（tests/e2e/shots.spec.ts）は、ふだんは流さない。撮るときは dip e2e -- --grep @shots
+const takingShots = process.argv.some((arg) => arg.includes("@shots"));
+
 export default defineConfig({
   testDir: "tests/e2e",
+  grepInvert: takingShots ? undefined : /@shots/,
   outputDir: "test-results",
   // 1 つの開発サーバーと 1 つの D1 を使い回すので、順に流す
   workers: 1,

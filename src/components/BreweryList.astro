@@ -26,7 +26,7 @@ const { breweries, totalCount, filters, prefectures, filterNote, basePath, param
 
 <div class="mb-6 flex items-center gap-4">
   <span class="badge badge-lg badge-secondary" data-testid="total-count">全{totalCount}件</span>
-  {filterNote && <span class="text-sm text-base-content/60">{filterNote}</span>}
+  {filterNote && <span class="text-sm text-base-content/70">{filterNote}</span>}
 </div>
 
 {
@@ -39,7 +39,7 @@ const { breweries, totalCount, filters, prefectures, filterNote, basePath, param
   ) : (
     <div class="text-center py-20">
       <div class="text-6xl mb-4">🏭</div>
-      <p class="text-lg text-base-content/60">
+      <p class="text-lg text-base-content/70">
         {filterNote ? "条件に合うブルワリーが見つかりませんでした" : "ブルワリーがまだ登録されていません"}
       </p>
     </div>

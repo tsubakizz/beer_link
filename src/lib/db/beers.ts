@@ -39,14 +39,20 @@ export type BeerSummary = {
   availability: Availability | null;
   brewery: { id: number; name: string };
   /** スタイルがない・公開でないなら null */
-  style: { id: number; name: string } | null;
+  /** 色（SRM）は、画像のないときのグラスの絵に使う */
+  style: { id: number; name: string; srmMin: number | null; srmMax: number | null } | null;
 };
 
 /** 公開のページに出してよいビール（ブルワリーとつないだうえで使う） */
 export const publishedBeer = and(eq(beers.status, "approved"), eq(breweries.status, "approved"));
 
-/** カードに出す形で、ビールを読む（番号の順で、limit 件まで）。条件に、公開のものだけ、を足す */
-export async function selectBeerSummaries(db: Db, where: SQL | undefined, limit: number): Promise<Array<BeerSummary>> {
+/** カードに出す形で、ビールを読む（番号の順で、limit 件まで。newestFirst なら、足した日の新しい順）。条件に、公開のものだけ、を足す */
+export async function selectBeerSummaries(
+  db: Db,
+  where: SQL | undefined,
+  limit: number,
+  { newestFirst = false }: { newestFirst?: boolean } = {},
+): Promise<Array<BeerSummary>> {
   return db
     .select({
       id: beers.id,
@@ -59,13 +65,13 @@ export async function selectBeerSummaries(db: Db, where: SQL | undefined, limit:
       customStyleText: beers.customStyleText,
       availability: beers.availability,
       brewery: { id: breweries.id, name: breweries.name },
-      style: { id: beerStyles.id, name: beerStyles.name },
+      style: { id: beerStyles.id, name: beerStyles.name, srmMin: beerStyles.srmMin, srmMax: beerStyles.srmMax },
     })
     .from(beers)
     .innerJoin(breweries, eq(beers.breweryId, breweries.id))
     .leftJoin(beerStyles, and(eq(beers.styleId, beerStyles.id), eq(beerStyles.status, "approved")))
     .where(and(where, publishedBeer))
-    .orderBy(asc(beers.id))
+    .orderBy(...(newestFirst ? [desc(beers.createdAt), desc(beers.id)] : [asc(beers.id)]))
     .limit(limit);
 }
 

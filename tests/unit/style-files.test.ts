@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkAcrossStyleFiles, parseStyleFile, type StyleEntry } from "#/lib/style-files.ts";
-import { readStyleGuide, srmColor } from "#/lib/style-guide.ts";
+import { readStyleGuide } from "#/lib/style-guide.ts";
 
 const TODAY = "2026-12-29";
 const parse = (text: string, key = "mihon-ipa") => parseStyleFile(key, text, { today: TODAY });
@@ -156,15 +156,5 @@ describe("解説の形の読み直し（表の guide の列）", () => {
         faqs: "文字",
       }),
     ).toMatchObject({ summary: "ひとこと", appearance: null, differences: [{ style: "B", text: "違い" }], faqs: [], examples: [] });
-  });
-});
-
-describe("色の数字（SRM）を、画面の色にする", () => {
-  it("薄いほど明るく、濃いほど暗い。表の外の数字は、端の色", () => {
-    expect(srmColor(1)).toBe("#FFE699");
-    expect(srmColor(40)).toBe("#36080A");
-    expect(srmColor(0)).toBe(srmColor(1));
-    expect(srmColor(80)).toBe(srmColor(40));
-    expect(srmColor(5.4)).toBe(srmColor(5));
   });
 });
