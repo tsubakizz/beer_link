@@ -96,6 +96,9 @@ test("公式ショップがあれば、購入の枠に出る。ビールがな�
   const shops = page.getByTestId("shop-links");
   await expect(shops.getByRole("heading", { name: "このブルワリーのビールを購入" })).toBeVisible();
   await expect(shops.getByRole("link")).toHaveText(["公式ショップ", "Amazon"]);
+  // アフィリエイトの形でないリンクには、「PR」も、広告の注意書きも出ない
+  await expect(shops.getByTestId("shop-pr")).toHaveCount(0);
+  await expect(shops.getByTestId("shop-ad-note")).toHaveCount(0);
   await expect(shops.getByRole("link", { name: "公式ショップ" })).toHaveAttribute("href", "https://shop-brewery.example.com/shop");
   await expect(page.getByTestId("no-brewery-beers")).toContainText("このブルワリーのビールはまだ登録されていません");
   await expect(page.getByTestId("no-brewery-beers").getByRole("button", { name: "ビールを追加" })).toBeVisible();

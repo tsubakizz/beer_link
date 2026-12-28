@@ -39,10 +39,10 @@ const closed = brewery.operatingStatus === "closed";
 
 // 公式のボタンは、公式ショップを指す。Web サイトしかないブルワリーには、購入の枠を出さない
 const shops = shopLinks([
-  { label: "公式ショップ", url: brewery.officialShopUrl },
-  { label: "Amazon", url: brewery.amazonUrl },
-  { label: "楽天", url: brewery.rakutenUrl },
-  { label: "その他", url: brewery.otherShopUrl },
+  { label: "公式ショップ", kind: "official", url: brewery.officialShopUrl },
+  { label: "Amazon", kind: "amazon", url: brewery.amazonUrl },
+  { label: "楽天", kind: "rakuten", url: brewery.rakutenUrl },
+  { label: "その他", kind: "other", url: brewery.otherShopUrl },
 ]);
 
 const structured = breweryJsonLd({

@@ -58,10 +58,10 @@ const image = beer.imageKey ? imageUrl(beer.imageKey) : null;
 const otherNames = alternateNames(beer.name, [beer.nameKana, beer.nameEn]);
 
 const shops = shopLinks([
-  { label: "公式サイト", url: beer.officialUrl },
-  { label: "Amazon", url: beer.amazonUrl },
-  { label: "楽天", url: beer.rakutenUrl },
-  { label: "その他", url: beer.otherShopUrl },
+  { label: "公式サイト", kind: "official", url: beer.officialUrl },
+  { label: "Amazon", kind: "amazon", url: beer.amazonUrl },
+  { label: "楽天", kind: "rakuten", url: beer.rakutenUrl },
+  { label: "その他", kind: "other", url: beer.otherShopUrl },
 ]);
 
 const related = [

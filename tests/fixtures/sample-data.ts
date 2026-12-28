@@ -363,7 +363,8 @@ export function sampleStatements(): Array<Statement> {
       abv: 6.5,
       ibu: 55,
       officialUrl: "https://brewery.example.com/beers/ipa",
-      rakutenUrl: "https://item.rakuten.co.jp/example/ipa",
+      // アフィリエイトの形のリンク（画面に「PR」が出る）
+      rakutenUrl: "https://hb.afl.rakuten.co.jp/hgc/example/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fexample%2Fipa",
       status: "approved" as const,
       nameKana: SAMPLE_BEER.nameKana,
       nameEn: SAMPLE_BEER.nameEn,

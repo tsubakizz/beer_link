@@ -240,6 +240,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 閉業したブルワリー・終売のビールは、印を付けて出す。購入先のリンクは、自動では隠さない（管理者が URL を外す）
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
 - 人が書いた URL（Web サイト、購入先）は、`externalUrl()`・`shopLinks()`（`src/lib/external-url.ts`）を通してからリンクにする
+- 購入先のリンクは、`ShopLinks.astro` だけで出す（ページに直接ボタンを書かない）。アフィリエイトのリンク（`isAffiliateUrl()`。URL の形で決める）には「PR」の印と注意書きが付き、押されたことが計測（GTM の `shop_click`）に送られる。**ASP やアフィリエイトのプログラムを足したら、`isAffiliateUrl()` にドメインを足す**（広告なのに印が出ないのは、景品表示法に触れる）。プライバシーポリシー（`/privacy#affiliate`）にも書いてある
 - ログインが要る所へのリンクは `AuthRequiredLink.astro`
 - ページを足したら、sitemap（`src/lib/db/sitemap.ts`）に載せるかを決める
 - 操作のある部品（画像のアップロード、検索つきの選択欄など）だけを、ブラウザ側で動かす。どれをそうするかは、移植のときに決める（プランの §4）

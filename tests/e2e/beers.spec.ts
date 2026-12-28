@@ -165,7 +165,23 @@ test("詳細に、紹介・スペック・味の特性・レビュー・購入�
 
   const shops = page.getByTestId("shop-links");
   await expect(shops.getByRole("heading", { name: "このビールを購入" })).toBeVisible();
-  await expect(shops.getByRole("link")).toHaveText(["公式サイト", "楽天"]);
+  // アフィリエイトのリンクには「PR」が付き、広告であることを下に書く。公式サイトには付かない
+  const official = shops.getByRole("link", { name: "公式サイト" });
+  const rakuten = shops.getByRole("link", { name: "楽天" });
+  await expect(official).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(official.getByTestId("shop-pr")).toHaveCount(0);
+  await expect(rakuten).toHaveAttribute("rel", "sponsored noopener noreferrer");
+  await expect(rakuten.getByTestId("shop-pr")).toHaveText("PR");
+  await expect(shops.getByTestId("shop-ad-note")).toContainText("アフィリエイト広告");
+  await expect(shops.getByTestId("shop-ad-note").getByRole("link", { name: "詳しく" })).toHaveAttribute("href", "/privacy#affiliate");
+
+  // 押すと、計測に知らせる（外のサイトへは進ませない）
+  await page.evaluate(() => document.addEventListener("click", (event) => event.preventDefault(), true));
+  await rakuten.click();
+  const sent = await page.evaluate(() => (window as unknown as { dataLayer?: Array<Record<string, unknown>> }).dataLayer ?? []);
+  expect(sent.filter((item) => item.event === "shop_click")).toEqual([
+    { event: "shop_click", shop_kind: "rakuten", shop_affiliate: true, shop_host: "hb.afl.rakuten.co.jp", shop_page: `/beers/${SAMPLE_BEER.id}` },
+  ]);
 
   await expect(main.getByRole("link", { name: "苦味強めのビール一覧 →" })).toHaveAttribute("href", "/beers/bitterness/strong");
   await expect(main.getByRole("link", { name: "アルコール度数普通のビール一覧 →" })).toHaveAttribute("href", "/beers/abv/medium");

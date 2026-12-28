@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { breweryFilterParams, breweryListRedirect, parseBreweryFilters } from "#/lib/brewery-filters.ts";
 import { pageOnlyRedirect } from "#/lib/query.ts";
-import { externalUrl, shopLinks } from "#/lib/external-url.ts";
+import { externalUrl, isAffiliateUrl, shopLinks } from "#/lib/external-url.ts";
 
 const redirect = (query: string) => breweryListRedirect(new URLSearchParams(query));
 
@@ -66,14 +66,29 @@ describe("外へのリンク", () => {
   it("購入先は、URL のあるものだけを、渡した順に並べる", () => {
     expect(
       shopLinks([
-        { label: "公式ショップ", url: null },
-        { label: "Amazon", url: "https://www.amazon.co.jp/x" },
-        { label: "楽天", url: "javascript:void(0)" },
-        { label: "その他", url: "https://example.com/" },
+        { label: "公式ショップ", kind: "official", url: null },
+        { label: "Amazon", kind: "amazon", url: "https://www.amazon.co.jp/x?tag=example-22" },
+        { label: "楽天", kind: "rakuten", url: "javascript:void(0)" },
+        { label: "その他", kind: "other", url: "https://example.com/" },
       ]),
     ).toEqual([
-      { label: "Amazon", href: "https://www.amazon.co.jp/x" },
-      { label: "その他", href: "https://example.com/" },
+      { label: "Amazon", href: "https://www.amazon.co.jp/x?tag=example-22", kind: "amazon", affiliate: true },
+      { label: "その他", href: "https://example.com/", kind: "other", affiliate: false },
     ]);
+  });
+
+  it("アフィリエイトのリンクかは、URL の形で決める（店の種類では決めない）", () => {
+    expect(isAffiliateUrl("https://hb.afl.rakuten.co.jp/hgc/x/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fx")).toBe(true);
+    expect(isAffiliateUrl("https://a.r10.to/abc")).toBe(true);
+    expect(isAffiliateUrl("https://amzn.to/abc")).toBe(true);
+    expect(isAffiliateUrl("https://www.amazon.co.jp/dp/B000?tag=example-22")).toBe(true);
+    expect(isAffiliateUrl("https://px.a8.net/svt/ejp?a8mat=x")).toBe(true);
+    // ふつうの商品ページ・公式サイト
+    expect(isAffiliateUrl("https://item.rakuten.co.jp/example/ipa")).toBe(false);
+    expect(isAffiliateUrl("https://www.amazon.co.jp/dp/B000")).toBe(false);
+    expect(isAffiliateUrl("https://www.amazon.co.jp/dp/B000?tag=")).toBe(false);
+    expect(isAffiliateUrl("https://example.com/?tag=example-22")).toBe(false);
+    expect(isAffiliateUrl("https://notamazon.co.jp/?tag=example-22")).toBe(false);
+    expect(isAffiliateUrl("not a url")).toBe(false);
   });
 });
