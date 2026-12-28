@@ -5,8 +5,6 @@ aroma: アメリカや New World の品種のホップに由来する香りが�
 taste: ホップと麦芽の印象は、香りとほぼ同じです。苦味は中くらいから強め。発酵はクリーンで、後味は、ややドライからドライ。カラメルの風味は、ないか、あっても控えめです。
 mouthfeel: ボディは、やや軽めから中くらい。炭酸は中くらいから強めで、とげとげしさのない、なめらかな後口です。
 ingredients: くせのない淡色の麦芽を主体に、特殊な麦芽を少しだけ加えます。ホップは、アメリカや New World の品種。酵母は、くせがないか、わずかに果実感のある、アメリカ系・イギリス系のエール酵母です。
-pairing: アメリカの醸造所の業界団体（Brewers Association）の CraftBeer.com は、合わせる料理として、マイルドからミディアムのチェダーチーズ、ローストやグリルにした肉、アップルパイを挙げています。
-glassware: CraftBeer.com は、チューリップ型のグラスと、7〜13℃（45〜55°F）の温度を挙げています。
 differences:
   - style: IPA
     text: BJCP は、アメリカン・ペールエールを、アメリカンIPAより苦味が弱く、度数も低いものとしています。
@@ -37,6 +35,3 @@ sources:
   - url: https://www.bjcp.org/style/2021/18/18B/american-pale-ale/
     fetched: 2026-12-29
     note: 分類、数値の幅、外観・香り・味・口あたり・原料、ほかのスタイルとの比較、代表的な銘柄
-  - url: https://www.craftbeer.com/styles/american-pale-ale
-    fetched: 2026-12-29
-    note: 合う料理、グラス、温度
