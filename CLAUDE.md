@@ -145,6 +145,7 @@ migrations/                 # D1 のマイグレーション（定義から作�
 data/breweries/             # 集めたデータ（ブルワリーとビール）。1 ブルワリーが 1 ファイル（YAML）
 docs/renewal-plan.md        # 改修の計画と進み具合
 docs/data-guide.md          # データのファイルの書き方（集めてよいもの、項目、出典、紹介文、取り込みの決まり）
+.claude/skills/             # データを集めて書く（collect-beer-data）、出典と突き合わせて確かめる（verify-beer-data）
 scripts/db.ts               # D1 の準備（generate / migrate / seed / sample / import-legacy）
 scripts/data.ts             # 集めたデータを確かめて、D1 に取り込む（dip data check / dip data import）
 scripts/og-image.ts         # SNS 用の画像（public/og-image.png）を作る（dip og-image）

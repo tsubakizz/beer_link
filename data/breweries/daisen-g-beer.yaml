@@ -1,0 +1,13 @@
+name: 大山Gビール
+prefecture: 鳥取県
+address: 鳥取県西伯郡伯耆町丸山1740-30
+official_shop: https://gbeer.ocnk.net/
+short_description: 鳥取県伯耆町、大山の中腹にある醸造所のビール。久米桜麦酒が造っている。
+verified: 2026-12-29
+sources:
+  - url: https://www.pref.tottori.lg.jp/292066.htm
+    fetched: 2026-12-29
+    note: 会社の名前、所在地
+  - url: https://gbeer.ocnk.net/profile
+    fetched: 2026-12-29
+    note: 醸造所の場所（大山の中腹）、公式の通販

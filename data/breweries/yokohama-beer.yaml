@@ -1,0 +1,51 @@
+name: 横浜ビール
+prefecture: 神奈川県
+address: 神奈川県横浜市中区住吉町6-68-1 横浜関内地所ビル1F
+founded_year: 1999
+website: https://yokohamabeer.com/
+x: https://twitter.com/beer_yokohama
+instagram: https://www.instagram.com/yokohamabeer/
+facebook: https://www.facebook.com/yokohamabeer/
+official_shop: https://yokohamabeer.com/store/
+short_description: 横浜市中区の醸造所。1999 年に醸造を始めた。醸造所に、ビアスタンドとレストランを併設している。
+verified: 2026-12-29
+sources:
+  - url: https://yokohamabeer.com/company/
+    fetched: 2026-12-29
+    note: 醸造所の所在地、醸造を始めた年、併設の店
+  - url: https://yokohamabeer.com/
+    fetched: 2026-12-29
+    note: 公式の SNS、オンラインストア
+beers:
+  - key: pilsner
+    name: ピルスナー
+    name_en: BOHEMIAN PILSNER
+    style: ピルスナー
+    abv: 5.5
+    ibu: 35
+    availability: 定番
+    sources: [&products {url: "https://yokohamabeer.com/products/", fetched: 2026-12-29, note: "名前、度数、IBU、定番の区分"}]
+  - key: weizen
+    name: ヴァイツェン
+    name_en: HEFE WEIZEN
+    style: ヴァイツェン
+    abv: 5.5
+    ibu: 8
+    availability: 定番
+    sources: [*products]
+  - key: alt
+    name: アルト
+    name_en: DUSSELDORF ALT
+    style: アルトビア
+    abv: 5.5
+    ibu: 25
+    availability: 定番
+    sources: [*products]
+  - key: pale-ale
+    name: ペールエール
+    name_en: AMERICAN PALE ALE
+    style: ペールエール
+    abv: 5.0
+    ibu: 35
+    availability: 定番
+    sources: [*products]
