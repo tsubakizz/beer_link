@@ -132,7 +132,7 @@ src/
     ├── guides.ts           # ガイドの色と柄（入り口のカードと本文のページでそろえる）
     ├── beer-format.ts      # ビールの数字の見せ方、色（SRM）、グラスの絵の形
     ├── labels.ts           # DB に入れる値（regular・open など）の、日本語での呼び名
-    ├── field-rules.ts      # ファイル（data/）と管理画面で同じにする、項目の決まり（読みの字、SNS のドメイン、緯度と経度の範囲、JAN）
+    ├── field-rules.ts      # ファイル（data/）と管理画面で同じにする、項目の決まり（読みの字、SNS のドメイン、緯度と経度の範囲、JAN、補足情報の見出し）
     ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、住所、SNS・出典のリンク、日付）
     ├── structured-data.ts  # ブルワリーとビールの詳細の、構造化データ（JSON-LD）
     ├── data-files.ts       # 集めたデータのファイル（data/）の、読みと確かめ（通信も DB も使わない）
@@ -244,6 +244,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`、住所は `fullAddress()`（`src/lib/detail-facts.ts`）。住所の列には、都道府県から書いたもの（`data/` のもの）と、市区町村から書いたもの（旧版のもの）があるので、都道府県の名前とじかにつながない
 - 詳細の本文の紹介は、長いほう（`description`）がなければ、短いほう（`shortDescription`）を出す。集めたビールは、短いほうしかないものがほとんど
 - ビールの詳細に出すスタイルの説明は `BeerStyleSection.astro`、下に並べる「ほかのビール」は `BeerRow.astro`（読むのは `getRelatedBeers()`）。スタイルの説明は、そのビールの味ではないので、注意書きを外さない
+- ビールの細かな情報（原材料、ホップの品種、合う料理、受賞歴など）は、列を分けず、補足情報（`beers.supplement`）の 1 列に「見出し：中身」の行でまとめる。書ける見出しと並びは `SUPPLEMENT_LABELS`（`src/lib/field-rules.ts`）、読むのは `parseSupplement()`。種類を増やすときは、列ではなく見出しを足す。絞り込みや並べ替えに使うもの（度数、苦味など）だけを、列にする。容量は載せない
 - 閉業したブルワリー・終売のビールは、印を付けて出す。購入先のリンクは、自動では隠さない（管理者が URL を外す）
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
 - 人が書いた URL（Web サイト、購入先）は、`externalUrl()`・`shopLinks()`（`src/lib/external-url.ts`）を通してからリンクにする

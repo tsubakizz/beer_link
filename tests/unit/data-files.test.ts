@@ -59,6 +59,9 @@ beers:
     official_url: https://example.com/beers/koji
     short_description: 麹を使った白ビール。
     description: 説明。
+    supplement: |
+      原材料：麦芽、麹
+      合う料理：和食
     verified: 2026-12-20
     sources:
       - url: https://example.com/beers/koji
@@ -134,6 +137,7 @@ describe("ファイルを読む", () => {
       officialUrl: "https://example.com/beers/koji",
       shortDescription: "麹を使った白ビール。",
       description: "説明。",
+      supplement: "原材料：麦芽、麹\n合う料理：和食",
       verifiedOn: "2026-12-20",
       sources: [{ url: "https://example.com/beers/koji", fetched: "2026-12-20" }],
     });
@@ -193,6 +197,12 @@ describe("項目の確かめ", () => {
     expect(brewery({ short_description: "あ".repeat(101) }).problems).toEqual(["short_description：100 文字まで（いまは 101 文字）"]);
     expect(brewery({ address: "1 行目\n2 行目" }).problems).toEqual(["address：1 行で書く（改行やタブは入れられない）"]);
     expect(brewery({ description: "1 行目\n2 行目" }).problems).toEqual([]);
+  });
+
+  it("補足情報は、決まった見出しの「見出し：中身」だけ", () => {
+    expect(parse(FULL.replace("合う料理：和食", "容量：350ml")).problems).toEqual([
+      expect.stringMatching(/^beers の 1 件目「#006 KOJI【こうじ】」の supplement：「容量：350ml」は「見出し：中身」の形ではない/),
+    ]);
   });
 
   it("読みは、ひらがなと「ー」だけ", () => {

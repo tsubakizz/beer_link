@@ -150,6 +150,12 @@ test("詳細に、紹介・スペック・スタイルの説明・レビュー�
   // 紹介は、長いほう（description）があれば、そちらを出す
   await expect(page.getByTestId("introduction")).toContainText("ホップの香りが強く、苦味もしっかりしています。");
 
+  // 補足情報は、決まった順（原材料が先）で出る。知らない見出しの行は、出ない
+  const supplement = page.getByTestId("supplement");
+  await expect(supplement.locator("dt")).toHaveText(["原材料", "合う料理"]);
+  await expect(supplement.locator("dd")).toHaveText(["麦芽、見本のホップ", "見本の唐揚げ"]);
+  await expect(main).not.toContainText("出ないはずの文");
+
   // スタイルの説明：解説のひとことと特徴、目安の幅との比べ。スタイルの話で、このビールの話ではないことを添える
   const styleSection = page.getByTestId("beer-style");
   await expect(styleSection.getByRole("heading", { name: `${SAMPLE_STYLE.name}というスタイル` })).toBeVisible();
@@ -223,7 +229,7 @@ test("レビューがなければ、まだないことを出す。「その他�
   await expect(page.getByTestId("flavor-radar")).toHaveCount(0);
   await expect(page.getByTestId("shop-links")).toHaveCount(0);
   // 紹介文も、スタイルの説明も、ほかのビールもないときは、空の枠を出さない
-  for (const testId of ["introduction", "beer-style", "same-brewery", "same-style"]) {
+  for (const testId of ["introduction", "supplement", "beer-style", "same-brewery", "same-style"]) {
     await expect(page.getByTestId(testId), testId).toHaveCount(0);
   }
   const main = page.getByRole("main");

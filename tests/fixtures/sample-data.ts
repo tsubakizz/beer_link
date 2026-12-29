@@ -357,6 +357,8 @@ export function sampleStatements(): Array<Statement> {
       name: SAMPLE_BEER.name,
       shortDescription: "見本のビール。",
       description: "見本のビールです。\nホップの香りが強く、苦味もしっかりしています。",
+      // 並びは、画面では決まった順になる。知らない見出しの行は、出ない
+      supplement: "合う料理：見本の唐揚げ\n原材料：麦芽、見本のホップ\n見本の見出し：出ないはずの文",
       breweryId: SAMPLE_BREWERY.id,
       styleId: SAMPLE_STYLE.id,
       customStyleText: null,

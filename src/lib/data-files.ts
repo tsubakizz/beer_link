@@ -17,7 +17,7 @@ import {
   SHORT_DESCRIPTION_MAX,
 } from "#/lib/db/schema/columns.ts";
 import { externalUrl } from "#/lib/external-url.ts";
-import { hasHost, isInJapan, isJanCode, KANA_PATTERN, SNS_HOSTS } from "#/lib/field-rules.ts";
+import { hasHost, isInJapan, isJanCode, KANA_PATTERN, parseSupplement, SNS_HOSTS, SUPPLEMENT_MAX } from "#/lib/field-rules.ts";
 import { AVAILABILITY_LABELS, OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { similarityKey } from "#/lib/name-order.ts";
 import { CONTROL, SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
@@ -46,6 +46,8 @@ export type BeerEntry = {
   officialUrl: string | null;
   shortDescription: string | null;
   description: string | null;
+  /** 補足情報（1 行に 1 つ、「見出し：中身」） */
+  supplement: string | null;
   verifiedOn: string;
   sources: Array<DataSource>;
 };
@@ -330,7 +332,7 @@ export function readSources(reader: Reader, where: string, today: string, proble
   return sources;
 }
 
-const BEER_KEYS = "key・name・name_kana・name_en・style・custom_style・abv・ibu・availability・jan・official_url・short_description・description・verified・sources";
+const BEER_KEYS = "key・name・name_kana・name_en・style・custom_style・abv・ibu・availability・jan・official_url・short_description・description・supplement・verified・sources";
 
 function readBeer(item: YamlMap, index: number, breweryVerifiedOn: string, today: string, problems: Array<string>): BeerEntry {
   const label = typeof item.name === "string" ? `「${item.name.trim()}」` : "";
@@ -346,6 +348,10 @@ function readBeer(item: YamlMap, index: number, breweryVerifiedOn: string, today
   if (customStyleText !== null && writtenStyle !== null && writtenStyle !== OTHER_STYLE_NAME) {
     reader.fail("custom_style", `登録にないスタイルのときだけ書く（style は書かないか、「${OTHER_STYLE_NAME}」にする）`);
   }
+  const supplement = reader.lines("supplement", SUPPLEMENT_MAX);
+  for (const problem of parseSupplement(supplement).problems) {
+    reader.fail("supplement", problem);
+  }
   const beer: BeerEntry = {
     key: reader.importKey("key"),
     name: reader.requiredLine("name", SUBMIT_NAME_MAX),
@@ -360,6 +366,7 @@ function readBeer(item: YamlMap, index: number, breweryVerifiedOn: string, today
     officialUrl: reader.url("official_url"),
     shortDescription: reader.line("short_description", SHORT_DESCRIPTION_MAX),
     description: reader.lines("description", DESCRIPTION_MAX),
+    supplement,
     // 書いていなければ、ブルワリーの確かめた日と同じ
     verifiedOn: reader.date("verified", today) ?? breweryVerifiedOn,
     sources: readSources(reader, where, today, problems),

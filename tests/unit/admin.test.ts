@@ -33,6 +33,7 @@ import type { BeerStyle } from "#/lib/db/schema/beer-styles.ts";
 import type { Beer } from "#/lib/db/schema/beers.ts";
 import type { Brewery } from "#/lib/db/schema/breweries.ts";
 import { REVIEW_STATUSES } from "#/lib/db/schema/columns.ts";
+import { SUPPLEMENT_MAX } from "#/lib/field-rules.ts";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -99,6 +100,7 @@ describe("ビールのフォーム", () => {
     ibu: "41",
     short_description: " 短い ",
     description: " 1 行目\r\n2 行目 ",
+    supplement: "原材料：麦芽\r\n合う料理：和食",
     official_url: "https://example.com/beer",
     amazon_url: "https://www.amazon.co.jp/dp/x?tag=y",
     rakuten_url: "",
@@ -123,6 +125,7 @@ describe("ビールのフォーム", () => {
         janCode: null,
         shortDescription: "短い",
         description: "1 行目\n2 行目",
+        supplement: "原材料：麦芽\n合う料理：和食",
         officialUrl: "https://example.com/beer",
         amazonUrl: "https://www.amazon.co.jp/dp/x?tag=y",
         rakutenUrl: null,
@@ -170,6 +173,9 @@ describe("ビールのフォーム", () => {
     expect(parse({ short_description: "1 行目\n2 行目" })).toMatchObject({ ok: false, error: "短い説明に使えない文字が入っています" });
     expect(parse({ description: "あ".repeat(DESCRIPTION_MAX + 1) })).toMatchObject({ ok: false });
     expect(parse({ description: "あ".repeat(DESCRIPTION_MAX) })).toMatchObject({ ok: true });
+    expect(parse({ supplement: "" })).toMatchObject({ ok: true, input: { supplement: null } });
+    expect(parse({ supplement: "容量：350ml" })).toMatchObject({ ok: false, error: expect.stringMatching(/^補足情報：「容量：350ml」は/) });
+    expect(parse({ supplement: `原材料：${"あ".repeat(SUPPLEMENT_MAX)}` })).toMatchObject({ ok: false, error: `補足情報は${SUPPLEMENT_MAX}文字以内で入力してください` });
   });
 
   it("読みは、ひらがなと「ー」だけ。英語名は 1 行", () => {
@@ -218,6 +224,7 @@ describe("ビールのフォーム", () => {
       nameEn: null,
       shortDescription: null,
       description: "1 行目\n2 行目",
+      supplement: "酵母：見本",
       breweryId: 3,
       styleId: null,
       customStyleText: null,

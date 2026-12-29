@@ -174,6 +174,8 @@ beers:
   - key: lager
     name: 手で入れたラガー
     name_en: Tede Lager
+    supplement: |
+      原材料：麦芽、ホップ
     abv: 6
     ibu: 30${SOURCES}
 `;
@@ -191,7 +193,7 @@ beers:
     expect(planned.errors).toEqual([]);
     expect(planned.changes).toEqual([
       "手で入れた醸造：ファイル（tede.yaml）とつなぐ。入れる（読み、都道府県、創業の年、出典、確かめた日）",
-      "手で入れた醸造 / 手で入れたラガー：ファイルとつなぐ。入れる（英語の名前、IBU、出典、確かめた日）",
+      "手で入れた醸造 / 手で入れたラガー：ファイルとつなぐ。入れる（英語の名前、IBU、補足情報、出典、確かめた日）",
     ]);
     // Web サイトは、末尾の / の違いだけなので、食い違いに数えない
     expect(planned.conflicts).toEqual([
@@ -212,7 +214,7 @@ beers:
       sources: [{ url: "https://tede.example.com/about", fetched: "2026-12-27" }],
       verifiedOn: "2026-12-28",
     });
-    expect(await beerOf("手で入れたラガー")).toMatchObject({ id: 100, importKey: "tede/lager", nameEn: "Tede Lager", abv: 5, ibu: 30 });
+    expect(await beerOf("手で入れたラガー")).toMatchObject({ id: 100, importKey: "tede/lager", nameEn: "Tede Lager", abv: 5, ibu: 30, supplement: "原材料：麦芽、ホップ" });
   });
 
   it("つないだあとは、食い違いだけが残る（流すたびに出る。書き込みはない）", async () => {

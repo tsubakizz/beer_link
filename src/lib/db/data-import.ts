@@ -63,6 +63,7 @@ type BeerRow = {
   officialUrl: string | null;
   shortDescription: string | null;
   description: string | null;
+  supplement: string | null;
   sources: Array<DataSource>;
   verifiedOn: string | null;
 };
@@ -88,7 +89,7 @@ const STATE_QUERIES = {
     description, sources, verified_on AS "verifiedOn" FROM breweries`,
   beers: `SELECT id, brewery_id AS "breweryId", name, import_key AS "importKey", status, name_kana AS "nameKana", name_en AS "nameEn",
     style_id AS "styleId", custom_style_text AS "customStyleText", abv, ibu, availability, jan_code AS "janCode",
-    official_url AS "officialUrl", short_description AS "shortDescription", description, sources,
+    official_url AS "officialUrl", short_description AS "shortDescription", description, supplement, sources,
     verified_on AS "verifiedOn" FROM beers`,
 } as const;
 
@@ -296,6 +297,7 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
       officialUrl: beer.officialUrl,
       shortDescription: beer.shortDescription,
       description: beer.description,
+      supplement: beer.supplement,
     };
 
     // 新しいブルワリーのビールは、突き合わせる相手がない
@@ -341,6 +343,7 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
       { key: "officialUrl", label: "公式のページ", current: row.officialUrl, wanted: values.officialUrl, kind: "url" },
       { key: "shortDescription", label: "短い紹介文", current: row.shortDescription, wanted: values.shortDescription },
       { key: "description", label: "紹介文", current: row.description, wanted: values.description },
+      { key: "supplement", label: "補足情報", current: row.supplement, wanted: values.supplement },
     ];
     const { fills, clashes } = compare(fields);
     if (row.name !== beer.name) {

@@ -1,7 +1,7 @@
 ---
 // 管理画面の、ビールのフォーム（新規作成・編集）。欄と文言は旧版（BeerForm.tsx）と同じ。
 // 旧版との違い：ブルワリーとスタイルは、ふつうの選択欄（旧版は、検索つきの選択欄）。状態の欄を足した。
-// 集めたデータ（data/）と同じ項目も足した：読み、英語名、提供の別、JAN コード。
+// 集めたデータ（data/）と同じ項目も足した：読み、英語名、提供の別、JAN コード、補足情報。
 import Field from "#/components/admin/Field.astro";
 import FormActions from "#/components/admin/FormActions.astro";
 import SelectField from "#/components/admin/SelectField.astro";
@@ -15,6 +15,7 @@ import type { BeerFormOptions, FormOption } from "#/lib/db/admin-beers.ts";
 import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import { CUSTOM_STYLE_TEXT_MAX } from "#/lib/db/schema/beers.ts";
 import { AVAILABILITIES, SHORT_DESCRIPTION_MAX } from "#/lib/db/schema/columns.ts";
+import { SUPPLEMENT_LABELS, SUPPLEMENT_MAX } from "#/lib/field-rules.ts";
 import { AVAILABILITY_LABELS } from "#/lib/labels.ts";
 import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 
@@ -169,6 +170,16 @@ const availabilityOptions = AVAILABILITIES.map((availability) => ({ value: avail
         help={`一覧・メタデータ用、${SHORT_DESCRIPTION_MAX}文字以内`}
       />
       <Field id="beer-description" name="description" label="詳細説明" value={values.description} rows={4} placeholder="ビールの詳細説明を入力..." />
+      <Field
+        id="beer-supplement"
+        name="supplement"
+        label="補足情報"
+        value={values.supplement}
+        rows={4}
+        maxlength={SUPPLEMENT_MAX}
+        placeholder={"原材料：麦芽、ホップ\n合う料理：白身魚の刺身"}
+        help={`1 行に 1 つ、「見出し：中身」。見出しは ${SUPPLEMENT_LABELS.join("・")}`}
+      />
     </div>
   </fieldset>
 

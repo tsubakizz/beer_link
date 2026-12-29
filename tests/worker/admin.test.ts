@@ -57,6 +57,7 @@ const beerInput: BeerFormInput = {
   janCode: "49123456",
   shortDescription: "短い説明",
   description: "くわしい説明",
+  supplement: "原材料：麦芽、ホップ",
   officialUrl: "https://example.com/beer",
   amazonUrl: null,
   rakutenUrl: null,

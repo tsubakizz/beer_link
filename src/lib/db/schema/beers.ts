@@ -33,6 +33,8 @@ export const beers = sqliteTable(
     /** 一覧とメタ情報に使う短い紹介文 */
     shortDescription: text("short_description"),
     description: text("description"),
+    /** 補足情報（原材料、合う料理、受賞歴など）。1 行に 1 つ、「見出し：中身」。形の決まりは field-rules.ts の parseSupplement */
+    supplement: text("supplement"),
     breweryId: integer("brewery_id")
       .notNull()
       .references(() => breweries.id),

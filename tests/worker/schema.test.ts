@@ -186,7 +186,9 @@ describe("表を作り直すマイグレーション", () => {
 
   // migrations/0008_data_checks.sql が、この 2 つの表を作り直す。D1 で通る並び（確かめを終わりまで待たせる → 退避 → 消す →
   // 同じ名前で作る → 戻す）に書き直してある。そのマイグレーションそのものを、データの入った D1 に、もう一度当てて確かめる
-  // （同じ形に作り直すだけなので、何度当ててもよい）
+  // （同じ形に作り直すだけなので、何度当ててもよい）。0008 よりあとに、この 2 つの表へ足した列は、0008 の知らない列なので、
+  // 先に外しておき、終わったら、足したマイグレーションを当て直す。列を足したら、下の ADDED_LATER にも足す
+  const ADDED_LATER = [{ migration: "0010_", drop: "ALTER TABLE beers DROP COLUMN supplement" }];
   it("書き直したマイグレーション（0008）は、データが入っていても通り、行も、参照も、番号の続きも残る", async () => {
     const migration = env.TEST_MIGRATIONS.find(({ name }) => name.startsWith("0008_"));
     expect(migration).toBeDefined();
@@ -195,6 +197,7 @@ describe("表を作り直すマイグレーション", () => {
     await run("DELETE FROM breweries WHERE id = 900");
     await run("INSERT INTO beers (id, name, brewery_id) VALUES (900, '消すビール', 50)");
     await run("DELETE FROM beers WHERE id = 900");
+    await batch(ADDED_LATER.map(({ drop }) => drop));
     const schema = "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE '\\_%' ESCAPE '\\' ORDER BY name";
     const before = await env.DB.prepare(schema).all();
 
@@ -218,6 +221,12 @@ describe("表を作り直すマイグレーション", () => {
     expect(await count("SELECT id AS n FROM breweries WHERE name = '作り直しのあとの醸造'")).toBe(901);
     expect(await count("SELECT id AS n FROM beers WHERE name = '作り直しのあとのビール'")).toBe(901);
     expect(await count("SELECT count(*) AS n FROM sqlite_sequence WHERE name IN ('breweries', 'beers')")).toBe(2);
+
+    // あとから足した列を戻す（足したマイグレーションも、データの入った表に当たる）
+    for (const { migration: prefix } of ADDED_LATER) {
+      await batch(env.TEST_MIGRATIONS.find(({ name }) => name.startsWith(prefix))!.queries);
+    }
+    expect(await count("SELECT count(*) AS n FROM pragma_table_info('beers') WHERE name = 'supplement'")).toBe(1);
   });
 });
 

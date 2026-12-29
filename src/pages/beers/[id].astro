@@ -1,5 +1,5 @@
 ---
-// ビールの詳細：紹介、スペック、提供の別、スタイルの説明（目安の幅との比べ、典型的な味わい）、レビューの平均とレビュー、購入先、
+// ビールの詳細：紹介、スペック、提供の別、補足情報（原材料、合う料理など）、スタイルの説明（目安の幅との比べ、典型的な味わい）、レビューの平均とレビュー、購入先、
 // 造っているブルワリーとほかのビール、同じスタイルのビール、関連する一覧、出典。
 import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
 import BeerRow from "#/components/BeerRow.astro";
@@ -23,6 +23,7 @@ import { getBeerDetail, getRelatedBeers, OTHER_STYLE_NAME } from "#/lib/db/beers
 import { isFavorite } from "#/lib/db/reviews.ts";
 import { alternateNames } from "#/lib/detail-facts.ts";
 import { shopLinks } from "#/lib/external-url.ts";
+import { parseSupplement } from "#/lib/field-rules.ts";
 import { AVAILABILITY_LABELS, OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { positiveId } from "#/lib/query.ts";
 import { db, imageUrl } from "#/lib/runtime.ts";
@@ -56,6 +57,8 @@ const description =
   `${beer.name}の詳細情報とレビュー。${brewery.name}が醸造するクラフトビール。${SITE_NAME}でビールの味わいをチェック。`;
 // 本文に出す紹介。長いほうがなければ、短いほうを出す
 const introduction = beer.description || beer.shortDescription;
+// 形の違う行は、出さずに飛ばす（ページを落とさない）
+const supplement = parseSupplement(beer.supplement).items;
 const isOtherStyle = style?.name === OTHER_STYLE_NAME;
 const namedStyle = style && !isOtherStyle ? style : null;
 const styleLabel = isOtherStyle ? beer.customStyleText || "その他" : (namedStyle?.name ?? null);
@@ -163,6 +166,19 @@ const structured = beerJsonLd({
             )
           }
         </div>
+
+        {
+          supplement.length > 0 && (
+            <dl class="mt-6 max-w-2xl border-t border-base-300 text-sm" data-testid="supplement">
+              {supplement.map((item) => (
+                <div class="flex gap-4 py-2.5 border-b border-base-300">
+                  <dt class="font-bold w-28 shrink-0">{item.label}</dt>
+                  <dd class="text-base-content/80 leading-relaxed">{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
       </div>
     </div>
 

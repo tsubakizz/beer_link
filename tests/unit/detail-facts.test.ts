@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { alternateNames, formatDay, fullAddress, snsLinks, sourceLinks, streetAddress } from "#/lib/detail-facts.ts";
-import { hasHost, isInJapan, SNS_HOSTS } from "#/lib/field-rules.ts";
+import { hasHost, isInJapan, parseSupplement, SNS_HOSTS } from "#/lib/field-rules.ts";
 import { beerJsonLd, breweryJsonLd, type BeerJsonLdInput, type BreweryJsonLdInput } from "#/lib/structured-data.ts";
 
 describe("名前の別の書き方", () => {
@@ -91,6 +91,33 @@ describe("出典", () => {
     expect(formatDay("2026-12-28")).toBe("2026年12月28日");
     expect(formatDay("2026-01-05")).toBe("2026年1月5日");
     expect(formatDay("2026/12/28")).toBe("2026/12/28");
+  });
+});
+
+describe("ビールの補足情報", () => {
+  it("「見出し：中身」の行を、決まった順に並べる。空の行と、前後の空白は、ないのと同じ", () => {
+    expect(parseSupplement("合う料理： 和食 \n\n原材料:麦芽、ホップ\n受賞歴：見本の賞 2025：金賞")).toEqual({
+      items: [
+        { label: "原材料", text: "麦芽、ホップ" },
+        { label: "合う料理", text: "和食" },
+        // 中身に「：」があっても、最初の 1 つだけで分ける
+        { label: "受賞歴", text: "見本の賞 2025：金賞" },
+      ],
+      problems: [],
+    });
+    expect(parseSupplement(null)).toEqual({ items: [], problems: [] });
+    expect(parseSupplement("")).toEqual({ items: [], problems: [] });
+  });
+
+  it("形の違う行・知らない見出し・中身のない行・2 回目の見出しは、並びに入れずに、不備として返す", () => {
+    const { items, problems } = parseSupplement("ただの文\n容量：350ml\nホップ：\n酵母：見本A\n酵母：見本B");
+    expect(items).toEqual([{ label: "酵母", text: "見本A" }]);
+    expect(problems).toEqual([
+      expect.stringMatching(/^「ただの文」は「見出し：中身」の形ではない/),
+      expect.stringMatching(/^「容量：350ml」は/),
+      expect.stringMatching(/^「ホップ：」は/),
+      "「酵母」を 2 回書いている",
+    ]);
   });
 });
 

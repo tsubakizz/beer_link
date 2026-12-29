@@ -21,7 +21,7 @@ import {
   STYLE_SCALE_MIN,
 } from "#/lib/db/schema/columns.ts";
 import { externalUrl } from "#/lib/external-url.ts";
-import { hasHost, isInJapan, isJanCode, KANA_PATTERN, SNS_HOSTS, SNS_LABELS, type SnsKind } from "#/lib/field-rules.ts";
+import { hasHost, isInJapan, isJanCode, KANA_PATTERN, parseSupplement, SNS_HOSTS, SNS_LABELS, type SnsKind, SUPPLEMENT_MAX } from "#/lib/field-rules.ts";
 import { FLAVORS, type FlavorKey, type FlavorValues } from "#/lib/flavors.ts";
 import { positiveId } from "#/lib/query.ts";
 import { checkName, CONTROL, SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
@@ -77,6 +77,8 @@ export type BeerFormValues = {
   janCode: string;
   shortDescription: string;
   description: string;
+  /** 補足情報。1 行に 1 つ、「見出し：中身」 */
+  supplement: string;
   officialUrl: string;
   amazonUrl: string;
   rakutenUrl: string;
@@ -97,6 +99,7 @@ export type BeerFormInput = {
   janCode: string | null;
   shortDescription: string | null;
   description: string | null;
+  supplement: string | null;
   officialUrl: string | null;
   amazonUrl: string | null;
   rakutenUrl: string | null;
@@ -190,6 +193,7 @@ export const EMPTY_BEER_FORM: BeerFormValues = {
   janCode: "",
   shortDescription: "",
   description: "",
+  supplement: "",
   officialUrl: "",
   amazonUrl: "",
   rakutenUrl: "",
@@ -291,6 +295,15 @@ class Checker {
       return this.fail(`${label}は${max}文字以内で入力してください`);
     }
     return value || null;
+  }
+
+  /** ビールの補足情報の欄（任意）。1 行に 1 つ、「見出し：中身」 */
+  supplement(value: string): string | null {
+    const [problem] = parseSupplement(value).problems;
+    if (problem !== undefined) {
+      return this.fail(`補足情報：${problem}`);
+    }
+    return this.lines(value, "補足情報", SUPPLEMENT_MAX);
   }
 
   /** URL の欄（任意）。http(s) だけ。書いたままを持つ（リンクにするときに、もう一度 externalUrl を通す） */
@@ -447,6 +460,7 @@ export function readBeerFormValues(form: FormData): BeerFormValues {
     janCode: text(form.get("jan_code")),
     shortDescription: text(form.get("short_description")),
     description: multiline(form.get("description")),
+    supplement: multiline(form.get("supplement")),
     officialUrl: text(form.get("official_url")),
     amazonUrl: text(form.get("amazon_url")),
     rakutenUrl: text(form.get("rakuten_url")),
@@ -470,6 +484,7 @@ export function beerFormValues(beer: Beer): BeerFormValues {
     janCode: shown(beer.janCode),
     shortDescription: shown(beer.shortDescription),
     description: shown(beer.description),
+    supplement: shown(beer.supplement),
     officialUrl: shown(beer.officialUrl),
     amazonUrl: shown(beer.amazonUrl),
     rakutenUrl: shown(beer.rakutenUrl),
@@ -493,6 +508,7 @@ export function parseBeerForm(values: BeerFormValues): FormResult<BeerFormInput>
     janCode: check.janCode(values.janCode),
     shortDescription: check.line(values.shortDescription, "短い説明", SHORT_DESCRIPTION_MAX),
     description: check.lines(values.description, "詳細説明", DESCRIPTION_MAX),
+    supplement: check.supplement(values.supplement),
     officialUrl: check.url(values.officialUrl, "公式サイト URL"),
     amazonUrl: check.url(values.amazonUrl, "Amazon URL"),
     rakutenUrl: check.url(values.rakutenUrl, "楽天 URL"),
