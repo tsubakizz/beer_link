@@ -1,7 +1,7 @@
 // 旧版のデータを入れる文を作る所（src/lib/db/legacy-import.ts）。D1 に流した結果は tests/worker/legacy-import.test.ts。
 
 import { describe, expect, it } from "vitest";
-import { legacyImageKey, legacyImportStatements, MOVED_WEBSITES } from "#/lib/db/legacy-import.ts";
+import { CORRECTED_ADDRESSES, legacyImageKey, legacyImportStatements, MOVED_WEBSITES } from "#/lib/db/legacy-import.ts";
 import { legacyExport } from "#tests/fixtures/legacy-export.ts";
 
 describe("画像の URL をキーにする", () => {
@@ -91,6 +91,21 @@ describe("旧版のデータを入れる文", () => {
     for (const to of MOVED_WEBSITES.values()) {
       expect(MOVED_WEBSITES.has(to), to).toBe(false);
     }
+  });
+
+  it("公式サイトと違うと確かめた住所は、公式のものにして知らせる。ほかの住所は、そのまま入れる", () => {
+    const data = legacyExport();
+    const [[from, to] = ["", ""]] = CORRECTED_ADDRESSES;
+    data.breweries[0]!.address = from;
+    const corrected = legacyImportStatements(data);
+    expect(corrected.notes.join("\n")).toContain(`見本ブルワリー（${from} → ${to}）`);
+    expect(JSON.stringify(corrected.statements)).toContain(to);
+    expect(JSON.stringify(corrected.statements)).not.toContain(from);
+
+    data.breweries[0]!.address = "見本市見本町1-2-3";
+    const kept = legacyImportStatements(data);
+    expect(kept.notes.join("\n")).not.toContain("公式サイトと違っていた住所");
+    expect(JSON.stringify(kept.statements)).toContain("見本市見本町1-2-3");
   });
 
   it("スタイルの味の 0 はそのまま入れ、負の数は 0 にして知らせる", () => {

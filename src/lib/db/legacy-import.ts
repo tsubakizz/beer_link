@@ -6,6 +6,7 @@
 // - 日時は、秒（UNIX 時間）にする。旧版の日時は UTC で入っている
 // - 画像は、URL から R2 のキーにする。ブルワリーのロゴは外す（プランの §7）
 // - ブルワリーの公式サイトのうち、移転したと確かめたものは、いまの URL にする（MOVED_WEBSITES）
+// - ブルワリーの住所のうち、公式サイトと違うと確かめたものは、公式のものにする（CORRECTED_ADDRESSES）
 // - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
 // - remember_tokens（旧版のログインの記憶）は移さない
 // - beer_style_requests（スタイルの申請）も移さない。新しい側に表がない（スタイルの申請は、beer_styles に未確認で入れる）。
@@ -61,6 +62,15 @@ export const MOVED_WEBSITES: ReadonlyMap<string, string> = new Map([
   ["https://yukichika-beer.shop-pro.jp/", "https://helios-sawauchi.jp/"],
   // 北海道乙部ブリューイング。2026-12-30 に、もとのサイトは、トップページも 404。公式の通販だけが残っている
   ["https://www.otobe-oiwake-brewing.jp/index.html", "https://otobebeer.official.ec/"],
+]);
+
+/**
+ * 公式サイトと違っていた住所（旧版に入っている住所 → 公式の住所）。醸造所の住所だと確かめたものだけを書く。
+ * 旧版の側で直されていたら（ここの左と違っていたら）、旧版の値をそのまま使う
+ */
+export const CORRECTED_ADDRESSES: ReadonlyMap<string, string> = new Map([
+  // 六甲ビール。2026-12-29 に、公式サイトの会社概要（六甲ビール醸造所の住所）で確かめた
+  ["神戸市北区有野町有野字堀越351-1", "兵庫県神戸市北区有野町有野164-1"],
 ]);
 
 export type LegacyImport = {
@@ -335,6 +345,7 @@ export function legacyImportStatements(data: unknown): LegacyImport {
 
   const removedLogos: Array<string> = [];
   const movedWebsites: Array<string> = [];
+  const correctedAddresses: Array<string> = [];
   for (const row of rows.breweries) {
     const r = new RowReader("breweries", row);
     const name = r.requiredText("name");
@@ -346,6 +357,11 @@ export function legacyImportStatements(data: unknown): LegacyImport {
     if (movedTo !== undefined) {
       movedWebsites.push(`${name}（${website} → ${movedTo}）`);
     }
+    const address = r.text("address");
+    const correctedAddress = address === null ? undefined : CORRECTED_ADDRESSES.get(address);
+    if (correctedAddress !== undefined) {
+      correctedAddresses.push(`${name}（${address} → ${correctedAddress}）`);
+    }
     statements.push(
       toStatement(
         sqlBuilder
@@ -356,7 +372,7 @@ export function legacyImportStatements(data: unknown): LegacyImport {
             shortDescription: r.text("short_description"),
             description: r.text("description"),
             prefectureId: r.integer("prefecture_id"),
-            address: r.text("address"),
+            address: correctedAddress ?? address,
             websiteUrl: movedTo ?? website,
             imageKey: null,
             officialShopUrl: null,
@@ -484,6 +500,9 @@ export function legacyImportStatements(data: unknown): LegacyImport {
   }
   if (movedWebsites.length > 0) {
     notes.push(`移転した公式サイトを、いまの URL にした: ${movedWebsites.join("、")}`);
+  }
+  if (correctedAddresses.length > 0) {
+    notes.push(`公式サイトと違っていた住所を、公式のものにした: ${correctedAddresses.join("、")}`);
   }
   if (clampedFlavors.length > 0) {
     notes.push(`スタイルの味の値が負の数だったものを、${STYLE_SCALE_MIN} にした: ${clampedFlavors.join("、")}`);
