@@ -7,7 +7,7 @@
 - 作業ツリー：`beer_link-renewal/`（ブランチ `renewal`）。旧 `beer_link/` は触らない
 - 段階 2・3・6・7・8・9 を、手元で作ってコミット済み（最後は `976b032`）。**push はしていない**
 - 型の検査 0 errors／自動テスト 437 件／画面のテスト 178 件／`dip build`、すべて通っている
-- 手元の D1：マイグレーション 0009 まで当ててある。旧版のデータ＋試作の 5 ブルワリー（ビール 12）＋5 スタイルの解説が入っている
+- 手元の D1：マイグレーション 0010 まで当ててある（2026-12-30）。旧版のデータ＋65 ブルワリー（ビール 310）＋83 スタイルの解説が入っている
 - 検証用・本番には、段階 3 以降のものは出ていない（検証用は `/healthz` までの土台だけ）
 - 直す前と後の画面写真：`tmp/shots/before/`・`tmp/shots/after/`（git には入れていない）
 - `docs/todo.txt` は未追跡のメモ。触らない・コミットしない（段階 6 以降は、このメモを tsubaki さんの指示として進めた。プランの「6 の進み具合」）
@@ -42,9 +42,18 @@
 
 1 スタイルの流れ：`data/styles/<名前>.yaml` を書く（`name` は DB の名前とぴったり同じ。一覧は `seeds/beer-styles.csv` の name）→ `dip data check --links` → 書いた本人ではないエージェントが出典と突き合わせ → 直す → `dip data import --dry-run` → `dip data import`。数値の食い違いは「人が見て決めること」に出るので、まとめて tsubaki さんに渡す。
 
-### A2. ブルワリーとビールの量産（了承が要る）
+### A2. ブルワリーとビールのデータ（広げるときは了承が要る）
 
-登録済み 65 件のうち、試作済みは 5 件（銚子ビール、スワンレイクビール、横浜ビール、大山Gビール、Brewlab.108）。残り 60 件で 200〜250 万トークンの見込み。新しいブルワリーを足すかも、tsubaki さんと決める。進め方はスキル（`collect-beer-data`・`verify-beer-data`）と `docs/data-guide.md`。Shopify の通販は続けて読むと 429 になる。大山Gビールの公式サイトは読めない（証明書）。
+**登録済みの 65 件は、全部済み（試作 5 件＋量産 60 件。ビール 310 本）**（2026-12-30。手元の D1 まで。埋まり具合と経過は、プランの「6 の進み具合」の 5 つ目・6 つ目の区切り）。
+
+残っていること：
+
+1. **ビールの長い説明と補足情報**。公式の商品ページが分かっているのは、35 ブルワリーの 168 本。4 ブルワリー（23 本）で試してから、残りの規模を決める。書き方は `docs/data-guide.md`
+2. **決めてほしいこと**：醸造所と書いていない（会社や連絡先の）住所で、空いている所在地 30 件を埋めてよいか／六甲ビールの所在地を、公式の「有野町有野164-1」に合わせてよいか（いまの値は「有野町有野字堀越351-1」）
+3. **量産で漏れたビール**：MARCA、淡路ビール、阿波岐原、宇佐美、KIX、DistantShores、KURASHIKI、嬬恋の、合わせて 18 本ほど
+4. 新しいブルワリーを足すかは、tsubaki さんと決める
+
+進め方はスキル（`collect-beer-data`・`verify-beer-data`）と `docs/data-guide.md`。続けて読むと 429 になる通販がある。
 
 ### A3. 文書の手入れ
 
@@ -67,7 +76,7 @@
 ## B. tsubaki さんの側の作業
 
 1. **確認**：`docs/todo.txt` を指示として扱ったこと。画面写真（before／after）でのデザインの確認。5 スタイルの本文の読み
-2. **手元**：開発サーバーの立ち上げ直し（D1 に 0007〜0009 が当たったので）。`src/components/BreweryIcon.astro` を消す（どこからも使っていない）
+2. **手元**：開発サーバーの立ち上げ直し（D1 に 0007〜0010 が当たったので）。`src/components/BreweryIcon.astro` を消す（どこからも使っていない）
 3. **push**：beer-link の `renewal`。kiyo-chihiro の `main`・`main:staging`
 4. **検証用**（`dip bash` の中で）：`node scripts/db.ts migrate --staging`（**0008 の `sqlite_sequence` の文が本物の D1 で通るかは、ここで初めて分かる**）→ `node scripts/db.ts import-legacy legacy/supabase-export.json --staging` → `node scripts/data.ts import --overwrite-specs --staging`（スタイルの数値を BJCP に合わせる指定つき。旧版のデータを入れ直すと元の値に戻るので、`import-legacy` のあとに毎回付ける）→ デプロイ
 5. **secret など**：`RESEND_API_KEY`・`CONTACT_EMAIL`・`BETTER_AUTH_SECRET`、Google の OAuth クライアント、GitHub secret `CLOUDFLARE_ACCOUNT_ID`、本番の Access のアプリ
