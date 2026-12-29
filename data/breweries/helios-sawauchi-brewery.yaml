@@ -1,0 +1,44 @@
+name: ヘリオス酒造沢内醸造所
+prefecture: 岩手県
+address: 岩手県和賀郡西和賀町沢内字貝沢3-647-1
+website: https://helios-sawauchi.jp/
+x: https://x.com/c42sbrD6ltz5WLm
+instagram: https://www.instagram.com/yukino_chikara_shirobeer/
+official_shop: https://helios-sawauchi.jp/
+short_description: 岩手県西和賀町にある、沖縄県のヘリオス酒造の醸造所。硬度 9 の軟らかい天然水でビールを仕込む。
+description: |
+  工場が動き始めたのは 1996 年。2020 年 3 月にいったん操業を終えたが、同じ年の 7 月に、沖縄県名護市のヘリオス酒造が引き継いで動かし始めた。
+verified: 2026-12-30
+sources:
+  - url: https://helios-sawauchi.jp/pages/about-sawauchi
+    fetched: 2026-12-30
+    note: 所在地、沿革、仕込みの水
+  - url: https://helios-sawauchi.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+  - url: https://helios-sawauchi.jp/policies/legal-notice
+    fetched: 2026-12-30
+    note: 通販の運営者（ヘリオス酒造株式会社 沢内醸造所）
+beers:
+  - key: yukinochikara-shiro-beer
+    name: ユキノチカラ 白ビール
+    official_url: https://helios-sawauchi.jp/collections/carftbeer-2/products/177892729
+    sources: [{url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前"}]
+  - key: the-matagi-pale-ale
+    name: ザ・マタギ ペールエール
+    style: ペールエール
+    official_url: https://helios-sawauchi.jp/collections/carftbeer-2/products/172600797
+    sources: [&top {url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前、スタイル"}]
+  - key: maetel-weizen
+    name: 銀河鉄道999 メーテルのヴァイツェン
+    style: ヴァイツェン
+    official_url: https://helios-sawauchi.jp/collections/craftbeer-1/products/157756260
+    sources: [*top]
+  - key: wanko-beer-koelsch
+    name: わんこびぃる ケルシュ
+    style: ケルシュ
+    sources: [*top]
+  - key: yuyake-koyake-red-ale
+    name: 夕やけ小やけの赤びいるレッドエール
+    custom_style: レッドエール
+    sources: [*top]

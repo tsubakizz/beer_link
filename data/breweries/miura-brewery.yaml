@@ -1,0 +1,61 @@
+name: 三浦ブルワリー
+name_en: MIURA brewery
+prefecture: 神奈川県
+address: 神奈川県三浦市三崎1丁目10-12
+founded_year: 2023
+website: https://miura-brewery.com/
+instagram: https://www.instagram.com/miura_brewery/
+official_shop: https://miurabrewery.base.shop/
+short_description: 神奈川県三浦市三崎の醸造所。同じ建物の 1 階にタップルーム、2 階に宿がある。
+description: |
+  2023 年 11 月に開業した。定番は 4 種類。季節のビールには、三浦のメロンや湯河原の湘南ゴールドなど、神奈川県内の果物を使ったものがある。
+verified: 2026-12-30
+sources:
+  - url: https://miura-brewery.com/access/
+    fetched: 2026-12-30
+    note: 醸造所の住所、建物の階
+  - url: https://miura-brewery.com/beers/
+    fetched: 2026-12-30
+    note: 開業の年月、定番と季節のビール、オンラインショップ
+  - url: https://miura-brewery.com/
+    fetched: 2026-12-30
+    note: 英語の表記、公式の SNS、タップルームと宿の階
+beers:
+  - key: miura-golden-ale
+    name: ミウラ ゴールデンエール
+    name_en: MIURA GOLDEN ALE
+    custom_style: ゴールデンエール
+    abv: 4.5
+    ibu: 20
+    availability: 定番
+    sources: [&beers {url: "https://miura-brewery.com/beers/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分"}]
+  - key: miura-coast-ipa
+    name: ミウラコーストIPA
+    name_en: MIURA COAST IPA
+    abv: 6.0
+    ibu: 44
+    availability: 定番
+    sources:
+      - url: https://miura-brewery.com/
+        fetched: 2026-12-30
+        note: 度数、IBU
+      - url: https://miura-brewery.com/beers/
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、定番の区分
+  - key: misaki-maguro-amber
+    name: ミサキマグロアンバー
+    name_en: MISAKI MAGURO AMBER
+    style: イングリッシュ・ブラウンエール
+    abv: 5.5
+    ibu: 22
+    availability: 定番
+    sources: [*beers]
+  - key: miura-island-wheat
+    name: ミウラアイランドウィート
+    name_en: MIURA ISLAND WHEAT
+    style: 白ビール
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    short_description: 小麦は、三浦市内のパン屋が栽培したものを使う。
+    sources: [*beers]

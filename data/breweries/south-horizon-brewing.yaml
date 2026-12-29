@@ -1,0 +1,49 @@
+name: SOUTH HORIZON BREWING
+prefecture: 高知県
+website: https://south-horizon.jp/
+x: https://twitter.com/_SouthHorizon
+instagram: https://www.instagram.com/south.horizon.brewing/
+short_description: 高知県高知市のブルワリー。ウエストコーストIPA、柚子のゴーゼ、カリフォルニア・コモンなどを造っている。
+verified: 2026-12-30
+sources:
+  - &top
+    url: https://south-horizon.jp/
+    fetched: 2026-12-30
+    note: 所在地、公式の SNS、ビールの名前とスタイル、定番の区分、商品のページ
+beers:
+  - key: all-aboard
+    name: All Aboard
+    style: ウエストコーストIPA
+    availability: 定番
+    official_url: https://south-horizon.jp/products/all-aboard
+    sources: [*top]
+  - key: nap-on-deck
+    name: Nap on Deck
+    style: ペールエール
+    availability: 定番
+    official_url: https://south-horizon.jp/products/nap-on-deck
+    sources: [*top]
+  - key: fun-guy-fungi
+    name: Fun guy Fungi
+    custom_style: Fungi Farmhouse Ale
+    availability: 定番
+    official_url: https://south-horizon.jp/products/fun-guy-fungi
+    sources: [*top]
+  - key: junos-pandemic
+    name: Junos Pandemic
+    custom_style: YUZU GOSE
+    availability: 定番
+    official_url: https://south-horizon.jp/products/junos-pandemic
+    sources: [*top]
+  - key: pacifica-common
+    name: Pacifica Common
+    style: カリフォルニア・コモン
+    availability: 定番
+    official_url: https://south-horizon.jp/products/pacifica-common
+    sources: [*top]
+  - key: blank-log-book
+    name: Blank Log Book
+    custom_style: IMPERIAL MILK STOUT
+    availability: 定番
+    official_url: https://south-horizon.jp/products/blank-log-book
+    sources: [*top]

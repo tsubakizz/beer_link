@@ -1,0 +1,69 @@
+name: 湖畔の杜ビール
+prefecture: 秋田県
+address: 秋田県仙北市田沢湖田沢字春山37-5
+website: https://www.orae.net/beer/
+x: https://twitter.com/kohannomori
+facebook: https://www.facebook.com/kohannomori.beer
+official_shop: https://www.shop-orae.net/
+short_description: 秋田県仙北市の田沢湖畔にある醸造所。レストラン ORAE と同じ場所にあり、米のあきたこまちを使ったラガーも造る。
+verified: 2026-12-30
+sources:
+  - url: https://www.orae.net/beer/
+    fetched: 2026-12-30
+    note: 所在地、レストラン、米を使うラガー、Facebook、通販
+  - url: https://www.shop-orae.net/?pid=195479924
+    fetched: 2026-12-30
+    note: 製造者の所在地、X
+  - url: https://www.shop-orae.net/?pid=195470261
+    fetched: 2026-12-30
+    note: あきたこまちを使うラガー
+beers:
+  - key: akitakomachi-lager
+    name: あきたこまちラガー
+    style: ラガー
+    short_description: この醸造所の看板のビール。米を糖化するための専用の釜を使って仕込む。
+    sources:
+      - url: https://www.orae.net/beer/
+        fetched: 2026-12-30
+        note: 名前、看板のビールであること、仕込みの釜
+  - key: ajiwai-tenku
+    name: 味わい天空
+    name_kana: てんくう
+    style: ピルスナー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=70110902
+    sources: [&ten {url: "https://www.shop-orae.net/?pid=195479924", fetched: 2026-12-30, note: "名前、読み、スタイル、度数"}]
+  - key: ajiwai-tenya
+    name: 味わい天涯
+    name_kana: てんや
+    style: デュンケル
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=70109396
+    sources: [*ten]
+  - key: ajiwai-tenkei
+    name: 味わい天恵
+    name_kana: てんけい
+    style: ラガー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=146925956
+    sources: [*ten]
+  - key: akitainu-beer
+    name: 秋田犬ビール
+    style: ラガー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=136265457
+    short_description: 原料にあきたこまちを加えた、淡い色のラガー。
+    sources:
+      - url: https://www.shop-orae.net/?pid=195470261
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料
+  - key: budo-lager
+    name: 横手大沢葡萄ラガー
+    style: フルーツビール
+    abv: 3.5
+    official_url: https://www.shop-orae.net/?pid=87071338
+    short_description: 秋田県横手市大沢地区のぶどう（スチューベン）の果汁を使った発泡酒。原料には、あきたこまちも入る。
+    sources:
+      - url: https://www.shop-orae.net/?pid=87071338
+        fetched: 2026-12-30
+        note: 名前、フルーツビールの区分、度数、原料

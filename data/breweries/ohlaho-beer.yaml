@@ -1,0 +1,64 @@
+name: オラホビール
+name_en: OH!LA!HO BEER
+prefecture: 長野県
+founded_year: 1996
+website: https://ohlahobeer.com/
+x: https://twitter.com/ohlahobeer
+facebook: https://www.facebook.com/ohlahobeer/
+short_description: 長野県東御市の醸造所。ホップの自社栽培もしている。
+description: |
+  信州東御市振興公社が運営し、1996 年に始まった。ホップの栽培は 2010 年から続けている。2020 年 4 月に、新しい設備を加えた。麦芽の粉砕から仕込み、発酵、缶詰めまでを醸造所の中で行う。
+verified: 2026-12-30
+sources:
+  - url: https://ohlahobeer.com/about/
+    fetched: 2026-12-30
+    note: 始まった年と場所、ホップの自社栽培
+  - url: https://ohlahobeer.com/factory/
+    fetched: 2026-12-30
+    note: 2020 年の設備の更新、醸造所の設備
+  - url: https://ohlahobeer.com/company/
+    fetched: 2026-12-30
+    note: 運営している会社
+  - url: https://ohlahobeer.com/
+    fetched: 2026-12-30
+    note: 英語の表記、公式の SNS
+beers:
+  - key: golden-ale
+    name: ゴールデンエール
+    custom_style: ゴールデンエール
+    abv: 5.0
+    ibu: 35
+    official_url: https://ohlahobeer.com/goldenale/
+    sources: [&lineup {url: "https://ohlahobeer.com/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、商品のページ"}]
+  - key: amber-ale
+    name: アンバーエール
+    style: アンバーエール
+    abv: 5.0
+    ibu: 45
+    official_url: https://ohlahobeer.com/amberale/
+    sources: [*lineup]
+  - key: nouvelle-saison
+    name: ヌーベルセゾン
+    style: セゾン
+    abv: 5.0
+    ibu: 11
+    official_url: https://ohlahobeer.com/nouvellesaison/
+    sources: [*lineup]
+  - key: captain-crow
+    name: キャプテンクロウ エクストラペールエール
+    name_en: CAPTAIN CROW EXTRA PALE ALE
+    style: ペールエール
+    abv: 5.0
+    ibu: 57
+    official_url: https://ohlahobeer.com/captaincrow/
+    sources:
+      - url: https://ohlahobeer.com/captaincrow/
+        fetched: 2026-12-30
+        note: 名前、英語名、スタイル、度数、IBU
+  - key: raiden-kannuki-ipa
+    name: 雷電カンヌキIPA
+    style: IPA
+    abv: 6.0
+    ibu: 63
+    official_url: https://ohlahobeer.com/raidenipa/
+    sources: [*lineup]

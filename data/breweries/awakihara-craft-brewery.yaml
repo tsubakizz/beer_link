@@ -1,0 +1,59 @@
+name: 阿波岐原クラフトブルワリー
+website: https://www.awakihara.jp/
+short_description: 宮崎県産のライチや柚子、へべすなど、果物を使ったビールを造る醸造所。2023 年 9 月に、12 種類の缶を発売した。
+verified: 2026-12-30
+sources:
+  - url: https://www.awakihara.jp/category/%e8%a3%bd%e5%93%81/
+    fetched: 2026-12-30
+    note: 製品の一覧、へべすを使ったビール
+  - url: https://www.awakihara.jp/2024/07/26/midas-touch/
+    fetched: 2026-12-30
+    note: 宮崎県産のライチ
+  - url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
+    fetched: 2026-12-30
+    note: 宮崎県産の柚子
+  - url: https://www.awakihara.jp/2023/09/
+    fetched: 2026-12-30
+    note: 缶の製品の発売
+beers:
+  - key: midas-touch
+    name: Midas Touch
+    availability: 定番
+    official_url: https://www.awakihara.jp/2024/07/26/midas-touch/
+    short_description: 宮崎県産のライチを使ったビール。
+    sources:
+      - url: https://www.awakihara.jp/2024/07/26/midas-touch/
+        fetched: 2026-12-30
+        note: 使っている果物
+      - &products
+        url: https://www.awakihara.jp/category/%e8%a3%bd%e5%93%81/
+        fetched: 2026-12-30
+        note: 名前、使っている原料、定番の区分（Midas Touch）、商品のページ
+  - key: fantastic-voyage
+    name: Fantastic Voyage
+    official_url: https://www.awakihara.jp/2024/08/05/fantastic-voyage/
+    short_description: へべすの果汁と皮を使ったビール。
+    sources: [*products]
+  - key: my-sharona
+    name: My Sharona
+    official_url: https://www.awakihara.jp/2024/08/27/my-sharona/
+    short_description: ピンクグアバを使ったビール。
+    sources: [*products]
+  - key: lucy-in-the-sky-with-diamonds
+    name: Lucy in the Sky with Diamonds
+    official_url: https://www.awakihara.jp/2024/09/13/lucy-in-the-sky-with-diamonds/
+    short_description: ホップを 4 種類使ったビール。
+    sources: [*products]
+  - key: cinnamon-girl
+    name: Cinnamon Girl
+    official_url: https://www.awakihara.jp/2024/08/21/cinnamon-girl/
+    short_description: シナモンを使ったビール。
+    sources: [*products]
+  - key: iwai-medeta
+    name: 祝目出度
+    official_url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
+    short_description: 宮崎県産の柚子を、果汁と皮の両方で使ったビール。
+    sources:
+      - url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
+        fetched: 2026-12-30
+        note: 名前、使っている柚子

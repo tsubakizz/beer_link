@@ -1,0 +1,53 @@
+name: 宇佐美麦酒製造（Usami Brewery）
+name_en: Usami Brewery
+prefecture: 静岡県
+founded_year: 1998
+website: https://usami-jibeer.com/
+instagram: https://www.instagram.com/usamibrewery/
+facebook: https://www.facebook.com/usamibakushu
+official_shop: http://usamibrewery.theshop.jp/
+short_description: 静岡県伊東市宇佐美の醸造所。伊豆の海洋深層水を使ったビールを造っている。
+description: |
+  いまの会社の設立は 2014 年。地ビールの事業は 1998 年からで、宇佐美のみかん園の敷地に開いた「伊豆地ビール農園」が前身にあたる。醸造の方法は、ハンガリーの職人から教わった。
+verified: 2026-12-30
+sources:
+  - url: https://usami-jibeer.com/%e4%bc%9a%e7%a4%be%e6%a6%82%e8%a6%81/
+    fetched: 2026-12-30
+    note: 会社の設立の年、地ビール事業の創業の年、所在の市
+  - url: https://usami-jibeer.com/%e5%ae%87%e4%bd%90%e7%be%8e%e9%ba%a6%e9%85%92%e8%a3%bd%e9%80%a0%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6/
+    fetched: 2026-12-30
+    note: 始まりの場所、前身の名前、醸造を学んだ相手
+  - url: https://usami-jibeer.com/
+    fetched: 2026-12-30
+    note: 英語名、公式の SNS、通販
+beers:
+  - key: usami-golden-ale
+    name: ウサミゴールデンエール
+    name_en: Usami Golden Ale
+    custom_style: ゴールデンエール
+    abv: 4.5
+    official_url: https://usami-jibeer.com/distinations/usami-ga/
+    short_description: 大麦麦芽だけを使い、伊豆の海洋深層水を加えたビール。
+    sources:
+      - url: https://usami-jibeer.com/distinations/usami-ga/
+        fetched: 2026-12-30
+        note: 名前、度数、原料
+  - key: usami-saison
+    name: ウサミ【セゾン】
+    name_en: Usami SAISON
+    style: セゾン
+    abv: 4.5
+    official_url: https://usami-jibeer.com/distinations/usami-saison/
+    sources:
+      - url: https://usami-jibeer.com/distinations/usami-saison/
+        fetched: 2026-12-30
+        note: 名前、度数
+  - key: curry-lover-ale
+    name: カレーラバーエール
+    name_en: Curry Lover Ale
+    official_url: https://usami-jibeer.com/distinations/curry-lover-ale/
+    short_description: 複数のホップを組み合わせ、伊豆の海洋深層水を使ったビール。
+    sources:
+      - url: https://usami-jibeer.com/distinations/curry-lover-ale/
+        fetched: 2026-12-30
+        note: 名前、原料
