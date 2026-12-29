@@ -1,0 +1,56 @@
+name: 嬬恋高原ブルワリー
+name_en: Tsumagoi Kougen Brewery
+prefecture: 群馬県
+address: 群馬県吾妻郡嬬恋村大字大笹2193-27
+website: https://www.tsumabru.com/
+instagram: https://www.instagram.com/tsumagoikougenbrewery/
+short_description: 群馬県嬬恋村の醸造所。ホップを自分たちで育て、ビールに使っている。
+description: |
+  醸造所にレストランを併設しているが、2024 年の秋から休業している。2025 年 4 月に、持ち帰り用のビールの販売と、店内での生ビールの提供を再開した。
+verified: 2026-12-30
+sources:
+  - url: https://www.tsumabru.com/
+    fetched: 2026-12-30
+    note: 所在地、自家栽培のホップ、休業と再開の時期
+  - url: https://www.tsumabru.com/about-us
+    fetched: 2026-12-30
+    note: 所在地、レストランの併設
+  - url: https://www.tsumabru.com/%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3
+    fetched: 2026-12-30
+    note: レストランの休業
+  - url: https://www.tsumabru.com/%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%8A%E3%83%83%E3%83%97
+    fetched: 2026-12-30
+    note: 英語名（缶の表示）、公式の Instagram
+beers:
+  - key: tsumaburu-pale-ale
+    name: つまブルペールエール
+    style: ペールエール
+    abv: 5.0
+    ibu: 46
+    sources: [&lineup {url: "https://www.tsumabru.com/%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%8A%E3%83%83%E3%83%97", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU（ページの中の、ビールごとの紹介の画像）"}]
+  - key: ipa
+    name: つまブルIPA
+    style: IPA
+    abv: 6.0
+    sources: [&lineup-abv {url: "https://www.tsumabru.com/%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%8A%E3%83%83%E3%83%97", fetched: 2026-12-30, note: "名前、スタイル、度数（ページの中の、ビールごとの紹介の画像）"}]
+  - key: pilsner
+    name: つまブルピルスナー
+    style: ピルスナー
+    abv: 5.0
+    sources: [*lineup-abv]
+  - key: takasaki-porter
+    name: 高崎ポーター
+    style: ポーター
+    abv: 6.0
+    sources: [*lineup-abv]
+  - key: tsumagoi-monogatari-marzen
+    name: 嬬恋物語メルツェン
+    style: ピルスナー # 名前はメルツェンだが、公式のスタイルの欄は「ピルスナー」
+    abv: 5.0
+    ibu: 25
+    sources: [*lineup]
+  - key: tsumagoi-monogatari-stout
+    name: 嬬恋物語スタウト
+    style: スタウト # 名前から。公式のスタイルの欄は「黒ビール」
+    abv: 6.0
+    sources: [{url: "https://www.tsumabru.com/%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%8A%E3%83%83%E3%83%97", fetched: 2026-12-30, note: "名前（スタイルは、名前にあるもの）、度数（ページの中の、ビールごとの紹介の画像）"}]

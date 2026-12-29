@@ -1,0 +1,37 @@
+name: TOSACO
+prefecture: 高知県
+website: https://tosaco-brewing.com/
+instagram: https://www.instagram.com/kochi_craftbeer_tosaco/
+facebook: https://www.facebook.com/campagne.brewing/
+official_shop: https://tosaco-brewing.com/collections
+short_description: 高知県香美市の合同会社高知カンパーニュブルワリーが造るビール。2018 年 4 月に販売を始めた。
+description: |
+  2023 年 1 月に、工場を香美市香北町へ移した。同じ年の 4 月には、工場に併設の店「TOSACO TAP STAND」を開いている。
+verified: 2026-12-30
+sources:
+  - url: https://tosaco-brewing.com/pages/company/
+    fetched: 2026-12-30
+    note: 運営の会社と所在地、販売を始めた年と月、工場の移転、併設の店
+  - url: https://tosaco-brewing.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+beers:
+  - key: yuzu-pale-ale
+    name: ゆずペールエール
+    style: ペールエール
+    official_url: https://tosaco-brewing.com/products/yuzu
+    sources: [&top {url: "https://tosaco-brewing.com/", fetched: 2026-12-30, note: "名前、スタイル、商品のページ"}]
+  - key: kome-white-ale
+    name: こめホワイトエール
+    custom_style: ジャパニーズホワイトエール
+    official_url: https://tosaco-brewing.com/products/kome
+    sources: [*top]
+  - key: tosa-ipa
+    name: 土佐IPA
+    style: IPA
+    official_url: https://tosaco-brewing.com/products/tosa-ipa
+    sources: [*top]
+  - key: panbeer
+    name: ぱんびーる
+    official_url: https://tosaco-brewing.com/products/panbeer
+    sources: [*top]

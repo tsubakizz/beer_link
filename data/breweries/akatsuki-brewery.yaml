@@ -1,0 +1,72 @@
+name: 暁ブルワリー
+name_en: Akatsuki Brewery Japan
+prefecture: 岩手県
+address: 岩手県八幡平市松尾寄木1-474-6
+founded_year: 2016
+website: https://akatsuki-brewery.com/
+facebook: https://www.facebook.com/akatsukibreweryjapan/
+official_shop: https://akatsuki-brewery.com/onlineshop
+short_description: 岩手県八幡平市の醸造所。2016 年に東京の世田谷で造り始め、2020 年に八幡平の工場を開いた。有機の麦芽を使う。東京の芝大門に直営店がある。
+verified: 2026-12-30
+sources:
+  - url: https://akatsuki-brewery.com/company
+    fetched: 2026-12-30
+    note: 英語名、工場の所在地、造り始めた年（2016 年）、工場を開いた年
+  - url: https://akatsuki-brewery.com/
+    fetched: 2026-12-30
+    note: 世田谷で始めたこと、有機の麦芽、公式の SNS、オンラインショップ
+  - url: https://akatsuki-brewery.com/shoplist
+    fetched: 2026-12-30
+    note: 直営店（芝大門。銀座の店は 2026 年 7 月に閉店）
+beers:
+  - key: dragon-eye-sky
+    name: "ドラゴンアイ[スカイ]"
+    style: ピルスナー
+    abv: 4.5
+    availability: 定番
+    official_url: https://akatsuki-brewery.com/shopdetail/000000000001/
+    short_description: 有機の麦芽とホップで造る。苦味は控えめで、和食や白身の刺身に合わせる一本。
+    sources:
+      - url: https://akatsuki-brewery.com/shopdetail/000000000001/
+        fetched: 2026-12-30
+        note: スタイル、度数、原材料、合う食事
+      - &onlineshop
+        url: https://akatsuki-brewery.com/onlineshop
+        fetched: 2026-12-30
+        note: 定番の 4 銘柄
+  - key: dragon-eye-magma
+    name: "ドラゴンアイ[マグマ]"
+    custom_style: IPL（インディア・ペール・ラガー）
+    abv: 5.5
+    availability: 定番
+    official_url: https://akatsuki-brewery.com/shopdetail/000000000002/
+    short_description: IPA とは酵母が違う、インディア・ペール・ラガー。定番の 4 種類のうち、これだけが苦味をはっきり出している。
+    sources:
+      - url: https://akatsuki-brewery.com/shopdetail/000000000002/
+        fetched: 2026-12-30
+        note: スタイル、度数、ほかの 3 種類との違い
+      - *onlineshop
+  - key: dragon-eye-sun
+    name: "ドラゴンアイ[サン]"
+    custom_style: ゴールデンエール
+    abv: 4.5
+    availability: 定番
+    official_url: https://akatsuki-brewery.com/shopdetail/000000000003/
+    short_description: 淡い金色のエール。軽い柑橘の香りがあり、ホタテや生牡蠣などの魚介と合わせやすい。
+    sources:
+      - url: https://akatsuki-brewery.com/shopdetail/000000000003/
+        fetched: 2026-12-30
+        note: スタイル、度数、香り、合う食事
+      - *onlineshop
+  - key: dragon-eye-snow
+    name: "ドラゴンアイ[スノー]"
+    style: ペールエール
+    abv: 4.5
+    availability: 定番
+    official_url: https://akatsuki-brewery.com/shopdetail/000000000004/
+    short_description: 果実のような香りのあるペールエール。脂身の少ない短角牛や鹿のローストが、合う料理に挙がる。
+    sources:
+      - url: https://akatsuki-brewery.com/shopdetail/000000000004/
+        fetched: 2026-12-30
+        note: スタイル、度数、香り、合う食事
+      - *onlineshop

@@ -1,0 +1,76 @@
+name: KOBO Brewery
+prefecture: 富山県
+website: https://www.kobobrewery.jp/
+official_shop: https://www.kobobrewery.jp/our-beer
+short_description: チェコスタイルを掲げる、富山県の醸造所。ピルスナーやダークラガーのほか、ペールエールと IPA も造っている。
+verified: 2026-12-30
+sources:
+  - url: https://www.kobobrewery.jp/
+    fetched: 2026-12-30
+    note: 富山のビールであること、チェコスタイル
+  - url: https://www.kobobrewery.jp/our-beer
+    fetched: 2026-12-30
+    note: ビールの一覧、通販
+  - url: https://www.kobobrewery.jp/notation
+    fetched: 2026-12-30
+    note: 運営する会社の所在（富山市）
+beers:
+  - key: premiant-pilsner
+    name: プレミアント ピルスナー
+    style: ピルスナー
+    abv: 5.0
+    ibu: 41
+    official_url: https://www.kobobrewery.jp/our-beer/premiant-pilsner
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/premiant-pilsner
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU
+  - key: 3a-lager
+    name: 3A ラガー
+    style: ラガー
+    abv: 5.0
+    ibu: 38
+    official_url: https://www.kobobrewery.jp/our-beer/3a-lager
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/3a-lager
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU
+  - key: dark-lager
+    name: ダークラガー
+    style: ラガー
+    abv: 5.0
+    ibu: 33
+    official_url: https://www.kobobrewery.jp/our-beer/dark-lager
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/dark-lager
+        fetched: 2026-12-30
+        note: 名前、スタイル（Lager）、度数、IBU
+  - key: pale-ale
+    name: ペールエール
+    style: ペールエール
+    abv: 5.0
+    ibu: 46
+    official_url: https://www.kobobrewery.jp/our-beer/pale-ale
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/pale-ale
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、IBU
+  - key: weizen
+    name: ヴァイツェン
+    abv: 5.0
+    ibu: 22
+    official_url: https://www.kobobrewery.jp/our-beer/weizen
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/weizen
+        fetched: 2026-12-30
+        note: 名前、度数、IBU
+  - key: ipa
+    name: IPA
+    style: IPA
+    abv: 7.5
+    ibu: 76
+    official_url: https://www.kobobrewery.jp/our-beer/ipa
+    sources:
+      - url: https://www.kobobrewery.jp/our-beer/ipa
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU

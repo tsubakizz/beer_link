@@ -1,0 +1,89 @@
+name: 石見麦酒
+prefecture: 島根県
+address: 島根県江津市波子町イ844-6
+website: http://www.iwami-bakushu.com/
+facebook: https://www.facebook.com/iwamibeer/
+official_shop: https://shop.iwami-bakushu.com/
+short_description: 島根県江津市の醸造所。無人駅の JR 波子駅を、2024 年 1 月から工場にしている。仕込みは 1 回 50 L から。地元の米や柚子も使う。
+verified: 2026-12-30
+sources:
+  - url: https://www.iwami-bakushu.com/flow/
+    fetched: 2026-12-30
+    note: 製造所の所在地
+  - url: https://www.iwami-bakushu.com/service/
+    fetched: 2026-12-30
+    note: 波子駅の工場、仕込みの量、使っている農産物
+  - url: http://www.iwami-bakushu.com/
+    fetched: 2026-12-30
+    note: 公式の Facebook、オンラインショップ
+beers:
+  - key: session-ipa-151
+    name: セッションIPA 151
+    style: セッションIPA
+    abv: 4.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371063
+    short_description: 島根県津和野町のシークワーサーと、夏みかんの皮を使う。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371063
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料
+  - key: belgian-white-307
+    name: ベルジャンホワイト307
+    style: 白ビール
+    abv: 4.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371204
+    short_description: 米麹と、江津市桜江町の大麦で仕込む。柚子の皮と山椒で香りを付ける。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371204
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料
+  - key: american-pale-ale-520
+    name: アメリカンペールエール520
+    style: ペールエール
+    abv: 5.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371220
+    short_description: ホップとレモンの皮を、数回に分けて加える。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371220
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料、造り方
+  - key: extra-pale-ale-552
+    name: エクストラペールエール552
+    custom_style: エクストラペールエール
+    abv: 5.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371260
+    short_description: 江津市産の甘夏の皮を加えて造る。麦芽はイギリス製。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371260
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料
+  - key: saison-778
+    name: セゾン778
+    style: セゾン
+    abv: 4.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371270
+    short_description: 3 種類の麦芽に米を合わせ、隠岐の八朔の皮で香りを付ける。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371270
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料
+  - key: dry-stout-960
+    name: ドライスタウト960
+    custom_style: ドライスタウト
+    abv: 4.5
+    official_url: https://shop.iwami-bakushu.com/?pid=182371277
+    short_description: ローストした麦芽と、低い温度で淹れたコーヒーを使う。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=182371277
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、原材料、造り方
+  - key: sour-ipa-l52
+    name: サワーIPA L52
+    custom_style: サワーIPA
+    abv: 6.0
+    official_url: https://shop.iwami-bakushu.com/?pid=166972551
+    short_description: 江津市の和紙作りに使うトロロアオイの、花から採った酵母で造る。
+    sources:
+      - url: https://shop.iwami-bakushu.com/?pid=166972551
+        fetched: 2026-12-30
+        note: 名前、スタイル（名前にあるもの）、度数、使っている酵母、原材料
