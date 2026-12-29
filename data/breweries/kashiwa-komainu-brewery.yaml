@@ -1,6 +1,7 @@
 name: 柏 こまいぬブルワリー
 name_en: KASHIWA KOMAINU BREWERY
 prefecture: 千葉県
+address: 千葉県柏市柏5丁目8番15
 founded_year: 2017
 website: https://kashiwa.beer/
 instagram: https://www.instagram.com/komainu_bt/
@@ -18,6 +19,10 @@ sources:
   - url: https://kashiwa.beer/corporate-activities/
     fetched: 2026-12-30
     note: 家族での経営、自前の畑、パンと梨のビール、タップルーム
+  # 「柏ビール工房」の行。運営会社の有限会社こまいぬ
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h29.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成29年分）
 beers:
   - key: komainu
     name: こまいぬ

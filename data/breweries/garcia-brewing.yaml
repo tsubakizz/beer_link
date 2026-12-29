@@ -1,5 +1,6 @@
 name: GARCIA BREWING
 prefecture: 静岡県
+address: 静岡県静岡市清水区三保954番地の4
 founded_year: 2019
 website: https://garciajf.thebase.in/
 instagram: https://www.instagram.com/garciabrewing.shizuoka/
@@ -18,6 +19,10 @@ sources:
   - url: https://garciajf.thebase.in/
     fetched: 2026-12-30
     note: 公式の SNS、通販
+  # 2020 年の移転のあとの行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r03/01/r03.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和3年分）
 beers:
   - key: shimizu-lager
     name: 清水ラガー

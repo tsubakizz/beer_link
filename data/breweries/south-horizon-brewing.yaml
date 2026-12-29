@@ -1,5 +1,6 @@
 name: SOUTH HORIZON BREWING
 prefecture: 高知県
+address: 高知県高知市仁井田4712番地5
 website: https://south-horizon.jp/
 x: https://twitter.com/_SouthHorizon
 instagram: https://www.instagram.com/south.horizon.brewing/
@@ -10,6 +11,9 @@ sources:
     url: https://south-horizon.jp/
     fetched: 2026-12-30
     note: 所在地、公式の SNS、ビールの名前とスタイル、定番の区分、商品のページ
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r05/01/r05.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和5年分）
 beers:
   - key: all-aboard
     name: All Aboard

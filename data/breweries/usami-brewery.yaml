@@ -1,6 +1,7 @@
 name: 宇佐美麦酒製造（Usami Brewery）
 name_en: Usami Brewery
 prefecture: 静岡県
+address: 静岡県伊東市宇佐美3504番地の1
 founded_year: 1998
 website: https://usami-jibeer.com/
 instagram: https://www.instagram.com/usamibrewery/
@@ -20,6 +21,9 @@ sources:
   - url: https://usami-jibeer.com/
     fetched: 2026-12-30
     note: 英語名、公式の SNS、通販
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h27.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成27年分）
 beers:
   - key: usami-golden-ale
     name: ウサミゴールデンエール

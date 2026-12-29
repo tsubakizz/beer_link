@@ -1,5 +1,6 @@
 name: 希望の丘醸造所
 prefecture: 宮城県
+address: 宮城県岩沼市吹上二丁目2番31号
 website: https://corp.rikyu-gyutan.co.jp/craftbeer/
 instagram: https://www.instagram.com/kibounooka_brewery/
 short_description: 宮城県岩沼市の醸造所。牛たん店「利久」の会社が営み、2022 年に本格的に動き始めた。
@@ -24,6 +25,10 @@ sources:
   - url: https://corp.rikyu-gyutan.co.jp/shop/hop-spice/2440/
     fetched: 2026-12-29
     note: HOP＆SPICE の場所
+  # 「希望の丘醸造所」の行。ほかに角田市の仙南工場がある
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
 beers:
   - key: knuckle-167a
     name: KNUCKLE 167A

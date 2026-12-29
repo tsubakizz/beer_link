@@ -1,5 +1,6 @@
 name: 田沢湖ビール
 prefecture: 秋田県
+address: 秋田県仙北市田沢湖卒田字早稲田430番地
 founded_year: 1997
 website: https://beer.warabi.or.jp/
 x: https://twitter.com/tazawakobeer
@@ -18,6 +19,10 @@ sources:
   - url: https://beer.warabi.or.jp/?page_id=401
     fetched: 2026-12-30
     note: 連絡先の所在地（秋田県仙北市）、直営のボトルショップ、公式の SNS、オンラインショップ
+  # 運営会社の「株式会社あきた芸術村 酒類製造部」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
 beers:
   - key: alt
     name: アルト

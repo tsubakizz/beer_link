@@ -1,6 +1,7 @@
 name: オラホビール
 name_en: OH!LA!HO BEER
 prefecture: 長野県
+address: 長野県東御市和3875番地2
 founded_year: 1996
 website: https://ohlahobeer.com/
 x: https://twitter.com/ohlahobeer
@@ -22,6 +23,10 @@ sources:
   - url: https://ohlahobeer.com/
     fetched: 2026-12-30
     note: 英語の表記、公式の SNS
+  # 「株式会社信州東御市振興公社ビール工場」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r01/10/r01.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和元年分）
 beers:
   - key: golden-ale
     name: ゴールデンエール

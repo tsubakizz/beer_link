@@ -1,5 +1,6 @@
 name: KOBO Brewery
 prefecture: 富山県
+address: 富山県富山市岩瀬大町5番地
 website: https://www.kobobrewery.jp/
 official_shop: https://www.kobobrewery.jp/our-beer
 short_description: チェコスタイルを掲げる、富山県の醸造所。ピルスナーやダークラガーのほか、ペールエールと IPA も造っている。
@@ -14,6 +15,9 @@ sources:
   - url: https://www.kobobrewery.jp/notation
     fetched: 2026-12-30
     note: 運営する会社の所在（富山市）
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
 beers:
   - key: premiant-pilsner
     name: プレミアント ピルスナー

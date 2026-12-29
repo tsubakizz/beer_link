@@ -13,6 +13,10 @@ sources:
   - url: https://fujipremium-bw.shop-pro.jp/
     fetched: 2026-12-30
     note: 公式の SNS
+  # 登録済みの住所と同じ所。ほかに新潟県胎内市の「胎内ブルワリー」がある
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r07/01/r01.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和7年分）
 beers:
   - key: lager
     name: ラガービール

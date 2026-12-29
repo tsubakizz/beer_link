@@ -1,6 +1,7 @@
 name: ウッドミルブルワリー・京都
 name_en: WOODMILL BREWERY.KYOTO
 prefecture: 京都府
+address: 京都府京都市上京区上立売通小川東入上る挽木町528番地
 website: https://woodmill-brewery.kyoto/
 x: https://twitter.com/woodmillbrewery
 instagram: https://www.instagram.com/woodmillbrewery.kyoto/
@@ -15,6 +16,9 @@ sources:
   - url: https://woodmill-brewery.kyoto/beerkunnishitsumon/index.html
     fetched: 2026-12-30
     note: 所在地、英語名
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h30/12/h30.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成30年分）
 beers:
   - key: hassaku-white
     name: はっさくホワイト

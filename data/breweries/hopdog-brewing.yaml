@@ -19,6 +19,10 @@ sources:
   - url: https://shop.hopdogbrewing.jp/
     fetched: 2026-12-29
     note: 公式の SNS、公式の通販
+  # 登録済みの住所と同じ所
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r05/01/r05.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和5年分）
 beers:
   - key: farm-to-you-ddh-hazy-ipa
     name: FaRM TO YOU DDH Hazy IPA

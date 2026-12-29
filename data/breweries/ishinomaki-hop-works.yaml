@@ -1,5 +1,6 @@
 name: ISHINOMAKI HOP WORKS
 prefecture: 宮城県
+address: 宮城県石巻市中央一丁目3番地14
 founded_year: 2022
 website: https://ishinomakihopworks.com/
 instagram: https://www.instagram.com/ishinomakihopworks/
@@ -21,6 +22,9 @@ sources:
   - url: https://ishinomakihopworks.com/q-a/
     fetched: 2026-12-30
     note: 直営のビアスタンド
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r06/12/r06.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和6年分）
 beers:
   - key: makikaze-ale
     name: 巻風エール

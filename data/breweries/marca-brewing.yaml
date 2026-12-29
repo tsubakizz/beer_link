@@ -12,6 +12,10 @@ sources:
   - url: https://beermarca.com/wp-content/uploads/2023/03/%E9%9B%BB%E5%AD%90%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B02023L_compressed.pdf
     fetched: 2026-12-29
     note: 本社工場の所在地（公式サイトからリンクされている 2023 年のカタログ）
+  # 登録済みの住所と同じ所
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h27.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成27年分）
 beers:
   - key: golden-ale
     name: GOLDEN ALE

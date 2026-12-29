@@ -16,6 +16,10 @@ sources:
   - url: https://www.tachihibrewery.com/
     fetched: 2026-12-29
     note: 英語名、公式の SNS、オンラインストア
+  # 登録済みの住所と同じ所。「立飛麦酒醸造所」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r03/01/r03.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和3年分）
 beers:
   - key: pale-ale
     name: 立飛ペールエール

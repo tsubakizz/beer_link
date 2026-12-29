@@ -2,6 +2,7 @@ name: OGABREWING
 name_kana: おーじーえーぶるーいんぐ
 name_en: OGA BREWING
 prefecture: 東京都
+address: 東京都三鷹市下連雀4丁目1番16号
 website: https://oga-brewing.com/
 x: https://twitter.com/ogabrewing
 instagram: https://www.instagram.com/ogabrewing/
@@ -16,6 +17,10 @@ sources:
   - url: https://oga-brewing.com/
     fetched: 2026-12-30
     note: 英語名、公式の SNS、オンラインショップ
+  # 運営会社の株式会社小笠原商店の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h30/12/h30.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成30年分）
 beers:
   - key: mitaka-pale-ale
     name: 三鷹ペールエール

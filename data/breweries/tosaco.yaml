@@ -1,5 +1,6 @@
 name: TOSACO
 prefecture: 高知県
+address: 高知県香美市香北町橋川野584番1
 website: https://tosaco-brewing.com/
 instagram: https://www.instagram.com/kochi_craftbeer_tosaco/
 facebook: https://www.facebook.com/campagne.brewing/
@@ -15,6 +16,10 @@ sources:
   - url: https://tosaco-brewing.com/
     fetched: 2026-12-30
     note: 公式の SNS、通販
+  # 2023 年 1 月の移転の行。運営会社の高知カンパーニュブルワリー
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r05/01/r05.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和5年分）
 beers:
   - key: yuzu-pale-ale
     name: ゆずペールエール

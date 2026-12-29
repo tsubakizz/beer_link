@@ -1,6 +1,7 @@
 name: ノースアイランドビール
 name_en: NORTH ISLAND BEER
 prefecture: 北海道
+address: 北海道江別市元町11-5
 founded_year: 2003
 website: https://northislandbeer.jp/
 x: https://x.com/north_island_b/
@@ -22,6 +23,9 @@ sources:
   - url: https://northislandbeer.jp/
     fetched: 2026-12-30
     note: 公式の SNS、通販
+  - url: https://northislandbeer.jp/news/4d5e5deb03
+    fetched: 2026-12-30
+    note: 江別工場の住所（2021 年 4 月のお知らせ）
 beers:
   - key: pilsner
     name: ピルスナー

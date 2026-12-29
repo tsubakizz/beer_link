@@ -14,6 +14,10 @@ sources:
   - url: https://www.aqula.co.jp/
     fetched: 2026-12-30
     note: 醸造所の所在地、公式の SNS、公式の通販
+  # 登録済みの住所と同じ所。「あくらビール」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
 beers:
   - key: akita-bijin-beer
     name: 秋田美人のビール
