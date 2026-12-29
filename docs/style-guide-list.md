@@ -4,7 +4,7 @@
 
 **書いたかどうかは、ここに書かない。** `data/styles/` にファイルがあるかで見る。
 
-- BJCP の URL：`https://www.bjcp.org/style/2021/<番号>/<番号と記号>/<名前>/`（例：`/21/21C/hazy-ipa/`、`/21/21B/specialty-ipa-black-ipa/`）。番号は 2021 年版。書く前に、ページを開いて番号と名前を確かめる。付録のもの（X3・X4）だけは形が違う（X4 は `https://www.bjcp.org/beer-styles/x4-catharina-sour/`）
+- BJCP の URL：`https://www.bjcp.org/style/2021/<番号>/<番号と記号>/<名前>/`（例：`/21/21C/hazy-ipa/`、`/21/21B/specialty-ipa-black-ipa/`）。番号は 2021 年版。書く前に、ページを開いて番号と名前を確かめる。付録のもの（X3・X4）だけは形が違う（`https://www.bjcp.org/beer-styles/x3-italian-grape-ale/`、`https://www.bjcp.org/beer-styles/x4-catharina-sour/`）
 
 ## 1. BJCP に自分のページがあるもの（60 件と、試作の 5 件）
 
