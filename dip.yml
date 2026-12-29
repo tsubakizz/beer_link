@@ -56,7 +56,7 @@ interaction:
     command: node scripts/db.ts
 
   data:
-    description: 集めたデータ（data/breweries/*.yaml）を確かめて、D1 に取り込む（dip data check / dip data import --dry-run / dip data import）
+    description: 集めたデータ（data/breweries/*.yaml）を確かめて、D1 に取り込む（dip data check / dip data undecided / dip data import --dry-run / dip data import）
     service: app
     command: node scripts/data.ts
 

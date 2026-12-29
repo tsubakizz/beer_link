@@ -15,6 +15,7 @@ description: data/breweries/*.yaml（ブルワリーとビール）と data/styl
 2. 事実の項目を、1 つずつ、ページの記述と見比べる
    - ブルワリー：`name`（表記）、`name_kana`、`name_en`、`prefecture`、`address`、`latitude`・`longitude`、`founded_year`、`status`、`website`・SNS・`official_shop`
    - ビール：`name`、`name_kana`、`name_en`、`style`／`custom_style`、`abv`、`ibu`、`availability`、`jan`、`official_url`
+   - `style` は、公式の記述から、そのスタイルだと言えるか（名前・色・度数からの推測になっていないか）。`custom_style` は、登録か、一緒に足すスタイルに、同じものがないか
 3. 項目ごとに、次のどれかに分ける
    - **合っている**：出典のページに、その値が書いてある
    - **違う**：ページの値と違う → ページの値に直す
@@ -37,7 +38,8 @@ description: data/breweries/*.yaml（ブルワリーとビール）と data/styl
 3. **写しになっていないか**：節ごとに、事実の並ぶ順を、資料の節と比べる。順も語も資料をなぞっているだけなら、いちばんの特徴から書き出す形に組み直す
 4. 日本語として読めるか：1 つの文に、程度の違う特徴を詰め込みすぎていないか
 5. 総称のスタイルは、`specs` がないこと、特徴の節が中のスタイル全部に当てはまることを見る
-6. 直したら、`verified` を今日の日付にして、`dip data check` を通す
+6. `register`（新しく登録するスタイル）：`short_description`・`origin`・`history` がページで確かめられるか、5 段階の値が `docs/data-guide.md` の基準どおりか
+7. 直したら、`verified` を今日の日付にして、`dip data check` を通す
 
 ## 報告に入れること
 

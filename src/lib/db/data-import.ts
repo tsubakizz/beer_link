@@ -5,6 +5,8 @@
 // 決まり（プランの §5.3）
 // - 新しいものは足す。確認済み（approved）で入れる（出典と突き合わせて確かめたものだけを、ファイルに置く）
 // - すでにあるものは、空の項目だけを埋める。値が食い違う項目は上書きせず、一覧に出す（人が決める）
+// - スタイルが「その他」のビールは、スタイルがまだ決まっていないものとして扱う。ファイルにスタイルが書いてあれば、それに付け替える
+// - 一緒に登録するスタイル（data/styles/ の register）の名前も、ビールのスタイルに書ける
 // - 消さない。何度流しても、同じ結果になる
 // - 行とファイルは、取り込み用の名前（import_key）で結ぶ。まだ付いていない行は、名前がぴったり同じならつなぐ。
 //   似ているだけ（かなの種類や記号の違い）なら、入れずに出す
@@ -13,12 +15,14 @@
 import { eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { BeerEntry, BreweryEntry } from "#/lib/data-files.ts";
 import type { Availability, DataSource, OperatingStatus, ReviewStatus } from "#/lib/db/schema/columns.ts";
+import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import { beers, breweries } from "#/lib/db/schema/index.ts";
 import { sqlBuilder, toStatement } from "#/lib/db/statements.ts";
 import { externalUrl } from "#/lib/external-url.ts";
 import { AVAILABILITY_LABELS, OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { similarityKey } from "#/lib/name-order.ts";
 import type { Statement } from "#/lib/sql.ts";
+import type { StyleEntry } from "#/lib/style-files.ts";
 
 type Value = string | number | null;
 
@@ -141,9 +145,15 @@ type Field = {
   kind?: "url";
   /** 食い違いを出すときの、値の見せ方（番号を名前にする、など） */
   show?: (value: Value) => string;
+  /** 空と同じに扱う値（スタイルの「その他」） */
+  blank?: Value;
+  /** 入れる値が、流すときに決まるもの（一緒に登録するスタイルの番号） */
+  expression?: SQL;
 };
 
 const isEmpty = (value: Value): boolean => value === null || value === "";
+
+const isBlank = ({ current, blank }: Field): boolean => blank !== undefined && current === blank;
 
 function same({ current, wanted, kind }: Field): boolean {
   // URL は、書き方の違い（末尾の / など）を、違いに数えない
@@ -159,8 +169,8 @@ function shown(value: Value): string {
 function compare(fields: ReadonlyArray<Field>): { fills: Array<Field>; clashes: Array<Field> } {
   const written = fields.filter((field) => field.wanted !== null);
   return {
-    fills: written.filter((field) => isEmpty(field.current)),
-    clashes: written.filter((field) => !isEmpty(field.current) && !same(field)),
+    fills: written.filter((field) => isEmpty(field.current) || (isBlank(field) && !same(field))),
+    clashes: written.filter((field) => !isEmpty(field.current) && !isBlank(field) && !same(field)),
   };
 }
 
@@ -178,7 +188,13 @@ function notPublished(owner: string): string {
  */
 function fillSet(table: typeof breweries | typeof beers, fills: ReadonlyArray<Field>): Record<string, SQL> {
   const columns: Record<string, unknown> = getTableColumns(table);
-  return Object.fromEntries(fills.map((field) => [field.key, sql`COALESCE(NULLIF(${columns[field.key]}, ''), ${field.wanted})`]));
+  return Object.fromEntries(
+    fills.map((field) => {
+      const column = sql`${columns[field.key]}`;
+      const current = isBlank(field) ? sql`NULLIF(${column}, ${field.blank})` : sql`NULLIF(${column}, '')`;
+      return [field.key, sql`COALESCE(${current}, ${field.expression ?? field.wanted})`];
+    }),
+  );
 }
 
 /** 出典を合わせる。いまあるものは残し、同じ URL はファイルのものにして、ないものを後ろに足す */
@@ -247,9 +263,11 @@ function match<Row extends { name: string; importKey: string | null }>(
 }
 
 /**
- * 取り込みの計画を立てる。entries は、確かめを通ったファイル（parseBreweryFile の entry）、state は、いま DB にあるもの
+ * 取り込みの計画を立てる。entries は、確かめを通ったファイル（parseBreweryFile の entry）、state は、いま DB にあるもの。
+ * styles は、一緒に取り込むスタイルの解説（登録にないもののうち、register のあるものを、ビールのスタイルに使える。
+ * その文は planStyleImport が作るので、こちらの文より先に流す）
  */
-export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportState): ImportPlan {
+export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportState, styles: ReadonlyArray<StyleEntry> = []): ImportPlan {
   const statements: Array<Statement> = [];
   const errors: Array<string> = [];
   const conflicts: Array<string> = [];
@@ -266,6 +284,13 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
     ...approvedStyles.map((style) => [style.name, style.id] as const),
   ]);
   const styleNames = new Map(state.styles.map((style) => [style.id, style.name]));
+  const otherStyleId = state.styles.find((style) => style.name === OTHER_STYLE_NAME)?.id;
+  /** 一緒に登録するスタイル。名前か別名 → 名前（番号は、まだ決まっていない） */
+  const newStyles = new Map(
+    styles
+      .filter((style) => !state.styles.some((row) => row.name === style.name))
+      .flatMap(({ name, registration }) => (registration ? [name, ...registration.otherNames].map((written) => [written, name] as const) : [])),
+  );
 
   const breweryByKey = new Map(state.breweries.flatMap((row) => (row.importKey === null ? [] : [[row.importKey, row] as const])));
   const breweryByName = nameIndex(state.breweries);
@@ -275,15 +300,19 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
     const owner = `${entry.name} / ${beer.name}`;
     const importKey = `${entry.key}/${beer.key}`;
     let styleId: number | null = null;
+    /** 一緒に登録するスタイルの名前（登録してあるスタイルなら null） */
+    let newStyle: string | null = null;
     if (beer.style !== null) {
       styleId = styleIds.get(beer.style) ?? null;
-      if (styleId === null) {
+      newStyle = styleId === null ? (newStyles.get(beer.style) ?? null) : null;
+      if (styleId === null && newStyle === null) {
         errors.push(
-          `${entry.key}.yaml の「${beer.name}」：スタイル「${beer.style}」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、custom_style に書く`,
+          `${entry.key}.yaml の「${beer.name}」：スタイル「${beer.style}」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、スタイルを足す（data/styles/ の register）`,
         );
         return;
       }
     }
+    const newStyleId = newStyle === null ? undefined : sql<number>`(SELECT id FROM beer_styles WHERE name = ${newStyle})`;
     const values = {
       name: beer.name,
       nameKana: beer.nameKana,
@@ -312,7 +341,7 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
       const breweryId = brewery === null ? sql<number>`(SELECT id FROM breweries WHERE import_key = ${entry.key})` : brewery.id;
       statements.push(
         toStatement(
-          sqlBuilder.insert(beers).values({ ...values, breweryId, status: "approved", importKey, sources: beer.sources, verifiedOn: beer.verifiedOn }),
+          sqlBuilder.insert(beers).values({ ...values, styleId: newStyleId ?? styleId, breweryId, status: "approved", importKey, sources: beer.sources, verifiedOn: beer.verifiedOn }),
         ),
       );
       changes.push(`新しいビール：${owner}`);
@@ -328,7 +357,15 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
     const fields: Array<Field> = [
       { key: "nameKana", label: "読み", current: row.nameKana, wanted: values.nameKana },
       { key: "nameEn", label: "英語の名前", current: row.nameEn, wanted: values.nameEn },
-      { key: "styleId", label: "スタイル", current: row.styleId, wanted: values.styleId, show: (id) => styleNames.get(Number(id)) ?? String(id) },
+      {
+        key: "styleId",
+        label: "スタイル",
+        current: row.styleId,
+        wanted: newStyle ?? styleId,
+        show: (id) => styleNames.get(Number(id)) ?? String(id),
+        blank: otherStyleId,
+        expression: newStyleId,
+      },
       { key: "customStyleText", label: "スタイル（登録にないもの）", current: row.customStyleText, wanted: values.customStyleText },
       { key: "abv", label: "度数", current: row.abv, wanted: values.abv },
       { key: "ibu", label: " IBU", current: row.ibu, wanted: values.ibu },
@@ -355,7 +392,10 @@ export function planImport(entries: ReadonlyArray<BreweryEntry>, state: ImportSt
     }
 
     const notes = fills.map((field) => field.label.trim());
-    const set = { ...fillSet(beers, fills), ...(link ? { importKey } : {}), ...provenanceSet(row, beer, notes) };
+    // 「その他」から付け替えるときは、「その他」のときの呼び名も外す（ページにも管理画面にも、「その他」のときしか出ない）
+    const decided = row.styleId !== null && row.styleId === otherStyleId && fills.some((field) => field.key === "styleId");
+    const clear = decided ? { customStyleText: sql`CASE WHEN ${beers.styleId} = ${otherStyleId} THEN NULL ELSE ${beers.customStyleText} END` } : {};
+    const set = { ...fillSet(beers, fills), ...clear, ...(link ? { importKey } : {}), ...provenanceSet(row, beer, notes) };
     if (Object.keys(set).length === 0) {
       counts.unchanged += 1;
       return;

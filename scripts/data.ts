@@ -1,6 +1,7 @@
 // 集めたデータ（data/breweries/*.yaml と、スタイルの解説 data/styles/*.yaml）を確かめて、D1 に取り込む。ファイルの書き方は docs/data-guide.md。
 //
 //   node scripts/data.ts check [--links]                               ファイルを読んで確かめる（通信しない）。--links を付けると、書いてある URL が開くかも見る
+//   node scripts/data.ts undecided                                     スタイルの決まっていないビール（「その他」と、書いていないもの）を並べる
 //   node scripts/data.ts import [--dry-run] [--overwrite-specs] [--staging|--production]
 //                                                                      確かめてから、D1 にあるものと突き合わせて、足りないものを入れる
 //
@@ -12,7 +13,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { d1Query, d1Run, readStage, STAGE_NAMES } from "#/lib/d1-cli.ts";
-import { type BreweryEntry, checkAcrossFiles, parseBreweryFile, todayInJapan, urlsOf } from "#/lib/data-files.ts";
+import { type BreweryEntry, checkAcrossFiles, parseBreweryFile, todayInJapan, undecidedStyles, urlsOf } from "#/lib/data-files.ts";
 import { loadState, planImport } from "#/lib/db/data-import.ts";
 import { loadStyleState, planStyleImport } from "#/lib/db/style-import.ts";
 import { checkAcrossStyleFiles, parseStyleFile, type StyleEntry, styleUrlsOf } from "#/lib/style-files.ts";
@@ -176,7 +177,7 @@ async function importData(): Promise<void> {
     return;
   }
   const state = await loadState((sql) => d1Query(stage, sql));
-  const breweryPlan = planImport(entries, state);
+  const breweryPlan = planImport(entries, state, styleFiles.entries);
   const stylePlan = planStyleImport(styleFiles.entries, await loadStyleState((sql) => d1Query(stage, sql)), { overwriteSpecs });
   const errors = [...breweryPlan.errors, ...stylePlan.errors];
   if (errors.length > 0) {
@@ -184,7 +185,8 @@ async function importData(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  const statements = [...breweryPlan.statements, ...stylePlan.statements];
+  // スタイルが先。ビールが、一緒に登録するスタイルを、名前で引く
+  const statements = [...stylePlan.statements, ...breweryPlan.statements];
   const { counts } = breweryPlan;
   list("すること", [...breweryPlan.changes, ...stylePlan.changes]);
   list("人が見て決めること（その分は、入れていない）", [...breweryPlan.conflicts, ...stylePlan.conflicts]);
@@ -200,14 +202,33 @@ async function importData(): Promise<void> {
   console.log(`${stageName}の D1 に入れた（${statements.length} 件の文）`);
 }
 
+/** スタイルの決まっていないビールを、公式の呼び名ごとに並べる（足すスタイルを決めるため） */
+function undecided(): void {
+  if (stage !== "local" || options.length > 0) {
+    throw new Error("使い方: node scripts/data.ts undecided");
+  }
+  const { entries, failed } = readEntries();
+  if (failed > 0) {
+    process.exitCode = 1;
+  }
+  const beers = undecidedStyles(entries);
+  const named = beers.filter((beer) => beer.customStyleText !== null).sort((a, b) => ((a.customStyleText ?? "") < (b.customStyleText ?? "") ? -1 : 1));
+  const unnamed = beers.filter((beer) => beer.customStyleText === null);
+  list(`公式の呼び名が、登録にないもの（${named.length} 件）`, named.map((beer) => `${beer.customStyleText}：${beer.owner}`));
+  list(`スタイルを書いていないもの（${unnamed.length} 件）`, unnamed.map((beer) => beer.owner));
+}
+
 switch (command) {
   case "check":
     await check();
+    break;
+  case "undecided":
+    undecided();
     break;
   case "import":
     await importData();
     break;
   default:
-    console.error("使い方: node scripts/data.ts check [--links] | import [--dry-run] [--overwrite-specs] [--staging|--production]");
+    console.error("使い方: node scripts/data.ts check [--links] | undecided | import [--dry-run] [--overwrite-specs] [--staging|--production]");
     process.exitCode = 1;
 }

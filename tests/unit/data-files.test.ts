@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { stringify } from "yaml";
-import { checkAcrossFiles, isDate, parseBreweryFile, todayInJapan, urlsOf } from "#/lib/data-files.ts";
+import { checkAcrossFiles, isDate, parseBreweryFile, todayInJapan, undecidedStyles, urlsOf } from "#/lib/data-files.ts";
 import { isJanCode } from "#/lib/field-rules.ts";
 
 const TODAY = "2026-12-28";
@@ -297,6 +297,13 @@ describe("ビール", () => {
     expect(beer({ key: undefined }).problems).toEqual(["beers の 1 件目「ペールエール」の key：書いていない（必ず要る）"]);
     expect(beer({ name: undefined }).problems).toEqual(["beers の 1 件目の name：書いていない（必ず要る）"]);
     expect(beer({ key: "Pale Ale" }).problems).toEqual(["beers の 1 件目「ペールエール」の key：英小文字・数字・ハイフンだけで書く（例：koji-weizen）"]);
+  });
+
+  it("スタイルの決まっていないビール（「その他」と、書いていないもの）を選び出す", () => {
+    const undecided = (fields: Record<string, string>) => undecidedStyles([beer(fields).entry!]).map((row) => row.customStyleText);
+    expect(undecided({ custom_style: "麹のヴァイツェン" })).toEqual(["麹のヴァイツェン"]);
+    expect(undecided({})).toEqual([null]);
+    expect(undecided({ style: "ヴァイツェン" })).toEqual([]);
   });
 
   it("登録にないスタイルは、「その他」にして、名前を custom_style に書く", () => {

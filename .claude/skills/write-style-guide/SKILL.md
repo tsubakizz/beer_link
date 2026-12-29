@@ -9,7 +9,7 @@ description: ビアスタイルの解説（スタイルのページの本文・�
 
 ## 進め方
 
-1. `docs/style-guide-list.md` で、出典を確かめる。「BJCP に自分のページがないもの」は、書かない
+1. `docs/style-guide-list.md` で、出典を確かめる。表にないスタイル（ビールを足すときに新しく要るもの）は、BJCP の一覧で自分のページを探す。なければ、同じ文書の 3 で使った種類の資料で書く（使わない資料は 4）。使える出典がなければ、書かない。足したスタイルは、5 の表に足す
 2. **資料を読む**（WebFetch）。1 スタイルにつき、BJCP のページを 1 回。間隔を空ける。**Brewers Association のもの（CraftBeer.com とスタイルのガイドライン）は、開かない・出典にしない**（利用規約のため。`docs/style-guide-list.md` の 4）。WebFetch は要約を返すので、頼む文に次を入れる
    - 節（Appearance・Aroma・Flavor・Mouthfeel・Characteristic Ingredients・Style Comparison）ごとに、**程度の言葉を原文の英語のまま**添えて、事実を箇条書きにすること
    - Vital Statistics、分類の番号と名前、Commercial Examples は、そのまま

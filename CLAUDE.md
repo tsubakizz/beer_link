@@ -285,10 +285,10 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 事実には、確かめたページ（出典）と日付を必ず付ける。分からない項目は書かない（推測で埋めない）。紹介文は写さず、事実をもとに自分の言葉で書く。画像・ロゴ・個人の名前や連絡先は集めない
 - 書いた人とは別の人（別のエージェント）が、出典と突き合わせて確かめてから、取り込む
 - ファイルの名前と、ビールの `key` は、一度取り込んだら変えない（DB の `import_key` と結んである）
-- 取り込みは、足すのと、空の項目を埋めるのだけ。入っている値は上書きせず、食い違いは出すだけ。消さない。この決まりを変えるときは、`tests/worker/data-import.test.ts` を先に直す
+- 取り込みは、足すのと、空の項目を埋めるのだけ。入っている値は上書きせず、食い違いは出すだけ（スタイルが「その他」のビールだけは、まだ決まっていないものとして、ファイルのスタイルに付け替える）。消さない。この決まりを変えるときは、`tests/worker/data-import.test.ts` を先に直す
 - ファイルの項目を足すときは、`src/lib/data-files.ts`（読みと確かめ）・`src/lib/db/data-import.ts`（突き合わせ）・`docs/data-guide.md`（項目の表）の 3 か所をそろえる。DB に入れる値の日本語での呼び名は `src/lib/labels.ts`。管理画面のフォームにも足す（上の「管理画面」）
 - ファイルと管理画面で同じにする決まり（読みに使える字、SNS のドメインなど）は、`src/lib/field-rules.ts` に書く。`data-files.ts` は YAML を読むので、Worker に載る側（ページ、`admin-forms.ts`）から import しない
-- スタイルの解説（スタイルのページの本文）は、`data/styles/<名前>.yaml` に書く（`docs/data-guide.md` の「スタイルの解説」）。登録してある名前と結ぶ。登録にないスタイルは、`register` を書いたときだけ足す（足すときの 1 回だけ使い、登録したあとは管理画面が正。どれを足すかは tsubaki さんと決める）。解説（`beer_styles.guide`）はファイルが正で、取り込むたびにまるごと入れ替える。管理画面のフォームに入れない。数値の幅は、ブルワリーと同じく、空だけ埋めて、食い違いは出すだけ（ファイルに合わせるのは、tsubaki さんの了承のうえで `--overwrite-specs` を付けたときだけ）。この決まりを変えるときは、`tests/worker/style-import.test.ts` を先に直す
+- スタイルの解説（スタイルのページの本文）は、`data/styles/<名前>.yaml` に書く（`docs/data-guide.md` の「スタイルの解説」）。登録してある名前と結ぶ。登録にないスタイルは、`register` を書いたときだけ足す（足すときの 1 回だけ使い、登録したあとは管理画面が正。ビールを足すときに登録にないスタイルがあれば、一緒に足す。判断の順はスキル `collect-beer-data`）。解説（`beer_styles.guide`）はファイルが正で、取り込むたびにまるごと入れ替える。管理画面のフォームに入れない。数値の幅は、ブルワリーと同じく、空だけ埋めて、食い違いは出すだけ（ファイルに合わせるのは、tsubaki さんの了承のうえで `--overwrite-specs` を付けたときだけ）。この決まりを変えるときは、`tests/worker/style-import.test.ts` を先に直す
 - 解説の項目を足すときは、`src/lib/style-guide.ts`（形と読み直し）・`src/lib/style-files.ts`（読みと確かめ）・`src/pages/styles/[id].astro`（出す所）・`docs/data-guide.md`（項目の表）をそろえる。`guide` の列には表の制約がないので、ページは `readStyleGuide()` を通したものだけを使う
 - 資料（BJCP など）の文を写さない・訳しただけにしない。使うのは、分類の番号と名前、数値の幅、事実だけ
 - 検証用・本番への取り込み（`node scripts/data.ts import --staging`／`--production`）は、tsubaki さんが行う

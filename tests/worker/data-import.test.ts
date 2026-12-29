@@ -7,8 +7,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { type BreweryEntry, parseBreweryFile } from "#/lib/data-files.ts";
 import { createDb } from "#/lib/db/client.ts";
 import { type ImportPlan, loadState, planImport } from "#/lib/db/data-import.ts";
-import { beers, breweries } from "#/lib/db/schema/index.ts";
+import { beers, beerStyles, breweries } from "#/lib/db/schema/index.ts";
+import { loadStyleState, planStyleImport } from "#/lib/db/style-import.ts";
 import { inlineSql } from "#/lib/sql.ts";
+import { parseStyleFile, type StyleEntry } from "#/lib/style-files.ts";
 
 const db = createDb(env.DB);
 const TODAY = "2026-12-28";
@@ -325,11 +327,73 @@ ${beersYaml}`;
     expect(planned.statements).toEqual([]);
     expect(planned.changes).toEqual([]);
     expect(planned.errors).toEqual([
-      "atarashii.yaml の「ビール 0」：スタイル「どこにもないスタイル」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、custom_style に書く",
-      "atarashii.yaml の「ビール 1」：スタイル「申請中のスタイル」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、custom_style に書く",
-      "atarashii.yaml の「ビール 2」：スタイル「申請中の別名」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、custom_style に書く",
+      "atarashii.yaml の「ビール 0」：スタイル「どこにもないスタイル」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、スタイルを足す（data/styles/ の register）",
+      "atarashii.yaml の「ビール 1」：スタイル「申請中のスタイル」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、スタイルを足す（data/styles/ の register）",
+      "atarashii.yaml の「ビール 2」：スタイル「申請中の別名」が、登録（確認済みのスタイルと別名）にない。登録にある名前で書くか、スタイルを足す（data/styles/ の register）",
     ]);
     expect(await breweryOf("新しい醸造")).toBeUndefined();
     expect(await breweryOf("別の新しい醸造")).toBeUndefined();
+  });
+});
+
+describe("スタイルを足して、ビールに付ける", () => {
+  const NEW_STYLE = `
+name: 麹のエール
+register:
+  short_description: 麹を使ったエール。
+  bitterness: 2
+  sweetness: 2
+  body: 2
+  aroma: 3
+  sourness: 1
+  other_names:
+    - name: 麹エール
+summary: 麹のエールとは、麹を使ったビールです。
+verified: 2026-12-28
+sources:
+  - url: https://example.com/style
+    fetched: 2026-12-27
+`;
+  const read = async (sql: string) => (await env.DB.prepare(sql).all()).results;
+
+  // scripts/data.ts と同じ：スタイルの文を先に流す
+  async function planBoth(yaml: string) {
+    const { entry, problems } = parseStyleFile("koji-ale", NEW_STYLE, { today: TODAY });
+    expect(problems).toEqual([]);
+    const styles: Array<StyleEntry> = entry ? [entry] : [];
+    const beerPlan = planImport([entryOf("mihon", yaml)], await loadState(read), styles);
+    const stylePlan = planStyleImport(styles, await loadStyleState(read));
+    return { ...beerPlan, errors: [...beerPlan.errors, ...stylePlan.errors], statements: [...stylePlan.statements, ...beerPlan.statements] };
+  }
+
+  // 「その他」だった麹エールに、足すスタイルの名前を書き、新しいビールは別名で書く
+  const DECIDED = `${MIHON.replace("custom_style: 麹エール", "style: 麹のエール")}  - key: koji-2
+    name: 二つ目の麹
+    style: 麹エール${SOURCES}
+`;
+
+  it("一緒に登録するスタイルを、ビールに書ける。「その他」のビールは付け替わり、呼び名は外れる", async () => {
+    const planned = await planBoth(DECIDED);
+    expect(planned.errors).toEqual([]);
+    expect(planned.conflicts).toEqual([]);
+    expect(planned.changes).toEqual(["見本ブルーイング / 見本の麹エール：入れる（スタイル）", "新しいビール：見本ブルーイング / 二つ目の麹"]);
+    await apply(planned);
+    const style = (await db.select().from(beerStyles).where(eq(beerStyles.name, "麹のエール")))[0];
+    expect(style?.id).toBeTypeOf("number");
+    expect(await beerOf("見本の麹エール")).toMatchObject({ styleId: style!.id, customStyleText: null });
+    expect(await beerOf("二つ目の麹")).toMatchObject({ styleId: style!.id });
+    expect((await planBoth(DECIDED)).statements).toEqual([]);
+  });
+
+  it("「その他」でないスタイルは、上書きしない。読んでから流すまでに決まったスタイルも、消さない", async () => {
+    const clash = await planBoth(DECIDED.replace("style: ヴァイツェン", "style: 麹のエール"));
+    expect(clash.statements).toEqual([]);
+    expect(clash.conflicts).toEqual(["見本ブルーイング / 見本ヴァイツェン のスタイル：DB は「ヴァイツェン」、ファイルは「麹のエール」（上書きしていない）"]);
+
+    await run("UPDATE beers SET style_id = 4, custom_style_text = '呼び名' WHERE name = '見本の麹エール'");
+    const late = await planBoth(DECIDED);
+    await run("UPDATE beers SET style_id = 1 WHERE name = '見本の麹エール'");
+    await apply(late);
+    expect(await beerOf("見本の麹エール")).toMatchObject({ styleId: 1, customStyleText: "呼び名" });
   });
 });

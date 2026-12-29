@@ -332,6 +332,15 @@ export function readSources(reader: Reader, where: string, today: string, proble
   return sources;
 }
 
+/** スタイルの決まっていないビール（style を書いていないか、「その他」のもの）。customStyleText は、公式の呼び名（なければ null） */
+export function undecidedStyles(entries: ReadonlyArray<BreweryEntry>): Array<{ owner: string; customStyleText: string | null }> {
+  return entries.flatMap((entry) =>
+    entry.beers
+      .filter((beer) => beer.style === null || beer.style === OTHER_STYLE_NAME)
+      .map((beer) => ({ owner: `${entry.name} / ${beer.name}（${entry.key}.yaml）`, customStyleText: beer.customStyleText })),
+  );
+}
+
 const BEER_KEYS = "key・name・name_kana・name_en・style・custom_style・abv・ibu・availability・jan・official_url・short_description・description・supplement・verified・sources";
 
 function readBeer(item: YamlMap, index: number, breweryVerifiedOn: string, today: string, problems: Array<string>): BeerEntry {
