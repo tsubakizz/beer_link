@@ -1,0 +1,39 @@
+name: フランボワーズ
+summary: フランボワーズとは、自然発酵のビール「ランビック」に、ラズベリーを加えて造る、ベルギーのフルーツランビックです。ラズベリーの香りと味に、ランビックの酸味が重なります。
+appearance: 加えたラズベリーの色が、ビールに移ります。Cantillon は、ラズベリーのランビック「Rosé de Gambrinus」の色を、ルビー色と説明しています。BJCP によると、フルーツランビックの果実の色は、時間とともに薄れていきます。
+taste: 伝統的なフルーツランビックは、BJCP によると、ドライで酸っぱいビールです。いまのものには、甘みのあるものもあります。醸造所の説明では、Cantillon の Rosé de Gambrinus は、香り高く果実味があり、酸味は軽め。Framboise Boon は、果実味が豊かで、まろやかです。
+ingredients: 土台のランビックに、ラズベリーを加えて造ります。醸造所の説明では、Framboise Boon は、1 リットルあたり 300g のラズベリーに、味をまろやかにするチェリーを約 50g 加えます。甘味料は使いません。Cantillon の Rosé de Gambrinus は、1 リットルあたり 200g のラズベリーを、平均 20 か月ほどのランビックに 2〜3 か月漬け、1 年もののランビックを混ぜて、瓶の中で発酵させます。
+differences:
+  - style: クリーク
+    text: どちらも、ランビックに果実を加えて造ります。フランボワーズはラズベリー、クリークはサワーチェリーを使います。
+  - style: フルーツランビック
+    text: フルーツランビックは、果実を加えたランビックをまとめた呼び名です。フランボワーズは、その中で、ラズベリーを使ったものにあたります。
+examples:
+  - name: Cantillon Lou Pepe Framboise
+  - name: Cantillon Rosé de Gambrinus
+  - name: Framboise Boon
+faqs:
+  - q: フランボワーズの度数は、どのくらいですか？
+    a: BJCP 2021 には、フランボワーズだけの数値はありません。フルーツランビック全体の目安は、度数が 5〜7%、苦味の単位（IBU）が 0〜10 です。Boon のページでは、Framboise Boon は 5% です。
+  - q: フランボワーズは、昔からあるビールですか？
+    a: 醸造所の Cantillon では、100 年以上前から造られていました。同社の説明では、1909〜1910 年の在庫の記録に、ラズベリーのランビックの瓶が、クリークより多く載っています。第一次世界大戦の間に記録から消え、1930 年代に短い間造られたあと、また途絶えました。同社が再び造り始めたのは、1973 年にラズベリーが持ち込まれてからです。
+  - q: 買ってから寝かせると、味は変わりますか？
+    a: Cantillon の説明では、Rosé de Gambrinus の果実味は、若いうちがいちばんよく出ます。時間がたつと、ランビックの味が前に出ます。
+classifications:
+  - guide: BJCP 2021
+    code: 23F
+    name: Fruit Lambic
+verified: 2026-12-30
+sources:
+  - url: https://www.bjcp.org/style/2021/23/23F/fruit-lambic/
+    fetched: 2026-12-30
+    note: 分類、フルーツランビックの色・味と数値の目安、伝統的な果実、代表的な銘柄（Cantillon Lou Pepe Framboise）
+  - url: https://www.cantillon.be/rose-de-gambrinus-en?lang=en
+    fetched: 2026-12-30
+    note: Rosé de Gambrinus の色・味、果実の量、漬け込みの期間、時間による味の変化、ラズベリーのランビックの歴史
+  - url: https://boon.be/en/our-beers/fruit-beers/framboise-boon
+    fetched: 2026-12-30
+    note: Framboise Boon のラズベリーとチェリーの量、甘味料を使わないこと、味、度数
+  - url: https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2022.957167/full
+    fetched: 2026-12-30
+    note: フランボワーズはラズベリー、クリークはサワーチェリーをランビックに加えること（Bouchez と De Vuyst の論文、CC BY）

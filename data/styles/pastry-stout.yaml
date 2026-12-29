@@ -1,0 +1,50 @@
+name: ペストリースタウト
+summary: ペストリースタウトとは、ケーキや焼き菓子のような甘い味わいを、バニラ、カカオ、ココナッツなどの副原料で表した、濃厚なスタウトです。度数は高めのものが多く、とろりとした口あたりも特徴です。
+taste: はっきりと甘く、デザートを思わせる味わいです。醸造の専門誌 Brew Your Own によると、土台にはコーヒー、ダークチョコレート、カラメルのような濃い色の麦芽の風味があり、焦げたような風味や荒々しい風味は、ふつう出しません。ホップの苦味は、たいてい控えめです。そこに、加えた副原料の風味が重なります。
+mouthfeel: 厚みがあり、絹のようになめらかなものも多くあります。糖が多く残るので、重たく感じられることもあります。
+ingredients: 濃い色のビールを土台に、菓子の材料になるものを加えます。よく使われるのは、バニラ、カカオ、ココナッツ、コーヒーなど。ナッツやシナモン、マシュマロ、クッキーを使うものもあります。甘みや厚みを出すために、酵母が発酵できない乳糖もよく使われます。副原料を入れる時期は造り手によって違い、煮沸の終わりごろに加えることも、発酵のあとに漬け込むこともあります。
+differences:
+  - style: インペリアルスタウト
+    text: 醸造の専門誌 The Brewers Journal によると、ペストリースタウトという名前は、とても甘く、度数が高く、風味を付けたインペリアルスタウトを指して生まれました。Brew Your Own は、度数の高さは似ることが多いものの、苦味を抑えて甘さを前に出すので、味の釣り合いは大きく違うとしています。
+  - style: ミルクスタウト
+    text: Brew Your Own は、ペストリースタウトを、甘いスタウトの度数を高くしたものと考えることもできるとしています。同じ雑誌の取材で、醸造家の一人は、甘いスタウトに乳糖などで厚みを付け、デザートに似せる副原料を加えたものと説明しています。
+faqs:
+  - q: ペストリースタウトの度数は、どのくらいですか？
+    a: 決まった基準はなく、資料によって目安が違います。Brew Your Own は、少なくとも 8% で、10% を超えるものも多いとしています。The Brewers Journal の記事には、9〜12% ほどという数字が出てきます。低めの度数で造られるものもあるので、銘柄ごとの表示を確かめてください。
+  - q: ペストリースタウトは、正式なビアスタイルですか？
+    a: BJCP の 2021 年版には、この名前の分類はありません。BJCP は審査会に出すときの案内で、加えたものによって分類を分けています。乳糖だけなら Alternative Sugar Beer（31B）、スパイス類と乳糖なら Specialty Spice Beer（30D）、果物も加わるなら Specialty Fruit Beer（29C）です。
+  - q: ペストリースタウトという名前は、いつからありますか？
+    a: The Brewers Journal によると、2017 年に、アメリカのビールのブロガーがけなす意味で使い始めた言葉です。Brew Your Own も、2017 年ごろから使われ始めたようだとしています。似たビールはそれより前からあり、Brew Your Own の筆者は、2000 年代半ばに飲んだ甘いビールとして、Southern Tier の Choklat と Mikkeller の Beer Geek Breakfast を挙げています。
+classifications:
+  - guide: BJCP 2021
+    code: 29C
+    name: Specialty Fruit Beer
+  - guide: BJCP 2021
+    code: 30D
+    name: Specialty Spice Beer
+  - guide: BJCP 2021
+    code: 31B
+    name: Alternative Sugar Beer
+verified: 2026-12-30
+sources:
+  - url: https://www.bjcp.org/style-entry-suggestions/
+    fetched: 2026-12-30
+    note: ペストリースタウトを、加えたものによって 29C・30D・31B に分ける案内
+  - url: https://www.bjcp.org/style/2021/31/31B/alternative-sugar-beer/
+    fetched: 2026-12-30
+    note: 31B の番号と名前、乳糖が発酵できない糖であること
+  - url: https://www.bjcp.org/style/2021/30/30D/specialty-spice-beer/
+    fetched: 2026-12-30
+    note: 30D の番号と名前
+  - url: https://www.bjcp.org/style/2021/29/29C/specialty-fruit-beer/
+    fetched: 2026-12-30
+    note: 29C の番号と名前
+  - url: https://byo.com/articles/pastry-stouts/
+    fetched: 2026-12-30
+    note: 味、口あたり、原料と加える時期、度数の目安、先がけとなったビール
+  - url: https://byo.com/articles/pastry-stouts-tips-from-the-pros/
+    fetched: 2026-12-30
+    note: 醸造家による説明（甘いスタウトとの関係、副原料、度数の考え方の違い）
+  - url: https://www.brewersjournal.info/let-them-drink-cake-a-focus-on-pastry-beers/
+    fetched: 2026-12-30
+    note: 名前の始まり、インペリアルスタウトとの関係、度数の例、よく使う副原料、口あたり

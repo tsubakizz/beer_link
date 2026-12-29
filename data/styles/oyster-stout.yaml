@@ -1,0 +1,41 @@
+name: オイスタースタウト
+summary: オイスタースタウトとは、牡蠣の身や殻、汁などを仕込みに使ったスタウトです。牡蠣の味そのものより、ほのかな塩気が持ち味とされます。牡蠣を使わず、牡蠣に合うスタウトという意味でこの名前を付けたものもあります。
+aroma: スタウトらしい焙煎の香ばしさに、かすかな潮の香りが加わるものもあります。
+taste: 牡蠣の風味は、控えめに感じられるものです。ビールの専門誌 All About Beer の取材では、醸造家たちは、牡蠣と合わせるのに向くビールだとしながら、牡蠣とまったく同じ味がするわけではないと話しています。同じ記事は、Flying Dog の Pearl Necklace について、塩気が、濃い色の麦芽やミルクチョコレートのような風味と対照をなすと評しています。
+ingredients: 牡蠣を使うものでは、スタウトの仕込みに牡蠣を加えます。All About Beer によると、麦汁を煮る釜に丸ごと入れる醸造所が多いようです。殻が設備の邪魔をしないように、かごや網の袋を使う所もあります。塩気のもとは、おもに、火を通したときに牡蠣から出る汁です。入れ方は醸造所によって違い、岩手県のいわて蔵ビール（世嬉の一酒造）は、2016 年の公式ブログで、三陸の広田湾でとれた牡蠣の身と殻を、両方とも醸造の途中で加えると紹介しています。
+examples:
+  - name: 三陸広田湾産牡蠣のスタウト
+    brewery: いわて蔵ビール（世嬉の一酒造）
+    country: 日本
+  - name: Marston's Oyster Stout
+  - name: Porterhouse Oyster Stout
+  - name: Flying Dog Pearl Necklace
+faqs:
+  - q: オイスタースタウトには、必ず牡蠣が入っていますか？
+    a: 入っていないものもあります。醸造の専門誌 Brew Your Own は、牡蠣と一緒に飲むスタウトという意味で名付ける造り手もいるとして、牡蠣を使わない例に、イギリスの Marston's を挙げています。入っているかどうかは、銘柄ごとに原材料の表示で確かめてください。
+  - q: オイスタースタウトは、牡蠣の味がしますか？
+    a: 牡蠣の味が前に出ることは、あまりないようです。アメリカの Throwback Brewery は、牡蠣と殻を煮沸に使った試験的なビール（いまは造っていません）について、塩気は感じるものの、牡蠣の味はしないと説明しています。一方、Brew Your Own には、全体の 6 分の 1 ほどの牡蠣の汁を加えた試作で、発酵中に牡蠣や魚のような風味が強く出た例が載っています。
+  - q: オイスタースタウトは、いつ生まれましたか？
+    a: 資料によって、言うことが違います。ロンドンの醸造所 Anspach & Hobday は、牡蠣を原料に使った最初のスタウトを、1938 年にニュージーランドのダニーデンの醸造所が造ったものとしています。All About Beer が最初に挙げるのは、同じ 1938 年の、ロンドンの Hammerton です。どちらも、ニュージーランド産の牡蠣の濃縮エキスを使ったとされています。牡蠣をつまみにスタウトやポーターを飲むことは、どちらの資料でも、19 世紀のイギリスですでに親しまれていたとされています。
+  - q: オイスタースタウトの度数は、どのくらいですか？
+    a: 銘柄によって違います。All About Beer の記事では、Marston's Oyster Stout が 4.5%、Porterhouse Oyster Stout が 4.6%、Flying Dog の Pearl Necklace が 5.5% です。いわて蔵ビールのものは、公式の通販で 7% と案内されています。
+verified: 2026-12-30
+sources:
+  - url: https://allaboutbeer.com/article/oyster-stouts/
+    fetched: 2026-12-30
+    note: 牡蠣の入れ方、塩気のもと、香りと味、Hammerton の 1938 年の話、代表的な銘柄と度数
+  - url: https://byo.com/articles/oysters-and-stout/
+    fetched: 2026-12-30
+    note: 牡蠣を使わないものがあること、牡蠣の汁を使った試作の例
+  - url: https://www.anspachandhobday.com/blog/porter-history
+    fetched: 2026-12-30
+    note: ダニーデンの 1938 年の話、19 世紀のロンドンでの牡蠣とスタウト
+  - url: https://www.sekinoichi.com/fs/sekinoichi/BT-T03
+    fetched: 2026-12-30
+    note: いわて蔵ビールの牡蠣のスタウトの名前と度数
+  - url: http://sekinoichi.co.jp/blog/archives/4470
+    fetched: 2026-12-30
+    note: いわて蔵ビールの、牡蠣の産地、身と殻を醸造中に加えること
+  - url: https://www.throwbackbrewery.com/blog/oyster-stout/
+    fetched: 2026-12-30
+    note: Throwback Brewery の造り方、味、いまは造っていないこと

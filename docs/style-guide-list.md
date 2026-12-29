@@ -94,7 +94,11 @@
 
 ## 3. BJCP に自分のページがないもの（11 件）
 
-別の出典が見つかるまで、書かない。
+2026-12-30 に、tsubaki さんの了承で、BJCP 以外の出典も使って書いた。使った出典は、各ファイルの `sources`。下の表は、はじめに分かっていたこと。
+
+- 使ったもの：醸造所の公式、生産者の団体（HORAL）、CC BY の論文、国税庁、専門の記事（Brew Your Own、The Brewers Journal、All About Beer、New School Beer）。どれも、事実だけを使い、誰の説明かを文に書いた
+- Brew Your Own などの専門の記事は、利用規約が見つからなかった（著作権の表示だけ）。許可を得たわけではない
+- 規約のために使わなかったもの：Founders、Stone、Firestone Walker、Hop Culture、Craft Beer & Brewing、Weihenstephan、Erdinger、Lindemans、Schneider Weisse、バイエルンの醸造者の団体、Comstock's、Great Lakes Brewing、Brauwelt、ビール酒造組合のサイト
 
 | スタイル | 分かっていること |
 |---|---|

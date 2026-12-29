@@ -1,0 +1,26 @@
+name: クリスタルヴァイツェン
+summary: クリスタルヴァイツェンとは、ドイツの小麦のビール「ヴァイツェン」を、ろ過して透き通らせたものです。BJCP は、独立した分類にはせず、ヴァイスビア（10A）の中で触れています。
+appearance: いちばんの特徴は、輝くような透明さです。BJCP によると、ヴァイツェンは小麦と酵母で濁ることがありますが、クリスタルは、ろ過によって澄んだ姿になります。
+ingredients: ヴァイツェンとの分かれ目は、ろ過です。土台になるヴァイツェンは、BJCP によると、小麦麦芽が原料の麦の半分以上を占め、ピルスナー麦芽も使います。
+differences:
+  - style: ヴァイツェン
+    text: クリスタルは、ヴァイツェンをろ過したものです。ヴァイツェンは濁っていることもありますが、クリスタルは澄みきっています。
+examples:
+  - name: Maisel's Weisse Kristall
+faqs:
+  - q: クリスタルヴァイツェンの度数と苦味は、どのくらいですか？
+    a: BJCP には、クリスタルだけの数値はありません。ろ過しないものも含めたヴァイスビア（10A）の目安は、度数が 4.3〜5.6%、苦味の単位（IBU）が 8〜15 です。
+  - q: 「シャンパン」の名前で呼ばれたことがあるのは、本当ですか？
+    a: ドイツの醸造所 Maisel の説明では、同社が 1955 年に手がけた、酵母の入らない澄んだ小麦のビールは、はじめ「Champagner-Weizen」という名前でした。その後「Maisel's Weizen kristallklar」に変わり、1988 年に、いまの「Maisel's Weisse Kristall」になりました。
+classifications:
+  - guide: BJCP 2021
+    code: 10A
+    name: Weissbier
+verified: 2026-12-30
+sources:
+  - url: https://www.bjcp.org/style/2021/10/10A/weissbier/
+    fetched: 2026-12-30
+    note: クリスタルはろ過して澄ませたものであること、ヴァイスビアの濁り・原料・数値の目安、分類
+  - url: https://www.maisel.com/en/the-maisel-family/tradition-of-brewing/
+    fetched: 2026-12-30
+    note: Maisel の澄んだ小麦のビールの歴史（1955 年に始めたときの名前、1988 年までの名前、いまの名前）
