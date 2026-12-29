@@ -1,7 +1,7 @@
 // 旧版のデータを入れる文を作る所（src/lib/db/legacy-import.ts）。D1 に流した結果は tests/worker/legacy-import.test.ts。
 
 import { describe, expect, it } from "vitest";
-import { legacyImageKey, legacyImportStatements } from "#/lib/db/legacy-import.ts";
+import { legacyImageKey, legacyImportStatements, MOVED_WEBSITES } from "#/lib/db/legacy-import.ts";
 import { legacyExport } from "#tests/fixtures/legacy-export.ts";
 
 describe("画像の URL をキーにする", () => {
@@ -70,6 +70,27 @@ describe("旧版のデータを入れる文", () => {
     const data = legacyExport();
     data.beers[0]!.created_at = "きのう";
     expect(() => legacyImportStatements(data)).toThrow("beers の created_at");
+  });
+
+  it("移転した公式サイトは、いまの URL にして知らせる。ほかの URL は、そのまま入れる", () => {
+    const data = legacyExport();
+    const [[from, to] = ["", ""]] = MOVED_WEBSITES;
+    data.breweries[0]!.website_url = from;
+    const moved = legacyImportStatements(data);
+    expect(moved.notes.join("\n")).toContain(`見本ブルワリー（${from} → ${to}）`);
+    expect(JSON.stringify(moved.statements)).toContain(to);
+    expect(JSON.stringify(moved.statements)).not.toContain(from);
+
+    data.breweries[0]!.website_url = "https://example.com/brewery";
+    const kept = legacyImportStatements(data);
+    expect(kept.notes.join("\n")).not.toContain("移転した公式サイト");
+    expect(JSON.stringify(kept.statements)).toContain("https://example.com/brewery");
+  });
+
+  it("移転の表は、いまの URL が、さらに移転したことになっていない", () => {
+    for (const to of MOVED_WEBSITES.values()) {
+      expect(MOVED_WEBSITES.has(to), to).toBe(false);
+    }
   });
 
   it("スタイルの味の 0 はそのまま入れ、負の数は 0 にして知らせる", () => {

@@ -5,6 +5,7 @@
 // - 何度流しても同じ結果になる（なければ足し、あれば取り出したデータに合わせる）。取り出しに無い行は消さない
 // - 日時は、秒（UNIX 時間）にする。旧版の日時は UTC で入っている
 // - 画像は、URL から R2 のキーにする。ブルワリーのロゴは外す（プランの §7）
+// - ブルワリーの公式サイトのうち、移転したと確かめたものは、いまの URL にする（MOVED_WEBSITES）
 // - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
 // - remember_tokens（旧版のログインの記憶）は移さない
 // - beer_style_requests（スタイルの申請）も移さない。新しい側に表がない（スタイルの申請は、beer_styles に未確認で入れる）。
@@ -50,6 +51,17 @@ export type LegacyTable = (typeof LEGACY_TABLES)[number];
 
 /** 旧版が画像を置いていた R2 の公開用のドメイン。ここから始まる URL は、キーに直す */
 const LEGACY_MEDIA_HOSTS = ["r2.beer-link.com", "r2-staging.beer-link.com"];
+
+/**
+ * 移転した公式サイト（旧版に入っている URL → いまの URL）。運営者の表記で、本人のサイトだと確かめたものだけを書く。
+ * 旧版の側で URL が直されていたら（ここの左と違っていたら）、旧版の値をそのまま使う
+ */
+export const MOVED_WEBSITES: ReadonlyMap<string, string> = new Map([
+  // ヘリオス酒造沢内醸造所。2026-12-30 に、新しいサイトの販売業者の表記で確かめた
+  ["https://yukichika-beer.shop-pro.jp/", "https://helios-sawauchi.jp/"],
+  // 北海道乙部ブリューイング。2026-12-30 に、もとのサイトは、トップページも 404。公式の通販だけが残っている
+  ["https://www.otobe-oiwake-brewing.jp/index.html", "https://otobebeer.official.ec/"],
+]);
 
 export type LegacyImport = {
   statements: Array<Statement>;
@@ -322,11 +334,17 @@ export function legacyImportStatements(data: unknown): LegacyImport {
   }
 
   const removedLogos: Array<string> = [];
+  const movedWebsites: Array<string> = [];
   for (const row of rows.breweries) {
     const r = new RowReader("breweries", row);
     const name = r.requiredText("name");
     if (r.text("image_url")) {
       removedLogos.push(name);
+    }
+    const website = r.text("website_url");
+    const movedTo = website === null ? undefined : MOVED_WEBSITES.get(website);
+    if (movedTo !== undefined) {
+      movedWebsites.push(`${name}（${website} → ${movedTo}）`);
     }
     statements.push(
       toStatement(
@@ -339,7 +357,7 @@ export function legacyImportStatements(data: unknown): LegacyImport {
             description: r.text("description"),
             prefectureId: r.integer("prefecture_id"),
             address: r.text("address"),
-            websiteUrl: r.text("website_url"),
+            websiteUrl: movedTo ?? website,
             imageKey: null,
             officialShopUrl: null,
             amazonUrl: r.text("amazon_url"),
@@ -463,6 +481,9 @@ export function legacyImportStatements(data: unknown): LegacyImport {
 
   if (removedLogos.length > 0) {
     notes.push(`ブルワリーのロゴを ${removedLogos.length} 件、外した: ${removedLogos.join("、")}`);
+  }
+  if (movedWebsites.length > 0) {
+    notes.push(`移転した公式サイトを、いまの URL にした: ${movedWebsites.join("、")}`);
   }
   if (clampedFlavors.length > 0) {
     notes.push(`スタイルの味の値が負の数だったものを、${STYLE_SCALE_MIN} にした: ${clampedFlavors.join("、")}`);
