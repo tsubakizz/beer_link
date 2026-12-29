@@ -29,53 +29,102 @@ beers:
     abv: 6.0
     official_url: https://www.kamakura-beer.co.jp/product/moon/
     short_description: 1998 年に発売した、鎌倉ビールの最初のビール。
+    description: |
+      1998 年 7 月に発売した、鎌倉ビールの最初のビール。スタイルはデュッセルドルフアルトで、上面発酵の酵母を使う。
+
+      名前は、鎌倉の道ばたに咲く露草から付けた。露草は、俳句の世界で「月草」とも呼ばれる。公式の説明では、苦味は抑えめで、香りは落ち着いている。カラメル麦芽の風味があり、色は明るめの褐色。2010 年には、WBA のアルトの部門で世界最高賞を受けた。
+    supplement: |
+      原材料：麦芽、ホップ
+      麦芽：カラメルモルト
+      酵母：上面発酵酵母
+      合う料理：豆腐料理、野菜主体の和食、ホワイトソースを使った料理、モッツァレラ・カッテージなど淡白なチーズ
+      受賞歴：全国地ビール品質審査会 2022 最優秀賞、JAPAN GREAT BEER AWARDS 2021 Silver Award、iTQi 2011 優秀味覚賞、WBA 2010 アルトタイプ 世界最高賞
+      名前の由来：鎌倉に咲く露草（俳句の世界では「月草」ともいう）
     sources:
       - url: https://www.kamakura-beer.co.jp/product/moon/
-        fetched: 2026-12-29
-        note: 名前、スタイル（デュッセルドルフアルト）、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル（デュッセルドルフアルト）、度数、原材料、酵母、香りと味の説明、合う料理、受賞歴、名前の由来
       - &company
         url: https://www.kamakura-beer.co.jp/about/company/
-        fetched: 2026-12-29
-        note: 発売の年
+        fetched: 2026-12-30
+        note: 発売の年と月、審査会の受賞
   - key: star
     name: 鎌倉ビール 星
     style: ペールエール
     abv: 5.5
     official_url: https://www.kamakura-beer.co.jp/product/star/
+    short_description: 1999 年に「花」と同時に発売した、淡い黄金色のペールエール。
+    description: |
+      1999 年 7 月に、「花」と同時に発売したペールエール。名前は、鎌倉の谷あいの日陰に、春に咲くしゃがの花から来ている。星のような形の花だという。
+
+      色は淡い黄金色。公式の説明では、喉ごしはまろやかで、苦味はわずかに残る程度。ホップからは、柑橘のような香りがするという。合う料理には、カマンベールチーズ、スパイスの効いたソースの料理、オリーブオイルを使った地中海料理、刺身のような和食を挙げている。
+    supplement: |
+      原材料：麦芽、ホップ
+      合う料理：刺身などさっぱりした和食、オリーブオイルを使った地中海料理、スパイシーなソースを使った料理、カマンベールチーズ
+      受賞歴：全国地ビール品質審査会 2026 カテゴリ別優秀賞
+      名前の由来：春の鎌倉の谷戸に咲く、星の形をしたしゃがの花
     sources:
       - url: https://www.kamakura-beer.co.jp/product/star/
-        fetched: 2026-12-29
-        note: 名前、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、香りと味の説明、合う料理、名前の由来
+      - *company
   - key: flower
     name: 鎌倉ビール 花
     custom_style: ブラウンエール
     abv: 5.0
     official_url: https://www.kamakura-beer.co.jp/product/flower/
+    short_description: 1999 年に「星」と同時に発売した、深い褐色のブラウンエール。
+    description: |
+      「星」と同じ 1999 年 7 月に発売した、ブラウンエール。公式のページは、鎌倉の市花のりんどうの話から、このビールを紹介している。
+
+      公式によれば、口当たりはまろやかで、麦芽の香ばしさと甘味がある。色は深い褐色。肉料理のほかに、チョコレートケーキやプリンなど、甘いものとの組み合わせも勧めている。2011 年に、WBA のブラウンダークエール部門で世界最高賞を受けた。
+    supplement: |
+      原材料：麦芽、ホップ
+      合う料理：肉料理、醤油風味・バター風味の料理、ブルーチーズ、チョコレートケーキ・プリンなどのデザート
+      受賞歴：JAPAN GREAT BEER AWARDS 2021 Silver Award、WBA 2011 ブラウンダークエール部門 世界最高賞、JCBA 2010 ダークエール部門 プラチナ賞
     sources:
       - url: https://www.kamakura-beer.co.jp/product/flower/
-        fetched: 2026-12-29
-        note: 名前、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、麦芽（英文の説明）、香りと味の説明、合う料理、受賞歴
+      - *company
   - key: hayama
     name: 葉山ビール
     custom_style: オーストラリアンペールエール
     abv: 5.5
     official_url: https://www.kamakura-beer.co.jp/product/hayama/
     short_description: 2003 年に発売した、オーストラリアンペールエール。
+    description: |
+      2003 年 10 月に発売した、オーストラリアンペールエール。ニュージーランドのホップ「Nelson」を使う。
+
+      公式は、このホップが、白ワインやグレープフルーツに似た香りを出していると説明している。味は軽やかで、口に含むと苦味を感じるという。色は明るい黄金色。葉山牛のステーキやビーフシチュー、燻製に合わせることを勧めている。
+    supplement: |
+      原材料：麦芽、ホップ
+      ホップ：Nelson（ニュージーランド）
+      合う料理：葉山牛のステーキ、ビーフシチュー、燻製
+      受賞歴：JAPAN GREAT BEER AWARDS 2021 Gold Award
     sources:
       - url: https://www.kamakura-beer.co.jp/product/hayama/
-        fetched: 2026-12-29
-        note: 名前、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、ホップ、香りと味の説明、合う料理、受賞歴
       - *company
   - key: enoshima
     name: 江の島ビール
     style: ペールエール
     abv: 5.5
     official_url: https://www.kamakura-beer.co.jp/product/enoshima/
-    short_description: 2004 年に発売した、アメリカンスタイルのペールエール。
+    short_description: 江島神社の祈願水で仕込む、アメリカンスタイルのペールエール。
+    description: |
+      江島神社の祈願水で仕込む、アメリカンスタイルのペールエール。江の島ビールは 2004 年 11 月に発売し、2019 年 8 月にリニューアルした。
+
+      このときに、グレープフルーツやシトラスの香りのホップを使い、香りも味も、前より爽やかにしたという。公式の説明では、苦味は爽やかで、甘味はやわらかく、コクがある。色は、夕陽になぞらえた、赤みのある黄色。しらすや、魚介を使った和食とイタリア料理を、合う料理に挙げている。
+    supplement: |
+      原材料：麦芽、ホップ
+      造り方：江島神社の祈願水で仕込む
+      合う料理：しらす、新鮮な魚介類を使った和食やイタリア料理
     sources:
       - url: https://www.kamakura-beer.co.jp/product/enoshima/
-        fetched: 2026-12-29
-        note: 名前、スタイル（アメリカンスタイルペールエール）、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル（アメリカンスタイルペールエール）、度数、原材料、造り方、リニューアルの時期、香りと味の説明、合う料理
       - *company
   - key: daibutsu-yukari
     name: 鎌倉大佛麦酒 〜縁〜
@@ -83,8 +132,16 @@ beers:
     abv: 5.5
     official_url: https://www.kamakura-beer.co.jp/product/daibutsu/
     short_description: 2017 年に発売したペールエール。
+    description: |
+      2017 年 10 月に発売したペールエール。名前の「縁」は「ゆかり」と読む。鎌倉に住む人と、訪れる人の縁が深まることを願って付けた。ラベルには、正面を向いた大仏を描いている。
+
+      ホップは、柑橘に似た香りのものを選んでいる。公式は、香りが爽やかなエールだと説明し、飲むときは、よく冷やしてからグラスに移すことを勧めている。
+    supplement: |
+      原材料：モルト（大麦麦芽）、ホップ
+      飲みごろの温度：良く冷やす
+      名前の由来：鎌倉に暮らす人と訪れる人の縁が深まるように、という願い
     sources:
       - url: https://www.kamakura-beer.co.jp/product/daibutsu/
-        fetched: 2026-12-29
-        note: 名前、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、香りの説明、飲み方、名前の由来
       - *company
