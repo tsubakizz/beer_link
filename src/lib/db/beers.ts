@@ -19,7 +19,7 @@ import {
 } from "#/lib/db/schema/index.ts";
 import { contains, nameContains } from "#/lib/db/search.ts";
 import { FLAVORS, type FlavorValues } from "#/lib/flavors.ts";
-import { inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
+import { followingOf, inOrderOf, pageIds, sortByName } from "#/lib/name-order.ts";
 import { ITEMS_PER_PAGE } from "#/lib/pagination.ts";
 
 /** スタイルが一覧にないビールのための入れ物の名前 */
@@ -220,7 +220,7 @@ export type ReviewSummary = FlavorValues & {
 
 export type BeerDetail = {
   beer: Beer;
-  brewery: { id: number; name: string; operatingStatus: OperatingStatus };
+  brewery: { id: number; name: string; shortDescription: string | null; operatingStatus: OperatingStatus };
   prefecture: Prefecture | null;
   /** スタイルがない・公開でないなら null */
   style: BeerStyle | null;
@@ -240,7 +240,12 @@ export async function getBeerDetail(db: Db, id: number): Promise<BeerDetail | nu
   const [row] = await db
     .select({
       beer: beers,
-      brewery: { id: breweries.id, name: breweries.name, operatingStatus: breweries.operatingStatus },
+      brewery: {
+        id: breweries.id,
+        name: breweries.name,
+        shortDescription: breweries.shortDescription,
+        operatingStatus: breweries.operatingStatus,
+      },
       prefecture: prefectures,
       style: beerStyles,
     })
@@ -293,6 +298,42 @@ export async function getBeerDetail(db: Db, id: number): Promise<BeerDetail | nu
     averageRating: oneDecimal(stats?.rating ?? null),
     averageFlavors: Object.fromEntries(FLAVORS.map(({ key }) => [key, oneDecimal(stats?.[key] ?? null)])) as FlavorValues,
     reviews: latest,
+  };
+}
+
+/** 詳細に並べる「ほかのビール」の数 */
+export const RELATED_BEERS_LIMIT = 4;
+
+/** 条件に合う公開のビールを、名前の順で、この番号の次から数件読む */
+async function selectFollowingBeers(db: Db, where: SQL | undefined, id: number): Promise<Array<BeerSummary>> {
+  const keys = await db
+    .select({ id: beers.id, name: beers.name, nameKana: beers.nameKana })
+    .from(beers)
+    .innerJoin(breweries, eq(beers.breweryId, breweries.id))
+    .where(and(where, publishedBeer))
+    .orderBy(asc(beers.id));
+  const ids = followingOf(sortByName(keys), id)
+    .slice(0, RELATED_BEERS_LIMIT)
+    .map((row) => row.id);
+  return ids.length > 0 ? inOrderOf(ids, await selectBeerSummaries(db, inArray(beers.id, ids), ids.length)) : [];
+}
+
+export type RelatedBeers = {
+  /** 同じブルワリーの、ほかのビール */
+  sameBrewery: Array<BeerSummary>;
+  /** 同じスタイルの、ほかのブルワリーのビール。スタイルがない・「その他」なら空 */
+  sameStyle: Array<BeerSummary>;
+};
+
+/** 詳細の下に並べる、ほかのビール。それぞれ RELATED_BEERS_LIMIT 件まで */
+export async function getRelatedBeers(db: Db, { beer, brewery, style }: Pick<BeerDetail, "beer" | "brewery" | "style">): Promise<RelatedBeers> {
+  return {
+    sameBrewery: await selectFollowingBeers(db, eq(beers.breweryId, brewery.id), beer.id),
+    sameStyle:
+      style && style.name !== OTHER_STYLE_NAME
+        ? // このビールを、並びの中の場所の目印に残して、同じブルワリーのほかのビールを外す
+          await selectFollowingBeers(db, and(eq(beers.styleId, style.id), or(ne(beers.breweryId, brewery.id), eq(beers.id, beer.id))), beer.id)
+        : [],
   };
 }
 

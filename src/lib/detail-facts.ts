@@ -71,6 +71,20 @@ export function sourceLinks(sources: unknown): Array<SourceLink> {
   });
 }
 
+/**
+ * 住所の、都道府県より後ろ。なければ null。
+ * 住所の列には、都道府県から書いたもの（data/ から取り込んだもの）と、市区町村から書いたもの（旧版のもの）がある
+ */
+export function streetAddress(prefectureName: string | null, address: string | null): string | null {
+  const rest = prefectureName !== null && address?.startsWith(prefectureName) ? address.slice(prefectureName.length) : address;
+  return rest?.trim() || null;
+}
+
+/** 都道府県から書いた住所（都道府県は、1 回だけ出す）。どちらもなければ null */
+export function fullAddress(prefectureName: string | null, address: string | null): string | null {
+  return `${prefectureName ?? ""}${streetAddress(prefectureName, address) ?? ""}` || null;
+}
+
 /** YYYY-MM-DD を「2026年12月28日」にする。その形でなければ、そのまま返す */
 export function formatDay(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

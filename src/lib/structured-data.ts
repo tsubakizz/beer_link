@@ -3,7 +3,7 @@
 
 import type { Beer } from "#/lib/db/schema/beers.ts";
 import type { Brewery } from "#/lib/db/schema/breweries.ts";
-import { alternateNames, snsLinks } from "#/lib/detail-facts.ts";
+import { alternateNames, snsLinks, streetAddress } from "#/lib/detail-facts.ts";
 import { externalUrl } from "#/lib/external-url.ts";
 import { isJanCode } from "#/lib/field-rules.ts";
 
@@ -37,6 +37,8 @@ export function breweryJsonLd({ brewery, prefectureName, description, url, image
   const sns = snsLinks({ x: brewery.xUrl, instagram: brewery.instagramUrl, facebook: brewery.facebookUrl });
   // sameAs：このブルワリー自身の、ほかの場所（公式サイトと、公式の SNS）
   const sameAs = [...new Set([...(website ? [website] : []), ...sns.map((link) => link.href)])];
+  // 都道府県は addressRegion に出すので、住所からは除く
+  const street = streetAddress(prefectureName, brewery.address);
   return {
     "@context": "https://schema.org",
     "@type": "Brewery",
@@ -53,7 +55,7 @@ export function breweryJsonLd({ brewery, prefectureName, description, url, image
             "@type": "PostalAddress",
             addressCountry: "JP",
             addressRegion: prefectureName,
-            ...(brewery.address ? { streetAddress: brewery.address } : {}),
+            ...(street ? { streetAddress: street } : {}),
           },
         }
       : {}),

@@ -156,6 +156,15 @@ export function pageIds(sorted: ReadonlyArray<{ id: number }>, page: number, per
   return sorted.slice((page - 1) * perPage, page * perPage).map((row) => row.id);
 }
 
+/**
+ * 並びの中の、その番号の次から、ひと回り（終わりまで行ったら頭に戻る。その番号のものは入れない）。
+ * 「ほかのビール」を数件だけ出すときに使う。いつも頭から取ると、どのページにも同じものが並ぶ
+ */
+export function followingOf<T extends { id: number }>(rows: ReadonlyArray<T>, id: number): Array<T> {
+  const at = rows.findIndex((row) => row.id === id);
+  return at === -1 ? [...rows] : [...rows.slice(at + 1), ...rows.slice(0, at)];
+}
+
 /** 行を、番号の並びの順にする（番号で読み直した行は、順が決まっていない）。読めなかった番号は飛ばす */
 export function inOrderOf<T extends { id: number }>(ids: ReadonlyArray<number>, rows: ReadonlyArray<T>): Array<T> {
   const byId = new Map(rows.map((row) => [row.id, row]));

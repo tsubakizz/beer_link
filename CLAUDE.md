@@ -133,7 +133,7 @@ src/
     ├── beer-format.ts      # ビールの数字の見せ方、色（SRM）、グラスの絵の形
     ├── labels.ts           # DB に入れる値（regular・open など）の、日本語での呼び名
     ├── field-rules.ts      # ファイル（data/）と管理画面で同じにする、項目の決まり（読みの字、SNS のドメイン、緯度と経度の範囲、JAN）
-    ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、SNS・出典のリンク、日付）
+    ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、住所、SNS・出典のリンク、日付）
     ├── structured-data.ts  # ブルワリーとビールの詳細の、構造化データ（JSON-LD）
     ├── data-files.ts       # 集めたデータのファイル（data/）の、読みと確かめ（通信も DB も使わない）
     ├── style-guide.ts      # スタイルの解説（beer_styles.guide の列の JSON）の形と読み方、色（SRM）の見本。ページからも読む
@@ -241,7 +241,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 書体は 3 つ（`src/styles/global.css` の `--font-*`）。本文（`font-sans`）は端末のもの。見出し・ボタン・印（`font-display`。h1〜h4・`.btn`・`.badge` には自動で当たる）は Bricolage Grotesque と LINE Seed JP（太さは 700 だけ）。ブルワリーのラベル（`font-label`）は Dela Gothic One で、`BreweryPlaceholder.astro` だけが読み込む。長い文章に `font-display` を当てない（使う字の分だけファイルを読み込むので、重くなる）。書体のファイルは npm の `@fontsource` から自分のサイトで配り、外の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`。ブルワリーとビールの詳細の中身は、`src/lib/structured-data.ts` で組み立てる（ページに直接書かない。値のある項目だけを出す）
-- 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`（`src/lib/detail-facts.ts`）
+- 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`、住所は `fullAddress()`（`src/lib/detail-facts.ts`）。住所の列には、都道府県から書いたもの（`data/` のもの）と、市区町村から書いたもの（旧版のもの）があるので、都道府県の名前とじかにつながない
+- 詳細の本文の紹介は、長いほう（`description`）がなければ、短いほう（`shortDescription`）を出す。集めたビールは、短いほうしかないものがほとんど
+- ビールの詳細に出すスタイルの説明は `BeerStyleSection.astro`、下に並べる「ほかのビール」は `BeerRow.astro`（読むのは `getRelatedBeers()`）。スタイルの説明は、そのビールの味ではないので、注意書きを外さない
 - 閉業したブルワリー・終売のビールは、印を付けて出す。購入先のリンクは、自動では隠さない（管理者が URL を外す）
 - 絞り込みの結果のページは、検索に載せない（`noindex`）。空の欄の付いた URL は、整えた URL へ転送する。1 つだけの絞り込みは、専用のページ（`/beers/style/<番号>` など。検索に載せる）へ転送する
 - 人が書いた URL（Web サイト、購入先）は、`externalUrl()`・`shopLinks()`（`src/lib/external-url.ts`）を通してからリンクにする

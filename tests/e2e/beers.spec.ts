@@ -135,7 +135,7 @@ test("ログインが要る所を押すと、ログインが必要なことを�
   await expect(dialog).toBeHidden();
 });
 
-test("詳細に、紹介・スペック・味の特性・レビュー・購入先・関連する一覧が出る", async ({ page }) => {
+test("詳細に、紹介・スペック・スタイルの説明・レビュー・購入先・ほかのビール・関連する一覧が出る", async ({ page }) => {
   await page.goto("/beers");
   await page.locator(`main a[href="/beers/${SAMPLE_BEER.id}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/beers/${SAMPLE_BEER.id}$`));
@@ -147,6 +147,18 @@ test("詳細に、紹介・スペック・味の特性・レビュー・購入�
   await expect(main.getByRole("link", { name: SAMPLE_STYLE.name, exact: true })).toHaveAttribute("href", `/styles/${SAMPLE_STYLE.id}`);
   await expect(main).toContainText("ABV: 6.50%");
   await expect(main).toContainText("IBU: 55");
+  // 紹介は、長いほう（description）があれば、そちらを出す
+  await expect(page.getByTestId("introduction")).toContainText("ホップの香りが強く、苦味もしっかりしています。");
+
+  // スタイルの説明：解説のひとことと特徴、目安の幅との比べ。スタイルの話で、このビールの話ではないことを添える
+  const styleSection = page.getByTestId("beer-style");
+  await expect(styleSection.getByRole("heading", { name: `${SAMPLE_STYLE.name}というスタイル` })).toBeVisible();
+  await expect(styleSection).toContainText(SAMPLE_STYLE.summary);
+  await expect(styleSection).toContainText("柑橘のような香り。");
+  await expect(styleSection.getByRole("row", { name: /度数/ })).toContainText("5.50%〜7.50%（目安の範囲内）");
+  await expect(styleSection.getByRole("row", { name: /IBU/ })).toContainText("40〜70（目安の範囲内）");
+  await expect(styleSection).toContainText("このビールの香りや味は、これと違うことがあります。");
+  await expect(styleSection.getByRole("link", { name: "詳しく見る →" })).toHaveAttribute("href", `/styles/${SAMPLE_STYLE.id}`);
 
   await expect(page.getByTestId("average-rating")).toContainText(SAMPLE_BEER.averageRating);
   await expect(page.getByTestId("average-rating")).toContainText(`(${SAMPLE_BEER.reviewCount} レビュー)`);
@@ -183,9 +195,24 @@ test("詳細に、紹介・スペック・味の特性・レビュー・購入�
     { event: "shop_click", shop_kind: "rakuten", shop_affiliate: true, shop_host: "hb.afl.rakuten.co.jp", shop_page: `/beers/${SAMPLE_BEER.id}` },
   ]);
 
+  // 造っているブルワリーの紹介と、ほかのビール。同じスタイルのビールがほかになければ、その枠は出ない
+  const sameBrewery = page.getByTestId("same-brewery");
+  await expect(sameBrewery).toContainText("見本の醸造所。");
+  await expect(sameBrewery.getByRole("heading", { level: 3 })).toHaveText([SAMPLE_LIGHT_BEER.name]);
+  await expect(sameBrewery.getByRole("link", { name: "すべて見る →" })).toHaveAttribute("href", `/beers/brewery/${SAMPLE_BREWERY.id}`);
+  await expect(page.getByTestId("same-style")).toHaveCount(0);
+
   await expect(main.getByRole("link", { name: "苦味強めのビール一覧 →" })).toHaveAttribute("href", "/beers/bitterness/strong");
   await expect(main.getByRole("link", { name: "アルコール度数普通のビール一覧 →" })).toHaveAttribute("href", "/beers/abv/medium");
   await expect(main.getByRole("link", { name: `${SAMPLE_STYLE.name}のビール一覧 →` })).toHaveAttribute("href", `/beers/style/${SAMPLE_STYLE.id}`);
+});
+
+test("短い紹介文しかないビールでも、詳細に紹介が出る。解説のないスタイルでも、目安との比べが出る", async ({ page }) => {
+  await page.goto(`/beers/${SAMPLE_LIGHT_BEER.id}`);
+  await expect(page.getByTestId("introduction")).toHaveText("軽い、見本のビール。");
+  const styleSection = page.getByTestId("beer-style");
+  await expect(styleSection).toContainText("見本のスタイル（1）。");
+  await expect(styleSection.getByRole("row", { name: /IBU/ })).toContainText("10〜20（目安の範囲内）");
 });
 
 test("レビューがなければ、まだないことを出す。「その他」のスタイルには、リンクも味の図も付けない", async ({ page }) => {
@@ -195,6 +222,10 @@ test("レビューがなければ、まだないことを出す。「その他�
   await expect(page.getByTestId("average-rating")).toHaveCount(0);
   await expect(page.getByTestId("flavor-radar")).toHaveCount(0);
   await expect(page.getByTestId("shop-links")).toHaveCount(0);
+  // 紹介文も、スタイルの説明も、ほかのビールもないときは、空の枠を出さない
+  for (const testId of ["introduction", "beer-style", "same-brewery", "same-style"]) {
+    await expect(page.getByTestId(testId), testId).toHaveCount(0);
+  }
   const main = page.getByRole("main");
   await expect(main).toContainText(SAMPLE_OTHER_STYLE_BEER.customStyleText);
   await expect(main.locator('a[href^="/styles/"]')).toHaveCount(0);

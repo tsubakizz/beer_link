@@ -2,7 +2,7 @@
 // 例に使っている名前は、本番にあるスタイル・ブルワリー・ビールの名前。本番（旧版）の並びと比べて確かめたもの（2026-12-28）。
 
 import { describe, expect, it } from "vitest";
-import { inOrderOf, kanaToHiragana, kanaToKatakana, pageIds, similarityKey, sortByName, sortKey } from "#/lib/name-order.ts";
+import { followingOf, inOrderOf, kanaToHiragana, kanaToKatakana, pageIds, similarityKey, sortByName, sortKey } from "#/lib/name-order.ts";
 
 const namesOf = (rows: Array<{ name: string }>): Array<string> => rows.map((row) => row.name);
 
@@ -235,5 +235,20 @@ describe("かなの種類をそろえる", () => {
   it("ひらがなを、カタカナにする。ほかの字は、そのまま", () => {
     expect(kanaToKatakana("ぺーるえーる")).toBe("ペールエール");
     expect(kanaToKatakana("ゔぁいつぇん 春 IPA")).toBe("ヴァイツェン 春 IPA");
+  });
+});
+
+describe("並びの、次から", () => {
+  const rows = [{ id: 5 }, { id: 2 }, { id: 9 }, { id: 1 }];
+
+  it("その番号の次から並べ、終わりまで行ったら頭に戻る。その番号のものは入れない", () => {
+    expect(followingOf(rows, 2)).toEqual([{ id: 9 }, { id: 1 }, { id: 5 }]);
+    expect(followingOf(rows, 5)).toEqual([{ id: 2 }, { id: 9 }, { id: 1 }]);
+    expect(followingOf(rows, 1)).toEqual([{ id: 5 }, { id: 2 }, { id: 9 }]);
+    expect(followingOf([{ id: 5 }], 5)).toEqual([]);
+  });
+
+  it("その番号がなければ、そのまま", () => {
+    expect(followingOf(rows, 7)).toEqual(rows);
   });
 });

@@ -2,7 +2,7 @@
 // ファイルと管理画面で同じにする決まり（src/lib/field-rules.ts）。
 
 import { describe, expect, it } from "vitest";
-import { alternateNames, formatDay, snsLinks, sourceLinks } from "#/lib/detail-facts.ts";
+import { alternateNames, formatDay, fullAddress, snsLinks, sourceLinks, streetAddress } from "#/lib/detail-facts.ts";
 import { hasHost, isInJapan, SNS_HOSTS } from "#/lib/field-rules.ts";
 import { beerJsonLd, breweryJsonLd, type BeerJsonLdInput, type BreweryJsonLdInput } from "#/lib/structured-data.ts";
 
@@ -18,6 +18,26 @@ describe("名前の別の書き方", () => {
     expect(alternateNames("Brewlab.108", ["ぶるーらぼいちまるはち", "BREWLAB 108"])).toEqual(["ぶるーらぼいちまるはち"]);
     // 読みと英語名が同じなら、1 つだけ
     expect(alternateNames("見本", ["みほん", "ミホン"])).toEqual(["みほん"]);
+  });
+});
+
+describe("住所", () => {
+  it("都道府県から書いてあっても、市区町村から書いてあっても、都道府県は 1 回だけ出す", () => {
+    expect(fullAddress("東京都", "東京都渋谷区代々木2-18-3 1F")).toBe("東京都渋谷区代々木2-18-3 1F");
+    expect(fullAddress("兵庫県", "神戸市北区有野町")).toBe("兵庫県神戸市北区有野町");
+    // 都道府県と同じ字で始まる市（京都府と京都市）を、取り違えない
+    expect(fullAddress("京都府", "京都市中京区")).toBe("京都府京都市中京区");
+    expect(streetAddress("東京都", "東京都渋谷区代々木2-18-3 1F")).toBe("渋谷区代々木2-18-3 1F");
+    expect(streetAddress("兵庫県", "神戸市北区有野町")).toBe("神戸市北区有野町");
+  });
+
+  it("片方しかなければ、あるほうだけ。どちらもなければ null", () => {
+    expect(fullAddress("東京都", null)).toBe("東京都");
+    expect(fullAddress("東京都", "東京都")).toBe("東京都");
+    expect(fullAddress(null, "神戸市北区有野町")).toBe("神戸市北区有野町");
+    expect(fullAddress(null, null)).toBeNull();
+    expect(streetAddress("東京都", "東京都")).toBeNull();
+    expect(streetAddress(null, "")).toBeNull();
   });
 });
 
@@ -141,6 +161,16 @@ describe("構造化データ：ブルワリー", () => {
       sameAs: ["https://example.com/", "https://x.com/mihon", "https://www.instagram.com/mihon/"],
       address: { "@type": "PostalAddress", addressCountry: "JP", addressRegion: "山形県", streetAddress: "見本市見本町1-2-3" },
       geo: { "@type": "GeoCoordinates", latitude: 38.36, longitude: 140.37 },
+    });
+  });
+
+  it("住所が都道府県から書いてあれば、都道府県を除いて出す（addressRegion と重ねない）", () => {
+    const data = breweryJsonLd({ ...input, brewery: { ...input.brewery, address: "山形県見本市見本町1-2-3" }, prefectureName: "山形県" });
+    expect(data.address).toEqual({
+      "@type": "PostalAddress",
+      addressCountry: "JP",
+      addressRegion: "山形県",
+      streetAddress: "見本市見本町1-2-3",
     });
   });
 

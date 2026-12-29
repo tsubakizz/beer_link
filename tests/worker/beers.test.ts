@@ -3,7 +3,15 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import { parseBeerFilters } from "#/lib/beer-filters.ts";
-import { getBeerDetail, getPublishedBreweryName, getPublishedStyleName, listBeerFilterOptions, listBeers } from "#/lib/db/beers.ts";
+import {
+  getBeerDetail,
+  getPublishedBreweryName,
+  getPublishedStyleName,
+  getRelatedBeers,
+  listBeerFilterOptions,
+  listBeers,
+  RELATED_BEERS_LIMIT,
+} from "#/lib/db/beers.ts";
 import { createDb } from "#/lib/db/client.ts";
 
 const db = createDb(env.DB);
@@ -102,7 +110,7 @@ describe("ビールの詳細", () => {
   it("ブルワリー、都道府県、スタイル、レビューの集計と一覧（新しい順）を返す", async () => {
     const detail = await getBeerDetail(db, 1);
     expect(detail?.beer.name).toBe("うみの IPA");
-    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", operatingStatus: "open" });
+    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", shortDescription: null, operatingStatus: "open" });
     expect(detail?.prefecture).toEqual({ id: 13, name: "東京都" });
     expect(detail?.style?.name).toBe("IPA");
     expect(detail?.reviewCount).toBe(3);
@@ -152,7 +160,7 @@ describe("集めたデータの項目", () => {
       ].map((statement) => env.DB.prepare(statement)),
     );
     const detail = await getBeerDetail(db, 1);
-    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", operatingStatus: "closed" });
+    expect(detail?.brewery).toEqual({ id: 1, name: "うみ醸造", shortDescription: null, operatingStatus: "closed" });
     expect(detail?.beer).toMatchObject({
       nameKana: "うみのあいぴーえー",
       availability: "discontinued",
@@ -163,5 +171,59 @@ describe("集めたデータの項目", () => {
     const { beers: listed } = await list();
     expect(listed.find((beer) => beer.id === 1)?.availability).toBe("discontinued");
     expect(listed.find((beer) => beer.id === 2)?.availability).toBeNull();
+  });
+});
+
+describe("詳細の下に並べる、ほかのビール", () => {
+  const related = async (id: number) => {
+    const detail = await getBeerDetail(db, id);
+    if (!detail) {
+      throw new Error(`ビール ${id} が読めない`);
+    }
+    const { sameBrewery, sameStyle } = await getRelatedBeers(db, detail);
+    return { sameBrewery: sameBrewery.map((beer) => beer.name), sameStyle: sameStyle.map((beer) => beer.name) };
+  };
+
+  beforeAll(async () => {
+    await env.DB.batch(
+      [
+        "INSERT INTO breweries (id, name, prefecture_id, status) VALUES (11, 'かわ醸造', 13, 'approved'), (12, 'もり醸造', 13, 'approved')",
+        "INSERT INTO beer_styles (id, name, status) VALUES (11, '見本エール', 'approved')",
+        `INSERT INTO beers (id, name, brewery_id, style_id, custom_style_text, status) VALUES
+          (21, 'かわ A', 11, 11, NULL, 'approved'),
+          (22, 'かわ B', 11, 11, NULL, 'approved'),
+          (23, 'かわ C', 11, 2, '果実のエール', 'approved'),
+          (24, 'かわ D', 11, NULL, NULL, 'approved'),
+          (25, 'かわ E', 11, NULL, NULL, 'approved'),
+          (26, 'かわ F', 11, NULL, NULL, 'approved'),
+          (27, 'かわ G（申請中）', 11, 11, NULL, 'pending'),
+          (31, 'もり A', 12, 11, NULL, 'approved'),
+          (32, 'もり Z', 12, 11, NULL, 'approved'),
+          (33, 'もり Y（申請中）', 12, 11, NULL, 'pending'),
+          (34, '申請中の醸造所のエール', 3, 11, NULL, 'approved')`,
+      ].map((statement) => env.DB.prepare(statement)),
+    );
+  });
+
+  it("同じブルワリーのものは、名前の順で、このビールの次から数件。終わりまで行ったら、頭に戻る", async () => {
+    expect((await related(21)).sameBrewery).toEqual(["かわ B", "かわ C", "かわ D", "かわ E"]);
+    expect((await related(25)).sameBrewery).toEqual(["かわ F", "かわ A", "かわ B", "かわ C"]);
+    expect((await related(21)).sameBrewery).toHaveLength(RELATED_BEERS_LIMIT);
+  });
+
+  it("同じスタイルのものは、ほかのブルワリーの、公開のものだけ", async () => {
+    expect((await related(21)).sameStyle).toEqual(["もり A", "もり Z"]);
+    // もり A から見ると、次の もり Z は同じブルワリーなので飛ばして、頭に戻る
+    expect((await related(31)).sameStyle).toEqual(["かわ A", "かわ B"]);
+  });
+
+  it("スタイルがない・「その他」なら、同じスタイルのものは空", async () => {
+    expect((await related(23)).sameStyle).toEqual([]);
+    expect((await related(24)).sameStyle).toEqual([]);
+  });
+
+  it("ほかになければ空", async () => {
+    // うみの IPA：IPA のビールは、ほかに申請中のものしかない
+    expect(await related(1)).toEqual({ sameBrewery: ["あさのラガー"], sameStyle: [] });
   });
 });

@@ -1,0 +1,39 @@
+---
+// 見出しと、ビールのカードの 1 列（ビールの詳細の下に並べる「ほかのビール」）。
+// 見出しの下に添える文は、slot に入れる。ビールがなければ、カードと「すべて見る →」は出ない。
+import BeerCard from "#/components/BeerCard.astro";
+import type { BeerSummary } from "#/lib/db/beers.ts";
+
+type Props = {
+  heading: string;
+  beers: ReadonlyArray<BeerSummary>;
+  /** 「すべて見る →」の行き先 */
+  moreHref: string;
+  testId: string;
+};
+
+const { heading, beers, moreHref, testId } = Astro.props;
+---
+
+<section class="mt-12" data-testid={testId}>
+  <div class="flex items-center justify-between gap-4 mb-4">
+    <h2 class="text-2xl md:text-3xl font-bold">{heading}</h2>
+    {
+      beers.length > 0 && (
+        <a href={moreHref} class="more shrink-0">
+          すべて見る →
+        </a>
+      )
+    }
+  </div>
+  <slot />
+  {
+    beers.length > 0 && (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+        {beers.map((beer) => (
+          <BeerCard beer={beer} />
+        ))}
+      </div>
+    )
+  }
+</section>

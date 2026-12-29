@@ -1,7 +1,7 @@
 // 数字の見せ方（src/lib/beer-format.ts）、味の言葉（src/lib/flavors.ts）、レーダーチャートの計算（src/lib/radar.ts）。
 
 import { describe, expect, it } from "vitest";
-import { formatAbv, glassShape, srmColor, srmTextColor } from "#/lib/beer-format.ts";
+import { formatAbv, glassShape, rangePosition, srmColor, srmTextColor } from "#/lib/beer-format.ts";
 import { flavorLevelLabel } from "#/lib/flavors.ts";
 import { radar } from "#/lib/radar.ts";
 import { contrast } from "#tests/unit/contrast.ts";
@@ -10,6 +10,23 @@ describe("度数", () => {
   it("小数 2 桁で出す（旧版の表示と同じ）", () => {
     expect(formatAbv(4.6)).toBe("4.60");
     expect(formatAbv(14)).toBe("14.00");
+  });
+});
+
+describe("スタイルの目安の幅との比べ", () => {
+  it("幅の両端は、範囲内に入れる", () => {
+    expect(rangePosition(5.4, 5.5, 7.5)).toBe("below");
+    expect(rangePosition(5.5, 5.5, 7.5)).toBe("within");
+    expect(rangePosition(7.5, 5.5, 7.5)).toBe("within");
+    expect(rangePosition(7.6, 5.5, 7.5)).toBe("above");
+    // 0 は「数字がない」ではない
+    expect(rangePosition(0, 0, 10)).toBe("within");
+  });
+
+  it("数字か、幅のどちらかの端がなければ、比べない", () => {
+    expect(rangePosition(null, 5.5, 7.5)).toBeNull();
+    expect(rangePosition(6, null, 7.5)).toBeNull();
+    expect(rangePosition(6, 5.5, null)).toBeNull();
   });
 });
 

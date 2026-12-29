@@ -5,6 +5,20 @@ export function formatAbv(value: number): string {
   return value.toFixed(2);
 }
 
+/** 数字が、スタイルの目安の幅のどこにあるか */
+export type RangePosition = "below" | "within" | "above";
+
+/** 幅の両端は、範囲内に入れる。数字か、幅のどちらかの端がなければ null */
+export function rangePosition(value: number | null, min: number | null, max: number | null): RangePosition | null {
+  if (value === null || min === null || max === null) {
+    return null;
+  }
+  if (value < min) {
+    return "below";
+  }
+  return value > max ? "above" : "within";
+}
+
 /**
  * SRM（色の濃さ）から、ビールの色にする。幅の真ん中を使う。どちらもなければ 5（淡い金色）
  */

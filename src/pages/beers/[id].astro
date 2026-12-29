@@ -1,6 +1,9 @@
 ---
-// ビールの詳細：紹介、スペック、提供の別、味の特性（スタイルの典型と、レビューの平均）、レビュー、購入先、関連する一覧、出典。
+// ビールの詳細：紹介、スペック、提供の別、スタイルの説明（目安の幅との比べ、典型的な味わい）、レビューの平均とレビュー、購入先、
+// 造っているブルワリーとほかのビール、同じスタイルのビール、関連する一覧、出典。
 import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
+import BeerRow from "#/components/BeerRow.astro";
+import BeerStyleSection from "#/components/BeerStyleSection.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import FavoriteButton from "#/components/FavoriteButton.astro";
 import FlavorRadar from "#/components/FlavorRadar.astro";
@@ -16,7 +19,7 @@ import StarRating from "#/components/StarRating.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { ABV_LEVELS, BITTERNESS_LEVELS, legacyBeerListPath, levelOf } from "#/lib/beer-filters.ts";
 import { formatAbv } from "#/lib/beer-format.ts";
-import { getBeerDetail, OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
+import { getBeerDetail, getRelatedBeers, OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
 import { isFavorite } from "#/lib/db/reviews.ts";
 import { alternateNames } from "#/lib/detail-facts.ts";
 import { shopLinks } from "#/lib/external-url.ts";
@@ -44,12 +47,15 @@ const user = Astro.locals.user;
 const favorited = user ? await isFavorite(database, user.id, detail.beer.id) : false;
 
 const { beer, brewery, prefecture, style, reviewCount, averageRating, averageFlavors, reviews } = detail;
+const { sameBrewery, sameStyle } = await getRelatedBeers(database, detail);
 const path = `/beers/${beer.id}`;
 const reviewPath = `${path}/review`;
 const description =
   beer.shortDescription ||
   beer.description ||
   `${beer.name}の詳細情報とレビュー。${brewery.name}が醸造するクラフトビール。${SITE_NAME}でビールの味わいをチェック。`;
+// 本文に出す紹介。長いほうがなければ、短いほうを出す
+const introduction = beer.description || beer.shortDescription;
 const isOtherStyle = style?.name === OTHER_STYLE_NAME;
 const namedStyle = style && !isOtherStyle ? style : null;
 const styleLabel = isOtherStyle ? beer.customStyleText || "その他" : (namedStyle?.name ?? null);
@@ -136,7 +142,7 @@ const structured = beerJsonLd({
           )
         }
 
-        {beer.description && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mt-4">{beer.description}</p>}
+        {introduction && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mt-4" data-testid="introduction">{introduction}</p>}
 
         <div class="flex flex-wrap items-center gap-3 mt-6">
           {isOtherStyle && <span class="badge badge-primary badge-lg">{beer.customStyleText || "その他"}</span>}
@@ -160,34 +166,24 @@ const structured = beerJsonLd({
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-      {
-        namedStyle && (
-          <div class="card bg-base-100 border border-base-300">
-            <div class="card-body items-center">
-              <h2 class="card-title">{namedStyle.name}の典型的な味わい</h2>
-              <FlavorRadar values={namedStyle} />
-            </div>
-          </div>
-        )
-      }
-      {
-        reviewCount > 0 && (
-          <div class="card bg-base-100 border border-base-300">
-            <div class="card-body items-center">
-              <h2 class="card-title">ユーザーレビュー平均</h2>
-              <FlavorRadar values={averageFlavors} />
-            </div>
-          </div>
-        )
-      }
-    </div>
+    {namedStyle && <BeerStyleSection style={namedStyle} abv={beer.abv} ibu={beer.ibu} />}
 
     <div>
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-3xl font-bold">レビュー ({reviewCount})</h2>
         <AuthRequiredLink href={reviewPath} class="btn btn-primary">レビューを書く</AuthRequiredLink>
       </div>
+
+      {
+        reviewCount > 0 && (
+          <div class="card bg-base-100 border border-base-300 mb-6">
+            <div class="card-body items-center">
+              <h3 class="card-title">ユーザーレビュー平均</h3>
+              <FlavorRadar values={averageFlavors} />
+            </div>
+          </div>
+        )
+      }
 
       {
         reviews.length > 0 ? (
@@ -209,6 +205,26 @@ const structured = beerJsonLd({
     <ConfirmSubmit />
 
     <ShopLinks heading="このビールを購入" links={shops} />
+
+    {
+      (brewery.shortDescription || sameBrewery.length > 0) && (
+        <BeerRow heading="造っているブルワリー" beers={sameBrewery} moreHref={`/beers/brewery/${brewery.id}`} testId="same-brewery">
+          <p class="text-base-content/80 leading-relaxed max-w-3xl">
+            <a href={`/breweries/${brewery.id}`} class="link link-primary font-bold">
+              {brewery.name}
+              {prefecture && `（${prefecture.name}）`}
+            </a>
+            {brewery.shortDescription && <span class="block mt-1">{brewery.shortDescription}</span>}
+          </p>
+        </BeerRow>
+      )
+    }
+
+    {
+      namedStyle && sameStyle.length > 0 && (
+        <BeerRow heading={`ほかのブルワリーの${namedStyle.name}`} beers={sameStyle} moreHref={`/beers/style/${namedStyle.id}`} testId="same-style" />
+      )
+    }
 
     <div class="mt-12 pt-8 border-t border-base-300">
       <h2 class="text-xl font-bold mb-4">関連するビール一覧</h2>

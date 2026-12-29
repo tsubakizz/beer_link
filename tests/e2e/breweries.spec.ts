@@ -113,6 +113,11 @@ test("詳細に、紹介・所在地・Web サイト・製造ビールが出る�
   await expect(page.getByTestId("shop-links")).toHaveCount(0);
 });
 
+test("短い紹介文しかないブルワリーでも、詳細に紹介が出る", async ({ page }) => {
+  await page.goto(`/breweries/${SAMPLE_SHOP_BREWERY.id}`);
+  await expect(page.getByRole("main")).toContainText("公式ショップのある、見本の醸造所。");
+});
+
 test("公式ショップがあれば、購入の枠に出る。ビールがなければ、まだないことを出す", async ({ page }) => {
   await page.goto(`/breweries/${SAMPLE_SHOP_BREWERY.id}`);
   const shops = page.getByTestId("shop-links");

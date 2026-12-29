@@ -10,7 +10,7 @@ import Sources from "#/components/Sources.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { breweryPrefecturePath } from "#/lib/brewery-filters.ts";
 import { getBreweryDetail } from "#/lib/db/breweries.ts";
-import { alternateNames, snsLinks } from "#/lib/detail-facts.ts";
+import { alternateNames, fullAddress, snsLinks } from "#/lib/detail-facts.ts";
 import { externalUrl, shopLinks } from "#/lib/external-url.ts";
 import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
 import { positiveId } from "#/lib/query.ts";
@@ -31,6 +31,9 @@ const description =
   brewery.shortDescription ||
   brewery.description ||
   `${brewery.name}の詳細情報と製造しているビール一覧。${SITE_NAME}でクラフトビール醸造所の情報をチェック。`;
+// 本文に出す紹介。長いほうがなければ、短いほうを出す
+const introduction = brewery.description || brewery.shortDescription;
+const address = fullAddress(prefecture?.name ?? null, brewery.address);
 const websiteUrl = externalUrl(brewery.websiteUrl);
 // 名前の下に出す、読みと、英語での名前（名前と同じ読みのものは出さない）
 const otherNames = alternateNames(brewery.name, [brewery.nameKana, brewery.nameEn]);
@@ -112,17 +115,14 @@ const structured = breweryJsonLd({
           )
         }
 
-        {brewery.description && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mb-6">{brewery.description}</p>}
+        {introduction && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mb-6">{introduction}</p>}
 
         <div class="space-y-3">
           {
-            (prefecture || brewery.address) && (
+            address && (
               <div class="flex items-start gap-2">
                 <span class="font-bold min-w-20">所在地:</span>
-                <span class="text-base-content/80">
-                  {prefecture?.name}
-                  {brewery.address}
-                </span>
+                <span class="text-base-content/80">{address}</span>
               </div>
             )
           }
