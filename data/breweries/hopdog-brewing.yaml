@@ -1,0 +1,55 @@
+name: HOPDOG BREWING
+name_kana: ほっぷどっぐぶるーいんぐ
+prefecture: 秋田県
+website: https://hopdogbrewing.jp/
+instagram: https://www.instagram.com/hopdog_brewing/
+facebook: https://facebook.com/hopdogbrewing.jp
+official_shop: https://shop.hopdogbrewing.jp/
+verified: 2026-12-30
+sources:
+  - url: https://hopdogbrewing.jp/company
+    fetched: 2026-12-29
+    note: 読み、所在地
+  - url: https://hopdogbrewing.jp/brewery-open-day
+    fetched: 2026-12-30
+    note: 醸造所の所在地（工場見学の案内）
+  - url: https://shop.hopdogbrewing.jp/about
+    fetched: 2026-12-29
+    note: 秋田市の銭湯を改装した醸造所であること、公式の SNS
+  - url: https://shop.hopdogbrewing.jp/
+    fetched: 2026-12-29
+    note: 公式の SNS、公式の通販
+beers:
+  - key: farm-to-you-ddh-hazy-ipa
+    name: FaRM TO YOU DDH Hazy IPA
+    style: ヘイジーIPA
+    abv: 5.5
+    availability: 定番
+    official_url: https://shop.hopdogbrewing.jp/items/117627027
+    sources:
+      - url: https://shop.hopdogbrewing.jp/items/117627027
+        fetched: 2026-12-29
+        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数
+      - &regular {url: "https://shop.hopdogbrewing.jp/categories/7226257", fetched: 2026-12-29, note: "「定番ビール」の一覧。名前、度数、定番の区分"}
+  - key: farm-to-you-ddh-ipa
+    name: FaRM TO YOU DDH IPA
+    style: IPA
+    abv: 6.0
+    availability: 定番
+    official_url: https://shop.hopdogbrewing.jp/items/117627135
+    sources:
+      - url: https://shop.hopdogbrewing.jp/items/117627135
+        fetched: 2026-12-29
+        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数
+      - *regular
+  - key: akitakomachi-golden-ale
+    name: あきたこまち ゴールデンエール
+    custom_style: ゴールデンエール
+    abv: 5.0
+    availability: 定番
+    official_url: https://shop.hopdogbrewing.jp/items/118101756
+    sources:
+      - url: https://shop.hopdogbrewing.jp/items/118101756
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数
+      - *regular

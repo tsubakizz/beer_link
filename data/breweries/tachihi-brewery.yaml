@@ -1,0 +1,61 @@
+name: 立飛麦酒醸造所
+name_en: TACHIHI BREWERY
+prefecture: 東京都
+founded_year: 2021
+website: https://www.tachihibrewery.com/
+instagram: https://www.instagram.com/tachihi_beer/
+official_shop: https://www.tachihibrewery.com/view/category/all_items
+verified: 2026-12-30
+sources:
+  - url: https://www.tachihibrewery.com/view/page/about
+    fetched: 2026-12-29
+    note: 所在地
+  - url: https://www.tachihi.co.jp/2021/11/19/brewery/
+    fetched: 2026-12-29
+    note: 醸造所の設立（2021 年 8 月）、製造免許の取得（同 10 月）。親会社の発表
+  - url: https://www.tachihibrewery.com/
+    fetched: 2026-12-29
+    note: 英語名、公式の SNS、オンラインストア
+beers:
+  - key: pale-ale
+    name: 立飛ペールエール
+    name_en: Tachihi PALE ALE
+    custom_style: ペールエール（ヘイジー）
+    abv: 5.5
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000039
+    short_description: ヘイジーのペールエール。Mosaic、Galaxy などのホップと、小麦の麦芽を使っている。
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000039
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数、ホップ、麦芽
+      - &regular
+        url: https://www.tachihibrewery.com/view/category/regular
+        fetched: 2026-12-29
+        note: レギュラーの区分
+  - key: pilsner
+    name: 立飛ピルスナー
+    name_en: Tachihi PILSNER
+    style: ジャーマン・ピルスナー
+    abv: 5.0
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000041
+    short_description: Saaz などのホップを使ったジャーマンピルスナー。
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000041
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数、ホップ
+      - *regular
+  - key: weizen
+    name: 立飛ヴァイツェン
+    name_en: Tachihi WEIZEN
+    style: ヴァイツェン
+    abv: 5.0
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000040
+    short_description: Pilsen、小麦、Vienna の 3 種の麦芽を使ったヴァイツェン。
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000040
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数、麦芽
+      - *regular

@@ -1,0 +1,75 @@
+name: FUJI PREMIUM BREWING
+name_kana: ふじぷれみあむぶるーいんぐ
+prefecture: 静岡県
+website: https://fujipremiumbrewing.jp/
+x: https://twitter.com/FPB_BEER
+instagram: https://instagram.com/fuji_premium_brewing
+official_shop: https://fujipremium-bw.shop-pro.jp/
+verified: 2026-12-30
+sources:
+  - url: https://fujipremiumbrewing.jp/
+    fetched: 2026-12-29
+    note: 読み、所在地、公式の通販
+  - url: https://fujipremium-bw.shop-pro.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS
+beers:
+  - key: lager
+    name: ラガービール
+    style: ラガー
+    abv: 5.0
+    ibu: 20
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190039618
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190039618
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU
+  - key: golden-meister
+    name: ゴールデンマイスター
+    style: ピルスナー
+    abv: 5.0
+    ibu: 20
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190039899
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190039899
+        fetched: 2026-12-30
+        note: 名前、スタイル（ピルスナータイプの無濾過ビール）、度数、IBU
+  - key: premium-rich-ale
+    name: プレミアムリッチエール
+    abv: 6.0
+    ibu: 40
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190041083
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190041083
+        fetched: 2026-12-30
+        note: 名前、度数、IBU
+  - key: belgian-white
+    name: ベルジャンホワイト
+    style: 白ビール
+    abv: 5.0
+    ibu: 10
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190040032
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190040032
+        fetched: 2026-12-30
+        note: 名前、スタイル（ベルギー伝統の白ビール）、度数、IBU
+  - key: weizen
+    name: ヴァイツェン
+    style: ヴァイツェン
+    abv: 5.5
+    ibu: 10
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190040229
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190040229
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU
+  - key: twilight-hazy-ipa
+    name: FPBトワイライトHAZY IPA
+    style: ヘイジーIPA
+    abv: 6.0
+    ibu: 25
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190042004
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190042004
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU

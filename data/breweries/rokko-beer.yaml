@@ -1,0 +1,59 @@
+name: 六甲ビール
+prefecture: 兵庫県
+address: 兵庫県神戸市北区有野町有野164-1
+founded_year: 1997
+website: https://www.rokko-beer.com/
+x: https://x.com/rokkobeer
+instagram: https://www.instagram.com/rokkobrewing
+official_shop: https://rokko-beer.shop-pro.jp/
+verified: 2026-12-30
+sources:
+  - url: https://www.rokko-beer.com/company
+    fetched: 2026-12-29
+    note: 創業の年、六甲ビール醸造所の住所
+  - url: https://www.rokko-beer.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、公式の通販
+beers:
+  - key: west-coast-session-ipa
+    name: 六甲ビール WEST COAST SESSION IPA
+    custom_style: WEST COAST SESSION IPA
+    abv: 4.5
+    availability: 定番
+    sources:
+      - &lineup {url: "https://www.rokko-beer.com/", fetched: 2026-12-30, note: "「商品紹介」の欄。名前、度数、原材料"}
+      - &regular {url: "https://www.rokko-beer.com/company", fetched: 2026-12-29, note: "「レギュラー缶商品の3種類(セゾン・WEST・HAZY)」の記述"}
+  - key: hazy-session-ipa
+    name: HAZY SESSION IPA
+    custom_style: HAZY SESSION IPA
+    abv: 4.5
+    availability: 定番
+    official_url: https://www.rokko-beer.com/hazy
+    sources: [*lineup, *regular]
+  - key: saison
+    name: SAISON
+    style: セゾン
+    abv: 5.0
+    availability: 定番
+    official_url: https://www.rokko-beer.com/saison
+    sources: [*lineup, *regular]
+  - key: white-daidai-ale
+    name: 'WHITE "DAIDAI" ALE'
+    style: 白ビール
+    abv: 5.0
+    official_url: https://www.rokko-beer.com/daidai
+    short_description: だいだいの皮とコリアンダーを使った、小麦とオート麦入りのホワイトエール。
+    sources: [*lineup]
+  - key: brown-ale
+    name: BROWN ALE
+    custom_style: ブラウンエール
+    abv: 5.0
+    official_url: https://www.rokko-beer.com/brown
+    short_description: 原料にコーヒーを使ったブラウンエール。
+    sources: [*lineup]
+  - key: porter
+    name: PORTER
+    style: ポーター
+    abv: 6.0
+    official_url: https://www.rokko-beer.com/porter
+    sources: [*lineup]

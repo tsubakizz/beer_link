@@ -1,0 +1,92 @@
+name: 秋田あくらビール
+prefecture: 秋田県
+founded_year: 1997
+website: https://www.aqula.co.jp/
+x: https://x.com/AKITA_AQULA
+instagram: https://www.instagram.com/aqula_brewery_akita/
+facebook: https://www.facebook.com/Aqula.Brauhaus.AKITA
+official_shop: https://aqula.theshop.jp/
+verified: 2026-12-30
+sources:
+  - url: https://www.aqula.co.jp/about
+    fetched: 2026-12-29
+    note: 所在地、醸造を始めた年（沿革の 1997 年 11 月 1 日）
+  - url: https://www.aqula.co.jp/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、公式の SNS、公式の通販
+beers:
+  - key: akita-bijin-beer
+    name: 秋田美人のビール
+    style: ヘレス
+    abv: 5.0
+    ibu: 18
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akita-bijin-beer
+    sources:
+      - url: https://www.aqula.co.jp/product/akita-bijin-beer
+        fetched: 2026-12-29
+        note: 名前、スタイル（ミュンヒナーヘレス）、度数、IBU
+      - &products {url: "https://www.aqula.co.jp/product", fetched: 2026-12-29, note: "名前、スタイル"}
+      - &regular {url: "https://aqula.theshop.jp/items/81611115", fetched: 2026-12-29, note: "定番 5 種のセット。名前、度数、定番の区分"}
+  - key: namahage-ipa
+    name: なまはげIPA
+    style: IPA
+    abv: 6.0
+    ibu: 55
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/namahage-ipa
+    sources:
+      - url: https://www.aqula.co.jp/product/namahage-ipa
+        fetched: 2026-12-29
+        note: 名前、スタイル（アメリカンIPA）、度数、IBU
+      - *products
+      - *regular
+  - key: akitakomachi-ipl
+    name: あきたこまちIPL
+    custom_style: インディアペールラガー
+    abv: 5.5
+    ibu: 48
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akitakomachi-ipl
+    sources:
+      - url: https://www.aqula.co.jp/product/akitakomachi-ipl
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数、IBU
+      - *products
+      - *regular
+  - key: kodaimai-amber
+    name: 古代米アンバー
+    custom_style: "スペシャリティビール(ライスビール)"
+    abv: 4.5
+    ibu: 32
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/kodaimai-amber
+    sources:
+      - url: https://www.aqula.co.jp/product/kodaimai-amber
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数、IBU
+      - *regular
+  - key: akita-ginjo-beer
+    name: あきた吟醸ビール
+    custom_style: "酒イーストビール(ベース：ヴァイツェン)"
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akita-ginjo-beer
+    sources:
+      - url: https://www.aqula.co.jp/product/akita-ginjo-beer
+        fetched: 2026-12-29
+        note: 名前、度数、IBU
+      - url: https://aqula.theshop.jp/items/81611115
+        fetched: 2026-12-29
+        note: 定番 5 種のセット。名前、スタイル、度数、定番の区分
+  - key: sakihokore-brut-ipa
+    name: サキホコレ Brut IPA
+    style: ブリュットIPA
+    abv: 6.0
+    official_url: https://www.aqula.co.jp/product/%e3%81%95%e3%81%8d%e3%81%bb%e3%81%93%e3%82%8c
+    sources:
+      - *products
+      - url: https://aqula.theshop.jp/items/56405522
+        fetched: 2026-12-29
+        note: スタイル、度数

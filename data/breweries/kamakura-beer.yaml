@@ -1,0 +1,90 @@
+name: 鎌倉ビール
+prefecture: 神奈川県
+address: 神奈川県鎌倉市大町5-9-29
+founded_year: 1997
+website: https://www.kamakura-beer.co.jp/
+x: https://twitter.com/kamakura_beer
+instagram: https://www.instagram.com/kamakura_beer/
+facebook: https://www.facebook.com/KamakuraBeer/
+short_description: 神奈川県鎌倉市大町の醸造所。1997 年に創業し、翌 1998 年に最初のビール「鎌倉ビール 月」を発売した。
+description: |
+  1998 年 3 月にビールの製造免許を受け、7 月に「月」を発売した。翌 1999 年に「星」と「花」を加えている。
+
+  葉山ビール（2003 年発売）、江の島ビール（2004 年発売）のように、近くの土地の名前を付けたビールも造る。2024 年 5 月には、そごう横浜の 10 階に直営のレストラン「海街テーブル」を開いた。
+verified: 2026-12-30
+sources:
+  - url: https://www.kamakura-beer.co.jp/about/company/
+    fetched: 2026-12-29
+    note: 醸造所の所在地、沿革（会社の設立、発売の年、直営のレストラン）、製造免許の日付
+  - url: https://www.kamakura-beer.co.jp/about/
+    fetched: 2026-12-29
+    note: 創業の年
+  - url: https://www.kamakura-beer.co.jp/
+    fetched: 2026-12-29
+    note: 公式の SNS
+beers:
+  - key: moon
+    name: 鎌倉ビール 月
+    style: アルトビア
+    abv: 6.0
+    official_url: https://www.kamakura-beer.co.jp/product/moon/
+    short_description: 1998 年に発売した、鎌倉ビールの最初のビール。
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/moon/
+        fetched: 2026-12-29
+        note: 名前、スタイル（デュッセルドルフアルト）、度数
+      - &company
+        url: https://www.kamakura-beer.co.jp/about/company/
+        fetched: 2026-12-29
+        note: 発売の年
+  - key: star
+    name: 鎌倉ビール 星
+    style: ペールエール
+    abv: 5.5
+    official_url: https://www.kamakura-beer.co.jp/product/star/
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/star/
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数
+  - key: flower
+    name: 鎌倉ビール 花
+    custom_style: ブラウンエール
+    abv: 5.0
+    official_url: https://www.kamakura-beer.co.jp/product/flower/
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/flower/
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数
+  - key: hayama
+    name: 葉山ビール
+    custom_style: オーストラリアンペールエール
+    abv: 5.5
+    official_url: https://www.kamakura-beer.co.jp/product/hayama/
+    short_description: 2003 年に発売した、オーストラリアンペールエール。
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/hayama/
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数
+      - *company
+  - key: enoshima
+    name: 江の島ビール
+    style: ペールエール
+    abv: 5.5
+    official_url: https://www.kamakura-beer.co.jp/product/enoshima/
+    short_description: 2004 年に発売した、アメリカンスタイルのペールエール。
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/enoshima/
+        fetched: 2026-12-29
+        note: 名前、スタイル（アメリカンスタイルペールエール）、度数
+      - *company
+  - key: daibutsu-yukari
+    name: 鎌倉大佛麦酒 〜縁〜
+    style: ペールエール
+    abv: 5.5
+    official_url: https://www.kamakura-beer.co.jp/product/daibutsu/
+    short_description: 2017 年に発売したペールエール。
+    sources:
+      - url: https://www.kamakura-beer.co.jp/product/daibutsu/
+        fetched: 2026-12-29
+        note: 名前、スタイル、度数
+      - *company

@@ -1,0 +1,33 @@
+name: クラフトバンク
+name_kana: くらふとばんく
+name_en: CRAFT BANK BREWING
+prefecture: 京都府
+address: 京都府福知山市南本町264-5
+founded_year: 2022
+website: https://www.craftbk.net/
+x: https://x.com/beer_craftbank
+instagram: https://www.instagram.com/craftbank_brewing/
+official_shop: https://www.craftbk.net/en/collections/all
+short_description: 京都府福知山市の醸造所。およそ 30 年空いていた銀行の建物を改装し、2022 年 7 月に開業した。
+description: |
+  1 階が醸造所とブリューパブ、2 階がコワーキングスペース、3 階がイベント用のスペース。
+
+  建物は、昭和 10 年に創業した銀行のもので、福知山駅前の商店街にある。改装は、ほとんどを自分たちの手で行った。窓口だったカウンターは、タップが 8 本あるバーに、金庫室は個室になっている。
+verified: 2026-12-30
+sources:
+  - url: https://www.craftbk.net/pages/our-beer
+    fetched: 2026-12-30
+    note: 所在地、名前の読みと英語名、開業の年月、建物の来歴、各階の使い方、タップの数
+  - url: https://www.craftbk.net/
+    fetched: 2026-12-29
+    note: 醸造所にした年、建物が空いていた年数、公式の SNS、公式の通販へのリンク
+beers:
+  - key: bank-ipa
+    name: BANK IPA
+    style: ウエストコーストIPA
+    availability: 定番
+    short_description: Simcoe、Nelson Sauvin、Citra など、9 種類のホップを使ったウエストコーストIPA。
+    sources:
+      - url: https://www.craftbk.net/
+        fetched: 2026-12-29
+        note: 名前、スタイル、定番の区分、ホップ

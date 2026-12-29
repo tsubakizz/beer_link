@@ -1,0 +1,56 @@
+name: KAMIKATZ BEER
+name_kana: かみかつびーる
+prefecture: 徳島県
+website: https://www.kamikatz.jp/
+x: https://twitter.com/kamikatz_beer
+instagram: https://www.instagram.com/kamikatz_beer/
+facebook: https://www.facebook.com/people/RISE-WIN-Brewing-Co-BBQ-General-Store/100064036715571/
+official_shop: https://shop.kamikatz.jp/
+verified: 2026-12-30
+sources:
+  - url: https://www.kamikatz.jp/
+    fetched: 2026-12-29
+    note: 公式の SNS、公式の通販
+  - url: https://www.kamikatz.jp/brewery/
+    fetched: 2026-12-29
+    note: 醸造所を併設した直営店の所在地（徳島県上勝町）
+  - url: https://shop.kamikatz.jp/
+    fetched: 2026-12-29
+    note: 読み（「上勝（カミカツ）ビール公式通販サイト」「カミカツビールの定番」）
+beers:
+  - key: morning-summer
+    name: カミカツモーニングサマー
+    style: ヘイジーIPA
+    abv: 5.5
+    ibu: 27
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100101
+    sources:
+      - url: https://shop.kamikatz.jp/products/100101
+        fetched: 2026-12-29
+        note: 名前、スタイル（New England IPA（Hazy IPA））、度数、IBU
+      - &shop {url: "https://shop.kamikatz.jp/", fetched: 2026-12-29, note: "「カミカツビールの定番」の一覧。名前、スタイル、定番の区分"}
+  - key: pale-ale
+    name: カミカツペールエール
+    custom_style: イングリッシュペールエール
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100201
+    sources: [*shop]
+  - key: ipa
+    name: カミカツアイピーエー
+    style: ウエストコーストIPA
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100301
+    sources: [*shop]
+  - key: white
+    name: カミカツホワイト
+    style: ヴァイツェン
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100401
+    sources: [*shop]
+  - key: stout
+    name: カミカツスタウト
+    style: スタウト
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100501
+    sources: [*shop]

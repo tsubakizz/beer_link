@@ -1,0 +1,63 @@
+name: MARCA BREWING
+prefecture: 大阪府
+website: https://beermarca.com/
+instagram: https://instagram.com/beer_marca/
+facebook: https://facebook.com/beermarca/
+official_shop: https://marcabrewing.stores.jp/
+verified: 2026-12-30
+sources:
+  - url: https://beermarca.com/
+    fetched: 2026-12-29
+    note: 所在地、公式の SNS、公式の通販
+  - url: https://beermarca.com/wp-content/uploads/2023/03/%E9%9B%BB%E5%AD%90%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B02023L_compressed.pdf
+    fetched: 2026-12-29
+    note: 本社工場の所在地（公式サイトからリンクされている 2023 年のカタログ）
+beers:
+  - key: golden-ale
+    name: GOLDEN ALE
+    custom_style: GOLDEN ALE
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    jan: "4580728351012"
+    sources: [&catalog {url: "https://beermarca.com/wp-content/uploads/2023/03/%E9%9B%BB%E5%AD%90%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B02023L_compressed.pdf", fetched: 2026-12-29, note: "2023 年のカタログ。名前、スタイル、度数、IBU、通年商品の区分、JAN コード"}]
+  - key: pale-ale
+    name: PALE ALE
+    style: ペールエール
+    abv: 5.5
+    ibu: 35
+    availability: 定番
+    jan: "4580728351029"
+    sources: [*catalog]
+  - key: belgian-white
+    name: BELGIAN WHITE
+    style: 白ビール
+    abv: 5.5
+    ibu: 10
+    availability: 定番
+    jan: "4580728351043"
+    sources: [*catalog]
+  - key: hazy-ipa
+    name: HAZY IPA
+    style: ヘイジーIPA
+    abv: 7.0
+    ibu: 35
+    availability: 定番
+    jan: "4580728351050"
+    sources: [*catalog]
+  - key: berry-shake-ipa
+    name: BERRY SHAKE IPA
+    custom_style: フルーツIPA
+    abv: 6.5
+    ibu: 35
+    availability: 定番
+    jan: "4580728351067"
+    sources: [*catalog]
+  - key: coffee-amber
+    name: COFFEE AMBER
+    style: アンバーエール
+    abv: 4.5
+    ibu: 10
+    availability: 定番
+    jan: "4580728351074"
+    sources: [*catalog]
