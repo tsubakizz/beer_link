@@ -1,0 +1,58 @@
+name: 米沢ジャックスブルワリー
+name_en: YONEZAWA JACKS BREWERY
+prefecture: 山形県
+address: 山形県米沢市李山5471
+founded_year: 2018
+website: https://jacks-beer.com/
+x: https://twitter.com/y_jacksbeer
+instagram: https://www.instagram.com/y_jacks_beer/
+facebook: https://www.facebook.com/YonezawaJacksBrewery/
+official_shop: https://jacksbrewery.stores.jp/
+short_description: 山形県米沢市の李山で、2018 年に開いた小さな醸造所。定番のエールと IPA を 4 種類造る。
+description: |
+  限定のビールには、「二八蕎麦エール」や「ほんのりさくらんぼ」などがある。ほかの醸造所や飲食店と組んだものも出してきた。
+
+  醸造所にタップルームはなく、瓶の小売りもしていない。ビールは、通販のほか、飲食店と酒販店で扱っている。
+verified: 2026-12-30
+sources:
+  - url: https://jacks-beer.com/
+    fetched: 2026-12-30
+    note: 開いた年、英語名、定番の数、公式の SNS、通販
+  - url: https://jacks-beer.com/?page_id=185
+    fetched: 2026-12-30
+    note: 醸造所の所在地、タップルームと小売りがないこと
+  - url: https://jacks-beer.com/?page_id=183
+    fetched: 2026-12-30
+    note: 通販と取扱店
+  - url: https://jacks-beer.com/?page_id=179
+    fetched: 2026-12-30
+    note: 定番と限定のビールの一覧
+beers:
+  - key: golden-ale
+    name: ゴールデンエール
+    name_en: Golden Ale
+    custom_style: ゴールデンエール
+    availability: 定番
+    sources:
+      - &products
+        url: https://jacks-beer.com/?page_id=179
+        fetched: 2026-12-30
+        note: 名前、定番の区分
+  - key: pale-ale
+    name: ペールエール
+    name_en: Pale Ale
+    style: ペールエール
+    availability: 定番
+    sources: [*products]
+  - key: ipa
+    name: アイピーエー
+    name_en: IPA
+    style: IPA
+    availability: 定番
+    sources: [*products]
+  - key: session-ipa
+    name: セッションIPA
+    name_en: Session IPA
+    style: セッションIPA
+    availability: 定番
+    sources: [*products]

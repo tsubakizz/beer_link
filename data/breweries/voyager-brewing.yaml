@@ -1,0 +1,51 @@
+name: VOYAGER BREWING
+name_kana: ぼいじゃーぶるーいんぐ
+prefecture: 和歌山県
+address: 和歌山県田辺市上の山1丁目9-20
+founded_year: 2015
+website: https://voyagerbrewing.co.jp/
+instagram: https://www.instagram.com/voyagerbrewing/
+facebook: https://www.facebook.com/voyagerbrewing/
+short_description: 和歌山県田辺市の醸造所。2015 年に創業した。もとは鉄工所だった所を、醸造所に改めた。
+description: |
+  名前は、1977 年に打ち上げられた惑星探査機「ボイジャー」から取っている。
+
+  醸造所にはタップルームがあり、2 階からは醸造の様子を見られる。
+verified: 2026-12-30
+sources:
+  - url: https://voyagerbrewing.co.jp/
+    fetched: 2026-12-30
+    note: 読み、所在地、創業の年、名前の由来、醸造所の建物、公式の SNS、通販
+beers:
+  - key: copper
+    name: COPPER
+    name_kana: こぱー
+    custom_style: 濃色エール
+    abv: 6.0
+    ibu: 31
+    short_description: ホップに、シムコー・カスケード・センテニアルを使ったエール。
+    sources: [&home {url: "https://voyagerbrewing.co.jp/", fetched: 2026-12-30, note: "名前、読み、スタイル、度数、IBU、原料"}]
+  - key: gold
+    name: GOLD
+    name_kana: ごーるど
+    custom_style: 淡色エール
+    abv: 5.5
+    ibu: 30
+    short_description: ホップに、Herkules・Hallertau Hersbrucker・Hallertau Perle を使ったエール。
+    sources: [*home]
+  - key: ipa
+    name: IPA
+    name_kana: あいぴーえー
+    style: IPA
+    abv: 6.5
+    ibu: 46
+    short_description: コロンバスやセンテニアルなどのホップを使った、アメリカのクラシックなスタイルの IPA。
+    sources: [*home]
+  - key: thruster
+    name: THRUSTER
+    name_kana: すらすたー
+    custom_style: American Session Ale
+    abv: 4.5
+    ibu: 30
+    short_description: 麦芽に小麦とオーツ麦も使った、度数 4.5% のエール。
+    sources: [*home]

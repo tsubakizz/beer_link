@@ -1,0 +1,90 @@
+name: 忽布古丹醸造
+name_kana: ほっぷこたんじょうぞう
+name_en: HOP KOTAN BREWING
+prefecture: 北海道
+address: 北海道空知郡上富良野町西8線北33号
+founded_year: 2018
+website: https://hopkotan.com/
+x: https://twitter.com/hopkotanbrewing/
+instagram: https://www.instagram.com/hopkotanbrewing/
+facebook: https://www.facebook.com/HOPKOTAN/
+official_shop: https://hopkotan.theshop.jp/
+short_description: 北海道上富良野町の醸造所。2018 年に創業した。定番のビールのホップは、すべて上富良野町で採れたもの。
+description: |
+  名前の「コタン」は、アイヌ語で村や集落のこと。定番のビールの名前にも、アイヌ語を使っている。
+
+  札幌市中央区に、タップルーム「BEER KOTAN」がある。
+verified: 2026-12-30
+sources:
+  - url: https://hopkotan.com/about/
+    fetched: 2026-12-30
+    note: 読み、英語名、所在地、創業の年、名前の由来
+  - url: https://hopkotan.com/taproom/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、タップルーム
+  - url: https://hopkotan.com/originals/
+    fetched: 2026-12-30
+    note: 定番のビールのホップ、ビールの名前の意味
+  - url: https://hopkotan.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+beers:
+  - key: upopo
+    name: ウポポ
+    name_en: upopo
+    style: ピルスナー
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://hopkotan.com/originals/upopo/
+    short_description: 上富良野町産のカスケードを使ったピルスナー。名前は、アイヌ語で「歌」のこと。
+    sources:
+      - url: https://hopkotan.com/originals/upopo/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述
+      - &originals
+        url: https://hopkotan.com/originals/
+        fetched: 2026-12-30
+        note: 名前の意味、スタイル、度数、IBU、ホップの産地
+  - key: nonno
+    name: ノンノ
+    name_en: nonno
+    style: ペールエール
+    abv: 5.0
+    ibu: 33
+    availability: 定番
+    official_url: https://hopkotan.com/originals/nonno/
+    short_description: 上富良野町産のホップを使ったペールエール。名前は、アイヌ語で「花」のこと。
+    sources:
+      - *originals
+      - url: https://hopkotan.com/
+        fetched: 2026-12-30
+        note: ORIGINALS が定番のシリーズであること
+  - key: haskap
+    name: ハシカプ
+    name_en: haskap
+    custom_style: フルーツエール
+    abv: 7.0
+    ibu: 10
+    availability: 定番
+    official_url: https://hopkotan.com/originals/haskap/
+    short_description: 富良野産のハスカップを使ったエール。名前は、アイヌ語でのハスカップの呼び方。
+    sources:
+      - *originals
+      - url: https://hopkotan.com/
+        fetched: 2026-12-30
+        note: ORIGINALS が定番のシリーズであること
+  - key: kunne
+    name: クンネ
+    name_en: kunne
+    style: シュバルツビア
+    abv: 5.0
+    ibu: 22
+    availability: 定番
+    official_url: https://hopkotan.com/originals/kunne/
+    short_description: 自社の品種のホップ「HKB001」を使ったシュバルツ。名前は、アイヌ語で「黒」のこと。
+    sources:
+      - url: https://hopkotan.com/originals/kunne/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述
+      - *originals

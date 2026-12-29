@@ -1,0 +1,77 @@
+name: HORSEHEAD LABS
+prefecture: 静岡県
+address: 静岡県静岡市清水区蒲原2-4-8（スルガノヴィレッジ内）
+website: https://horsehead-labs.com/
+x: https://x.com/HORSEHEAD_LABS
+instagram: https://www.instagram.com/horseheadlabs
+official_shop: https://horsehead.base.shop/
+short_description: 静岡市清水区、JR 新蒲原駅の近くに工場を置くブルワリー。日本酒の酒粕を使った IPA も造る。
+description: |
+  酒粕の IPA は、富士高砂酒造や三和酒造など、組む酒蔵を変えながら出している。
+
+  ビールには、醸造長が造りたいものを造る「馬頭」や、「クラフトビールはむずかしくない」を掲げる「じくうラボ。」といったシリーズがある。
+verified: 2026-12-30
+sources:
+  - url: https://horsehead-labs.com/
+    fetched: 2026-12-30
+    note: 工場の所在地、最寄りの駅、公式の SNS、通販
+  - url: https://horsehead.base.shop/
+    fetched: 2026-12-30
+    note: 酒粕を使った IPA と、組んでいる酒蔵
+  - url: https://horsehead.base.shop/items/67630505
+    fetched: 2026-12-30
+    note: 「馬頭」のシリーズの説明
+  - url: https://horsehead.base.shop/items/74175636
+    fetched: 2026-12-30
+    note: 「じくうラボ。」のシリーズの説明
+beers:
+  - key: kambara-ale
+    name: 蒲原エール
+    style: IPA
+    abv: 7.0
+    official_url: https://horsehead.base.shop/items/75824429
+    short_description: 御殿山の伏流水を、水質を調整せずに使う DDH-IPA。ホップは、シトラ、シムコー、アマリロ。
+    sources:
+      - url: https://horsehead.base.shop/items/75824429
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DDH-IPA」）、度数、原料
+  - key: kambara-hazy
+    name: 蒲原ヘイジー
+    style: ヘイジーIPA
+    abv: 5.5
+    official_url: https://horsehead.base.shop/items/79485343
+    short_description: オーツ麦と乳糖を使ったヘイジーIPA。
+    sources:
+      - url: https://horsehead.base.shop/items/79485343
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DH NewEngland IPA」）、度数、原料
+  - key: blue-hour-session-ipa
+    name: Blue Hour Session IPA
+    style: セッションIPA
+    abv: 4.5
+    official_url: https://horsehead.base.shop/items/74175636
+    short_description: 「じくうラボ。」の第 3 弾。Nelson Sauvin と、自社の畑で採れたホップを使う。
+    sources:
+      - url: https://horsehead.base.shop/items/74175636
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ
+  - key: nayuta
+    name: 那由多 10^60
+    style: IPA
+    abv: 7.0
+    official_url: https://horsehead.base.shop/items/67630505
+    short_description: 「馬頭」の第一弾の DDH-IPA。センテニアルなど 4 種のホップを使い、仕込みごとに売り切る。
+    sources:
+      - url: https://horsehead.base.shop/items/67630505
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DDH-IPA」）、度数、ホップ、売り方
+  - key: suruga-no-shizuku
+    name: SURUGA NO SHIZUKU
+    custom_style: Fruited Ale
+    abv: 4.5
+    official_url: https://horsehead.base.shop/items/118963169
+    short_description: 静岡産の柑橘、スルガエレガントの果汁と果皮を使ったエール。
+    sources:
+      - url: https://horsehead.base.shop/items/118963169
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料

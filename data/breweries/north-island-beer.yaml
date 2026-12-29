@@ -1,0 +1,94 @@
+name: ノースアイランドビール
+name_en: NORTH ISLAND BEER
+prefecture: 北海道
+founded_year: 2003
+website: https://northislandbeer.jp/
+x: https://x.com/north_island_b/
+instagram: https://www.instagram.com/northislandbeer/
+official_shop: https://shop.northislandbeer.jp/
+short_description: 北海道江別市の醸造所。2003 年に醸造を始め、2009 年に江別市へ移った。定番は 5 種類。
+description: |
+  2009 年までは「手づくり麦酒」の名前で造っていた。
+
+  札幌市の狸小路の近くに、直営のビアバーがある。
+verified: 2026-12-30
+sources:
+  - url: https://northislandbeer.jp/about
+    fetched: 2026-12-30
+    note: 英語名、醸造を始めた年、江別市への移転、名前の移り変わり、直営のビアバー
+  - url: https://northislandbeer.jp/lineup
+    fetched: 2026-12-30
+    note: 定番のビールの一覧
+  - url: https://northislandbeer.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+beers:
+  - key: pilsner
+    name: ピルスナー
+    name_en: PILSNER
+    style: ピルスナー
+    abv: 5.0
+    ibu: 23
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/pilsner
+    short_description: チェコ産のザーツを使ったピルスナー。定番の 5 種類のうち、下面発酵はこれだけ。
+    sources:
+      - url: https://northislandbeer.jp/lineup/pilsner
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述
+  - key: brown-ale
+    name: ブラウンエール
+    name_en: BROWN ALE
+    custom_style: アメリカンスタイル・ブラウンエール
+    abv: 5.0
+    ibu: 21
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/brownale
+    short_description: カラメルモルトと、ホップのアマリロを使ったブラウンエール。
+    sources:
+      - url: https://northislandbeer.jp/lineup/brownale
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、定番の記述
+  - key: weizen
+    name: ヴァイツェン
+    name_en: WEIZEN
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 10
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/weizen
+    sources:
+      - &lineup
+        url: https://northislandbeer.jp/lineup
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分
+      - url: https://northislandbeer.jp/lineup/weizen
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番の記述
+  - key: ipa
+    name: I.P.A.
+    name_kana: いんでぃあぺーるえーる
+    style: IPA
+    abv: 6.5
+    ibu: 65
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/ipa
+    sources:
+      - *lineup
+      - url: https://northislandbeer.jp/lineup/ipa
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、定番の記述
+  - key: coriander-black
+    name: コリアンダーブラック
+    name_en: CORIANDER BLACK
+    custom_style: ハーブ・スパイスエール
+    abv: 5.5
+    ibu: 14
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/corianderblack
+    short_description: コリアンダーの種を使った、上面発酵の黒ビール。
+    sources:
+      - url: https://northislandbeer.jp/lineup/corianderblack
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料
+      - *lineup

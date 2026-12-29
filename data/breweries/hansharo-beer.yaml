@@ -1,0 +1,81 @@
+name: 反射炉ビヤ
+name_en: HANSHARO BEER BREWING
+prefecture: 静岡県
+address: 静岡県伊豆の国市中272-1
+founded_year: 1997
+website: https://kuraya-narusawa.co.jp/brewing/
+x: https://twitter.com/hansharo_beer
+instagram: https://www.instagram.com/hansharo_beer/
+facebook: https://www.facebook.com/hansharobeer
+official_shop: https://hansharo-beer.stores.jp
+short_description: 韮山反射炉のある静岡県伊豆の国市で、1997 年に始まったブルワリー。
+description: |
+  運営は蔵屋鳴沢。反射炉の案内のほか、酒造りや茶の仕事もしてきた会社である。
+
+  定番 3 銘柄と準定番 2 銘柄のほかに、期間を区切った限定のビールを出している。江川太郎左衛門、北条早雲、源頼朝と、歴史上の人物の名前を付けた銘柄がある。
+verified: 2026-12-30
+sources:
+  - url: https://kuraya-narusawa.co.jp/brewing/
+    fetched: 2026-12-30
+    note: 所在地、創設の年、運営の会社、英語名、公式の SNS、通販
+  - url: https://kuraya-narusawa.co.jp/brewing/beer/
+    fetched: 2026-12-30
+    note: 定番・準定番の数、限定のビール
+beers:
+  - key: tarozaemon
+    name: 太郎左衛門
+    custom_style: ベストビター/イングリッシュペールエール
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e5%a4%aa%e9%83%8e%e5%b7%a6%e8%a1%9b%e9%96%80/
+    short_description: 英国産の麦芽、マリスオッターを使う。名前は、韮山反射炉の建造を立案した代官から。
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e5%a4%aa%e9%83%8e%e5%b7%a6%e8%a1%9b%e9%96%80/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番であること、原料、名前の由来
+  - key: soun
+    name: 早雲
+    style: ペールエール
+    abv: 5.0
+    ibu: 34
+    availability: 定番
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e6%97%a9%e9%9b%b2/
+    short_description: 5 種のホップを使うアメリカンペールエール。2015 年に定番になった。
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e6%97%a9%e9%9b%b2/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番になった年、ホップ
+  - key: yoritomo
+    name: 頼朝
+    custom_style: ブラウンポーター
+    abv: 5.0
+    ibu: 25
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e9%a0%bc%e6%9c%9d/
+    short_description: チョコレートモルトと、Pilgrim、Minstrel のホップを使った黒ビール。
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e9%a0%bc%e6%9c%9d/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料
+  - key: new-world-kolsch
+    name: New World Kölsch
+    style: ケルシュ
+    abv: 5.0
+    ibu: 18
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/new-world-kolsch-2/
+    short_description: ドイツ産のピルスナー麦芽とケルシュの酵母に、Lorien のホップを合わせている。
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/new-world-kolsch-2/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料
+  - key: osakeman-ipa
+    name: お酒マンIPA
+    custom_style: Belgian IPA
+    abv: 6.5
+    ibu: 40
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e3%81%8a%e9%85%92%e3%83%9e%e3%83%b3ipa/
+    short_description: キャンプのブランド「HILLS FIELD」と組んだ IPA。ベルギーの酵母と、6 種のホップを使う。
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e3%81%8a%e9%85%92%e3%83%9e%e3%83%b3ipa/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、組んだ相手

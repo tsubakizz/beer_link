@@ -1,0 +1,47 @@
+name: Y.Y.G. BREWERY
+prefecture: 東京都
+address: 東京都渋谷区代々木2-18-3 1F
+website: http://www.yygbrewery.com/
+instagram: https://www.instagram.com/y.y.g.brewery_and_beer_kitchen/
+facebook: https://www.facebook.com/yygbrewery/
+short_description: 東京・代々木のビルの 1 階にある醸造所。同じビルの 7 階に、飲食の「Beer Kitchen」がある。
+description: |
+  千葉市中央区にも、代々木より大きい工場を持つ。
+
+  ビールの名前には、新宿・代々木・渋谷の地名が付いている。
+verified: 2026-12-30
+sources:
+  - url: http://www.yygbrewery.com/brewery.html
+    fetched: 2026-12-30
+    note: 醸造所の所在地、建物の階の使い方、ビールの名前
+  - url: http://www.yygbrewery.com/factory.html
+    fetched: 2026-12-30
+    note: 千葉市の工場
+  - url: http://www.yygbrewery.com/
+    fetched: 2026-12-30
+    note: 公式の SNS
+beers:
+  - key: shinjuku-pale-ale
+    name: 新宿ペールエール
+    style: ペールエール
+    availability: 定番
+    short_description: イギリス産の麦芽に、柑橘の香りのアメリカンホップを合わせたペールエール。
+    sources:
+      - url: http://www.yygbrewery.com/brewery.html
+        fetched: 2026-12-30
+        note: 名前、スタイル、定番であること、原料
+  - key: yoyogi-amber-ale
+    name: 代々木アンバーエール
+    style: アンバーエール
+    sources:
+      - url: http://www.yygbrewery.com/brewery.html
+        fetched: 2026-12-30
+        note: 名前、スタイル
+  - key: shibuya-ipa
+    name: 渋谷IPA
+    style: ウエストコーストIPA
+    short_description: 米国西海岸系の IPA。麦芽はイギリス産で、果物は使っていない。
+    sources:
+      - url: http://www.yygbrewery.com/brewery.html
+        fetched: 2026-12-30
+        note: 名前、スタイル（「クラシックな西海岸系IPA」）、原料

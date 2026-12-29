@@ -1,0 +1,72 @@
+name: GARCIA BREWING
+prefecture: 静岡県
+founded_year: 2019
+website: https://garciajf.thebase.in/
+instagram: https://www.instagram.com/garciabrewing.shizuoka/
+facebook: https://facebook.com/garciabrew
+official_shop: https://garciajf.thebase.in/
+short_description: 静岡市清水区で 2019 年に醸造を始めたブルワリー。ラガーやペールエールに、穀物のキヌアを使う。
+description: |
+  造り手は、ペルーのリマで育った兄弟。2016 年に静岡市でビアバー「FIESTA GARCIA」を開き、その 3 年後に最初の仕込みをした。
+
+  はじめの醸造所は、チーズ工房の隣にあった。翌 2020 年に、新しい工場を建てている。
+verified: 2026-12-30
+sources:
+  - url: https://garciajf.thebase.in/p/00001
+    fetched: 2026-12-30
+    note: 醸造を始めた年、清水区で始めたこと、ビアバーと新工場の経緯
+  - url: https://garciajf.thebase.in/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+beers:
+  - key: shimizu-lager
+    name: 清水ラガー
+    style: ウィンナーラガー
+    abv: 5.0
+    availability: 定番
+    official_url: https://garciajf.thebase.in/items/76390517
+    short_description: キヌアと、East Kent Goldings のホップを使ったウィンナーラガー。
+    sources:
+      - url: https://garciajf.thebase.in/items/76390517
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料
+      - &teiban
+        url: https://garciajf.thebase.in/categories/3925163
+        fetched: 2026-12-30
+        note: 通販の「定番ビール」の区分に並ぶ商品
+  - key: sol-naciente
+    name: SOL NACIENTE
+    style: ヘイジーIPA
+    abv: 7.0
+    availability: 定番
+    official_url: https://garciajf.thebase.in/items/84444076
+    short_description: Mosaic のホップをドライホップに使い、キヌアも加えたヘイジーIPA。
+    sources:
+      - url: https://garciajf.thebase.in/items/84444076
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料
+      - *teiban
+  - key: inca-teikoku-ipa
+    name: インカ帝国IPA
+    style: IPA
+    abv: 7.0
+    availability: 定番
+    official_url: https://garciajf.thebase.in/items/82559395
+    short_description: ブルワリーがフラグシップに挙げる IPA。
+    sources:
+      - url: https://garciajf.thebase.in/items/82559395
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、フラグシップであること
+      - *teiban
+  - key: buenavista-nihondaira
+    name: BUENAVISTA日本平
+    custom_style: British Pale ale
+    abv: 5.0
+    availability: 定番
+    official_url: https://garciajf.thebase.in/items/67376923
+    short_description: キヌアを使ったペールエール。BUENAVISTA は、スペイン語で「いい景色」の意味。
+    sources:
+      - url: https://garciajf.thebase.in/items/67376923
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料、名前の意味
+      - *teiban

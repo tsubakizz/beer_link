@@ -1,0 +1,80 @@
+name: ホップガーデンブルワリー
+prefecture: 福島県
+address: 福島県田村市都路町岩井沢北向185-6 グリーンパーク都路内
+founded_year: 2020
+website: https://hopjapan.com/
+x: https://x.com/hopjapan2020/
+instagram: https://www.instagram.com/hop_japan/
+facebook: https://www.facebook.com/hopjpn/
+official_shop: https://hopjapan.stores.jp/
+short_description: 福島県田村市の「グリーンパーク都路」にある醸造所。2020 年にホップジャパンが開いた。ホップも自社で育てている。
+description: |
+  醸造所は、公共の施設であるグリーンパーク都路を改修して造った。
+
+  ホップジャパンは 2015 年に設立された会社で、国産ホップの成分の分析や販売も手がける。
+verified: 2026-12-30
+sources:
+  - url: https://hopjapan.com/about/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、開いた年、建物、会社の設立の年と事業
+  - url: https://hopjapan.com/
+    fetched: 2026-12-30
+    note: 公式の SNS
+  - url: https://hopjapan.com/product/
+    fetched: 2026-12-30
+    note: 通販
+beers:
+  - key: hopjapan-ipa
+    name: HOPJAPAN IPA
+    style: セッションIPA
+    abv: 4.5
+    ibu: 25
+    availability: 定番
+    sources: [&products {url: "https://hopjapan.com/product/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、レギュラービールの区分"}]
+  - key: hopjapan-white
+    name: HOPJAPAN WHITE
+    custom_style: White Wheat Ale
+    abv: 4.5
+    ibu: 9
+    availability: 定番
+    sources: [*products]
+  - key: abukuma-green
+    name: Abukuma GREEN
+    name_kana: あぶくまぐりーん
+    custom_style: Fresh Hop IPA
+    abv: 6.0
+    availability: 定番
+    short_description: 田村市で採れたホップだけを使った IPA。
+    sources: [*products]
+  - key: abukuma-red
+    name: Abukuma RED
+    name_kana: あぶくまれっど
+    custom_style: Red Rye IPA
+    abv: 7.0
+    ibu: 67
+    availability: 定番
+    short_description: ライ麦を使った IPA。
+    sources: [*products]
+  - key: abukuma-black
+    name: Abukuma BLACK
+    name_kana: あぶくまぶらっく
+    style: ブラックIPA
+    abv: 6.0
+    ibu: 56
+    availability: 定番
+    sources: [*products]
+  - key: abukuma-gold
+    name: Abukuma GOLD
+    name_kana: あぶくまごーるど
+    custom_style: Session Hazy Pale Ale
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    sources: [*products]
+  - key: abukuma-crystal
+    name: Abukuma CRYSTAL
+    custom_style: India Pale Lager
+    abv: 5.5
+    ibu: 57
+    availability: 定番
+    sources: [*products]

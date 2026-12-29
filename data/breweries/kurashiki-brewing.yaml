@@ -1,0 +1,63 @@
+name: KURASHIKI BREWING CO.
+prefecture: 岡山県
+address: 岡山県都窪郡早島町前潟528-1
+website: https://kurashiki-brewing.com/
+instagram: https://www.instagram.com/kurashiki_brewing/
+official_shop: https://beer.ichikura.okayama.jp/
+short_description: 岡山県早島町の醸造所。県内の地名を付けた「OKAYAMA JIMOTO BEER 086」のシリーズを造る。
+description: |
+  シリーズの名前の 086 は、岡山の市外局番。岡山市、倉敷市、玉野市など、ビールごとに題材の土地がある。
+
+  醸造所ではビールの直売をしている。店内での飲食は、いまは受け付けていない。
+verified: 2026-12-30
+sources:
+  - url: https://kurashiki-brewing.com/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、シリーズの名前の由来、公式の SNS、通販
+  - url: https://kurashiki-brewing.com/products/
+    fetched: 2026-12-30
+    note: ビールと題材の土地、醸造所での直売
+beers:
+  - key: okayama-pale-ale
+    name: "#2 OKAYAMA PALE ALE"
+    style: ペールエール
+    short_description: Cascade と Simcoe のホップを使ったペールエール。題材は岡山市。
+    sources:
+      - &products
+        url: https://kurashiki-brewing.com/products/
+        fetched: 2026-12-30
+        note: 名前、スタイル、原料、題材の土地
+  - key: tamano-westcoast-ipa
+    name: "#3 TAMANO WESTCOAST IPA"
+    style: ウエストコーストIPA
+    availability: 季節
+    short_description: アメリカ産のホップ 3 種を使った、春夏向けの IPA。題材は玉野市の海岸。
+    sources:
+      - *products
+      - url: https://beer.ichikura.okayama.jp/
+        fetched: 2026-12-30
+        note: 季節限定の区分
+  - key: kurashiki-hazy-ipa
+    name: "#4 KURASHIKI HAZY IPA"
+    style: ヘイジーIPA
+    short_description: 5 種類のホップを DDH で使ったヘイジーIPA。題材は、倉敷市の白壁の町並み。
+    sources:
+      - *products
+  - key: tamashima-sparkling-lager
+    name: "#5 TAMASHIMA SPARKLING LAGER"
+    custom_style: スパークリングラガー
+    short_description: 倉敷市玉島のぶどうを使ったラガー。ぶどうの品種の組み合わせは、仕込む時期で変わる。
+    sources:
+      - *products
+  - key: kibiji-amber-ale
+    name: "#6 KIBIJI AMBER ALE"
+    style: アンバーエール
+    short_description: ローストモルトを使ったアンバーエール。題材は、吉備路の夕焼け。
+    sources:
+      - *products
+  - key: setouchi-white-ale
+    name: "#9 SETOUCHI WHITE ALE"
+    style: 白ビール
+    short_description: オレンジの皮とコリアンダーを加えた、小麦のビール。題材は、瀬戸内市の海と島。
+    sources:
+      - *products

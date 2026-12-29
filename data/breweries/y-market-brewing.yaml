@@ -1,0 +1,87 @@
+name: Y.MARKET BREWING
+name_kana: わいまーけっとぶるーいんぐ
+prefecture: 愛知県
+address: 愛知県名古屋市西区木前町64
+founded_year: 2014
+website: https://craftbeer.nagoya/
+x: https://x.com/Y_Market_Brew
+instagram: https://www.instagram.com/y.market_brewing/
+official_shop: https://ymarket.craftbeer.nagoya/
+short_description: 愛知県名古屋市の醸造所。2014 年に最初の仕込みをした。柳橋と名古屋西の 2 か所に工場がある。
+description: |
+  名古屋西の工場は 2018 年にでき、缶ビールの販売も同じ年に始まった。工場には、タップルームが付いている。
+
+  2020 年からは、愛知県豊田市の稲武地区でホップを育て、ビールに使っている。
+verified: 2026-12-30
+sources:
+  - url: https://craftbeer.nagoya/about/
+    fetched: 2026-12-30
+    note: 工場の所在地、醸造を始めた年、缶ビール、ホップの栽培
+  - url: https://craftbeer.nagoya/
+    fetched: 2026-12-30
+    note: 読み、名古屋西の工場の所在地とタップルーム、公式の SNS、通販
+beers:
+  - key: hopping-shachi
+    name: HOPPING SHACHI
+    name_kana: ほっぴんぐしゃち
+    custom_style: American-Style Pilsner
+    abv: 5.5
+    availability: 定番
+    official_url: https://craftbeer.nagoya/gallery/%e3%83%9b%e3%83%83%e3%83%94%e3%83%b3%e3%82%b0-%e3%82%b7%e3%83%a3%e3%83%81/
+    sources:
+      - &home
+        url: https://craftbeer.nagoya/
+        fetched: 2026-12-30
+        note: 名前、スタイル、定番の区分
+      - url: https://craftbeer.nagoya/gallery/%e3%83%9b%e3%83%83%e3%83%94%e3%83%b3%e3%82%b0-%e3%82%b7%e3%83%a3%e3%83%81/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分
+  - key: lupulin-nectar
+    name: ルプリンネクター
+    name_en: Lupulin Nectar
+    style: ヘイジーIPA
+    abv: 7.5
+    availability: 定番
+    official_url: https://craftbeer.nagoya/gallery/%e3%83%ab%e3%83%97%e3%83%aa%e3%83%b3%e3%83%8d%e3%82%af%e3%82%bf%e3%83%bc/
+    sources:
+      - *home
+      - url: https://craftbeer.nagoya/gallery/%e3%83%ab%e3%83%97%e3%83%aa%e3%83%b3%e3%83%8d%e3%82%af%e3%82%bf%e3%83%bc/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分
+  - key: yellow-sky-pale-ale
+    name: イエロースカイペールエール
+    name_en: Yellow Sky Pale Ale
+    custom_style: Fruits American Pale Ale
+    abv: 5.5
+    ibu: 19
+    availability: 定番
+    official_url: https://craftbeer.nagoya/gallery/%e3%82%a4%e3%82%a8%e3%83%ad%e3%83%bc%e3%82%b9%e3%82%ab%e3%82%a4%e3%83%9a%e3%83%bc%e3%83%ab%e3%82%a8%e3%83%bc%e3%83%ab/
+    short_description: パープルスカイペールエールをもとに、ゆずの皮を加えたペールエール。
+    sources:
+      - url: https://craftbeer.nagoya/gallery/%e3%82%a4%e3%82%a8%e3%83%ad%e3%83%bc%e3%82%b9%e3%82%ab%e3%82%a4%e3%83%9a%e3%83%bc%e3%83%ab%e3%82%a8%e3%83%bc%e3%83%ab/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、定番の区分
+  - key: purple-sky-pale-ale
+    name: パープルスカイペールエール
+    name_en: Purple Sky Pale Ale
+    style: ペールエール
+    abv: 5.5
+    availability: 定番
+    official_url: https://craftbeer.nagoya/gallery/%e3%83%91%e3%83%bc%e3%83%97%e3%83%ab%e3%82%b9%e3%82%ab%e3%82%a4%e3%83%9a%e3%83%bc%e3%83%ab%e3%82%a8%e3%83%bc%e3%83%ab/
+    short_description: アメリカ産のホップ、シトラを使ったペールエール。
+    sources:
+      - url: https://craftbeer.nagoya/gallery/%e3%83%91%e3%83%bc%e3%83%97%e3%83%ab%e3%82%b9%e3%82%ab%e3%82%a4%e3%83%9a%e3%83%bc%e3%83%ab%e3%82%a8%e3%83%bc%e3%83%ab/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、定番の区分
+  - key: hysteric-ipa
+    name: ヒステリック IPA
+    name_en: Hysteric IPA
+    style: IPA
+    abv: 7.0
+    availability: 定番
+    official_url: https://craftbeer.nagoya/gallery/%e3%83%92%e3%82%b9%e3%83%86%e3%83%aa%e3%83%83%e3%82%af-ipa/
+    short_description: シムコーやシトラなど、5 種類のホップを使った IPA。
+    sources:
+      - url: https://craftbeer.nagoya/gallery/%e3%83%92%e3%82%b9%e3%83%86%e3%83%aa%e3%83%83%e3%82%af-ipa/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、定番の区分
