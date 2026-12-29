@@ -23,8 +23,10 @@ function entryOf(key: string, yaml: string): StyleEntry {
 }
 
 // scripts/data.ts と同じ流れ：D1 を読む → 計画を立てる → 値を埋め込んだ SQL にして流す
+const readState = () => loadStyleState(async (sql) => (await env.DB.prepare(sql).all()).results);
+
 async function plan(...entries: Array<StyleEntry>): Promise<StyleImportPlan> {
-  return planStyleImport(entries, await loadStyleState(async (sql) => (await env.DB.prepare(sql).all()).results));
+  return planStyleImport(entries, await readState());
 }
 
 async function apply({ statements }: StyleImportPlan): Promise<void> {
@@ -117,6 +119,16 @@ describe("スタイルの解説の取り込み", () => {
     expect(result.changes).toEqual(["IPA：解説を入れ替える"]);
     await apply(result);
     expect((await styleOf("IPA"))?.guide).toMatchObject({ appearance: null, aroma: "柑橘の香り。" });
+  });
+
+  it("数値もファイルに合わせる指定（overwriteSpecs）なら、食い違う値を書き換える。ファイルにない数値は残す", async () => {
+    const entry = entryOf("ipa", IPA.replace("  srm_min: 6\n  srm_max: 14\n", ""));
+    const result = planStyleImport([entry], await readState(), { overwriteSpecs: true });
+    expect(result.changes).toEqual(["IPA：解説を入れ替える、度数の下を直す（5 → 5.5）"]);
+    expect(result.conflicts).toEqual([]);
+    await apply(result);
+    expect(await styleOf("IPA")).toMatchObject({ abvMin: 5.5, abvMax: 7.5, ibuMin: 40, ibuMax: 70, srmMin: 6, srmMax: 14 });
+    expect(planStyleImport([entry], await readState(), { overwriteSpecs: true }).statements).toEqual([]);
   });
 });
 

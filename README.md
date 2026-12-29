@@ -43,7 +43,7 @@ dip ls          # 使えるコマンドの一覧
 | `dip db sample` | 当ててから、マスターデータと、画面のテスト用の見本データ（`tests/fixtures/sample-data.ts`。作りもの）を入れる。手元だけ。`dip e2e` が、始めるときに自分で流す |
 | `dip db import-legacy <ファイル> [--dry-run]` | 旧版（Supabase）から取り出したデータを入れる（[旧版のデータを入れる](#旧版のデータを入れる)） |
 | `dip data check [--links]` | 集めたデータのファイル（`data/breweries/*.yaml` と、スタイルの解説の `data/styles/*.yaml`）を確かめる。通信しない。`--links` を付けると、書いてある URL が開くかも見る（[データを集めて入れる](#データを集めて入れる)） |
-| `dip data import [--dry-run]` | 確かめてから、手元の D1 にあるものと突き合わせて、足りないものを入れる。`--dry-run` は、何をするかを出すだけ |
+| `dip data import [--dry-run] [--overwrite-specs]` | 確かめてから、手元の D1 にあるものと突き合わせて、足りないものを入れる。`--dry-run` は、何をするかを出すだけ。`--overwrite-specs` は、食い違うスタイルの数値を、ファイルに合わせる |
 | `dip test` | 自動テスト（vitest） |
 | `dip e2e` | 画面のテスト（Playwright）。初回は `dip compose build e2e` でブラウザ入りのイメージを作る。時間がかかるので、検証用・本番に出す前にだけ流す |
 | `dip e2e -- --grep @shots` | 主なページの画面写真を、スマホと PC の幅で撮る（`tmp/shots/current/`。git には入れない）。見た目を直す前と後を並べて見るため。ふだんの `dip e2e` では流れない |
@@ -193,7 +193,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 - 出典と確かめた日の正は、ファイル。管理画面では直せず、編集の画面の「取り込みの記録」で見るだけ（管理画面でほかの欄を保存しても、記録は残る）
 - 進め方は、スキルにしてある：`.claude/skills/collect-beer-data/`（ブルワリーとビールを調べて書く）、`.claude/skills/write-style-guide/`（スタイルの解説を書く。出典の割り当ては `docs/style-guide-list.md`）、`.claude/skills/verify-beer-data/`（出典と突き合わせて確かめる。書いた本人ではないエージェントが行う）
 - 不備のあるファイルを置いたままにすると、`dip test` が落ちる（`tests/unit/data-files.test.ts`・`tests/unit/style-files.test.ts` が、repo のファイルを同じ検査に通す）
-- **スタイルの解説**（スタイルのページの本文）も、同じコマンドで扱う：`data/styles/<名前>.yaml` に書く → 検査 → 別の人が確かめる → 取り込み。スタイルは足さず、登録してある名前と結ぶ。解説はファイルが正で、取り込むたびにまるごと入れ替える（`beer_styles.guide`、マイグレーション 0009）。数値の幅は、空の項目だけを入れ、食い違いは出すだけ。試しに 5 スタイルを書いた
+- **スタイルの解説**（スタイルのページの本文）も、同じコマンドで扱う：`data/styles/<名前>.yaml` に書く → 検査 → 別の人が確かめる → 取り込み。スタイルは足さず、登録してある名前と結ぶ。解説はファイルが正で、取り込むたびにまるごと入れ替える（`beer_styles.guide`、マイグレーション 0009）。数値の幅は、空の項目だけを入れ、食い違いは出すだけ（`--overwrite-specs` を付けると、ファイルに合わせる）。試しに 5 スタイルを書いた
 
 ## テスト
 

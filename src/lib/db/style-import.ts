@@ -4,7 +4,8 @@
 // 決まり
 // - スタイルは足さない。登録してあるスタイル（名前がぴったり同じもの）の、解説の列（guide）を入れる
 // - 解説は、ファイルが正。DB と違えば、まるごと入れ替える（管理画面では直せない列なので、上書きして失うものがない）
-// - 数値（度数・IBU・色の幅）は、空の項目だけを入れる。値が食い違うものは上書きせず、一覧に出す（管理画面で直せる列なので、ブルワリーと同じ扱い）
+// - 数値（度数・IBU・色の幅）は、空の項目だけを入れる。値が食い違うものは上書きせず、一覧に出す（管理画面で直せる列なので、ブルワリーと同じ扱い）。
+//   overwriteSpecs を付けたときだけ、食い違う値をファイルに合わせる（ファイルにない数値は、そのまま残す）
 // - 登録にないスタイルの名前（ファイルの name、differences の style）が 1 つでもあれば、何も入れない
 // - 何度流しても、同じ結果になる
 
@@ -69,7 +70,11 @@ function sameGuide(current: string | null, wanted: unknown): boolean {
 }
 
 /** 取り込みの計画を立てる（直した日時は、Drizzle が入れる） */
-export function planStyleImport(entries: ReadonlyArray<StyleEntry>, state: StyleImportState): StyleImportPlan {
+export function planStyleImport(
+  entries: ReadonlyArray<StyleEntry>,
+  state: StyleImportState,
+  { overwriteSpecs = false }: { overwriteSpecs?: boolean } = {},
+): StyleImportPlan {
   const byName = new Map(state.styles.map((style) => [style.name, style]));
   const errors: Array<string> = [];
   const conflicts: Array<string> = [];
@@ -104,6 +109,9 @@ export function planStyleImport(entries: ReadonlyArray<StyleEntry>, state: Style
       if (current === null) {
         set[key] = wanted;
         notes.push(`${SPEC_LABELS[key]}を入れる（${wanted}）`);
+      } else if (overwriteSpecs) {
+        set[key] = wanted;
+        notes.push(`${SPEC_LABELS[key]}を直す（${current} → ${wanted}）`);
       } else {
         conflicts.push(`${entry.name}：${SPEC_LABELS[key]}が食い違う（DB は ${current}、ファイルは ${wanted}）`);
       }

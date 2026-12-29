@@ -27,7 +27,7 @@
 
 ### A1. スタイルの本文の量産（了承が要る）
 
-**BJCP で書けるものは、全部済み（試作 5 件＋量産 67 件＝72 件）**（2026-12-30。手元の D1 まで。下の「始める前に、やること」の 1・2 も済み。経過はプランの「7 の進み具合」）。残りは、BJCP にない 11 件（`docs/style-guide-list.md` の 3）。別の出典を探すかどうかは、tsubaki さんと決める。数値の食い違い 44 か所と、ケンタッキーコモンの説明文を、管理画面で直すかどうかも、tsubaki さんの判断待ち。
+**BJCP で書けるものは、全部済み（試作 5 件＋量産 67 件＝72 件）**（2026-12-30。手元の D1 まで。下の「始める前に、やること」の 1・2 も済み。経過はプランの「7 の進み具合」）。残りは、BJCP にない 11 件（`docs/style-guide-list.md` の 3）。2026-12-30 に tsubaki さんの了承が出て、別の出典を探して書いている。数値の食い違い 44 か所と、ケンタッキーコモンの説明文も、了承のうえで、手元の D1 を BJCP に合わせた（検証用・本番では、B の 4 と 8）。
 
 始める前に、やること：
 
@@ -69,11 +69,11 @@
 1. **確認**：`docs/todo.txt` を指示として扱ったこと。画面写真（before／after）でのデザインの確認。5 スタイルの本文の読み
 2. **手元**：開発サーバーの立ち上げ直し（D1 に 0007〜0009 が当たったので）。`src/components/BreweryIcon.astro` を消す（どこからも使っていない）
 3. **push**：beer-link の `renewal`。kiyo-chihiro の `main`・`main:staging`
-4. **検証用**（`dip bash` の中で）：`node scripts/db.ts migrate --staging`（**0008 の `sqlite_sequence` の文が本物の D1 で通るかは、ここで初めて分かる**）→ `node scripts/db.ts import-legacy legacy/supabase-export.json --staging` → `node scripts/data.ts import --staging` → デプロイ
+4. **検証用**（`dip bash` の中で）：`node scripts/db.ts migrate --staging`（**0008 の `sqlite_sequence` の文が本物の D1 で通るかは、ここで初めて分かる**）→ `node scripts/db.ts import-legacy legacy/supabase-export.json --staging` → `node scripts/data.ts import --overwrite-specs --staging`（スタイルの数値を BJCP に合わせる指定つき。旧版のデータを入れ直すと元の値に戻るので、`import-legacy` のあとに毎回付ける）→ デプロイ
 5. **secret など**：`RESEND_API_KEY`・`CONTACT_EMAIL`・`BETTER_AUTH_SECRET`、Google の OAuth クライアント、GitHub secret `CLOUDFLARE_ACCOUNT_ID`、本番の Access のアプリ
 6. **本番の切り替え**（プランの §6 の 4・5）：本番の D1 への投入、ドメインの付け替え、Search Console
 7. **計測**：GTM で、`shop_click`（カスタム イベント）を GA4 に送る設定。しないと、購入リンクのクリックの数は見えない
-8. **管理画面で直すもの**：カタリナサワーの苦味の正しい値。BJCP と食い違う数値（合わせるなら）— ジャーマン・ピルスナーの色の上（DB 5、BJCP 4）、アイリッシュスタウトの度数の下（DB 4、BJCP 3.8）と IBU の下（DB 30、BJCP 25）
+8. **管理画面で直すもの**：カタリナサワーの苦味の正しい値。ケンタッキーコモンの説明文（検証用・本番だけ。手元は直した）— 「説明」の「やや色が濃く、酸味があったとされる。」を「やや色が濃い。」に、「歴史」の「上面発酵で急速醸造・消費され、しばしば乳酸菌等による…と考えられている。」を「上面発酵で急速醸造・消費された。」に、「色が濃く酸味があった点が異なる。」を「色が濃い点が異なる。」に
 9. **読み直し**：プライバシーポリシーと利用規約の全文、制定日・更新日
 10. `kiyo-chihiro-renewal/` の worktree の削除
 

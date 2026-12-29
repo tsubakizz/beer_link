@@ -1,11 +1,13 @@
 // 集めたデータ（data/breweries/*.yaml と、スタイルの解説 data/styles/*.yaml）を確かめて、D1 に取り込む。ファイルの書き方は docs/data-guide.md。
 //
 //   node scripts/data.ts check [--links]                               ファイルを読んで確かめる（通信しない）。--links を付けると、書いてある URL が開くかも見る
-//   node scripts/data.ts import [--dry-run] [--staging|--production]    確かめてから、D1 にあるものと突き合わせて、足りないものを入れる
+//   node scripts/data.ts import [--dry-run] [--overwrite-specs] [--staging|--production]
+//                                                                      確かめてから、D1 にあるものと突き合わせて、足りないものを入れる
 //
 // import は、ふだんは手元の D1。--staging・--production を付けると、Cloudflare 上の検証用・本番の D1 に行う。
 // 新しいものは足し、すでにあるものは空の項目だけを埋める。値が食い違う項目は上書きせずに出す。消さない。何度流しても同じ結果になる。
 // --dry-run は、何をするかを出すだけ（D1 は読むが、書かない）。
+// --overwrite-specs を付けると、スタイルの数値（度数・IBU・色の幅）だけは、食い違う値もファイルに合わせて書き換える。
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -162,8 +164,9 @@ function list(title: string, lines: ReadonlyArray<string>): void {
 
 async function importData(): Promise<void> {
   const dryRun = options.includes("--dry-run");
-  if (options.some((option) => option !== "--dry-run")) {
-    throw new Error("使い方: node scripts/data.ts import [--dry-run] [--staging|--production]");
+  const overwriteSpecs = options.includes("--overwrite-specs");
+  if (options.some((option) => option !== "--dry-run" && option !== "--overwrite-specs")) {
+    throw new Error("使い方: node scripts/data.ts import [--dry-run] [--overwrite-specs] [--staging|--production]");
   }
   const { entries, failed } = readEntries();
   const styleFiles = readStyleEntries();
@@ -174,7 +177,7 @@ async function importData(): Promise<void> {
   }
   const state = await loadState((sql) => d1Query(stage, sql));
   const breweryPlan = planImport(entries, state);
-  const stylePlan = planStyleImport(styleFiles.entries, await loadStyleState((sql) => d1Query(stage, sql)));
+  const stylePlan = planStyleImport(styleFiles.entries, await loadStyleState((sql) => d1Query(stage, sql)), { overwriteSpecs });
   const errors = [...breweryPlan.errors, ...stylePlan.errors];
   if (errors.length > 0) {
     list("取り込めない不備（何も入れていない）", errors);
@@ -205,6 +208,6 @@ switch (command) {
     await importData();
     break;
   default:
-    console.error("使い方: node scripts/data.ts check [--links] | import [--dry-run] [--staging|--production]");
+    console.error("使い方: node scripts/data.ts check [--links] | import [--dry-run] [--overwrite-specs] [--staging|--production]");
     process.exitCode = 1;
 }
