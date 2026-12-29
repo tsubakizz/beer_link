@@ -1,0 +1,74 @@
+name: 諏訪浪漫ビール
+prefecture: 長野県
+founded_year: 1999
+website: http://www.reijin.com/brandstory/beer.php
+official_shop: https://reijin.biz/
+short_description: 長野県諏訪市の日本酒の蔵、麗人酒造が 1999 年に始めたビール。井戸水に上諏訪温泉の湯を混ぜて仕込む。
+description: |
+  井戸からは、霧ヶ峰の伏流水がくみ上がる。この軟水に、ミネラルの多い温泉を足して硬度を上げ、酵母が働きやすい水にしている。
+
+  上面発酵のビールが中心。ケルシュ・アルト・スタウトを「諏訪浪漫」、ゴールデンエールや IPA、七味唐辛子を使ったビールを「信州浪漫」の名前で出している。
+verified: 2026-12-30
+sources:
+  - url: http://www.reijin.com/brandstory/beer.php
+    fetched: 2026-12-30
+    note: 醸造を始めた年月（平成 11 年 8 月）、仕込みの水、通販へのリンク
+  - url: https://reijin.biz/?mode=f4
+    fetched: 2026-12-30
+    note: 会社の所在地（長野県諏訪市）、造っている酒
+  - url: https://reijin.biz/?mode=f3
+    fetched: 2026-12-30
+    note: 醸造を始めた年月（1999 年 8 月）、仕込みの水、上面発酵が中心であること
+  - url: https://reijin.biz/?pid=164520095
+    fetched: 2026-12-30
+    note: 仕込みの水、「諏訪浪漫」と「信州浪漫」の名前の使い分け
+beers:
+  - key: shirakaba
+    name: しらかば
+    style: ケルシュ
+    availability: 定番
+    sources:
+      - &styles {url: "https://reijin.biz/?mode=f3", fetched: 2026-12-30, note: "名前、スタイル"}
+      - &lineup {url: "https://reijin.biz/?pid=164520095", fetched: 2026-12-30, note: "名前、スタイル、定番の区分"}
+  - key: rindo
+    name: りんどう
+    style: アルトビア
+    availability: 定番
+    sources: [*styles, *lineup]
+  - key: kuroyuri
+    name: くろゆり
+    style: スタウト
+    availability: 定番
+    sources: [*styles, *lineup]
+  - key: original-ale
+    name: 信州浪漫 オリジナルエール
+    custom_style: ゴールデンエール
+    availability: 定番
+    short_description: カスケードホップを使った、アメリカンスタイルのゴールデンエール。
+    sources: [*styles, *lineup]
+  - key: wheat-ale
+    name: 信州浪漫 ウィートエール
+    style: アメリカンウィート
+    availability: 定番
+    sources: [*styles, *lineup]
+  - key: 6hop-ipa
+    name: 信州浪漫 6HOP IPA
+    style: IPA
+    abv: 6.0
+    availability: 定番
+    short_description: アメリカンホップを 6 種類使った IPA。
+    sources:
+      - *styles
+      - url: https://reijin.biz/?pid=164520095
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分
+  - key: shichimi-togarashi-beer
+    name: 信州浪漫 七味唐からしBEER
+    availability: 定番
+    short_description: 八幡屋礒五郎の七味唐辛子を使ったビール。
+    sources: [*styles, *lineup]
+  - key: yuzu-shichimi-togarashi-beer
+    name: 信州浪漫 ゆず七味唐からしBEER
+    availability: 定番
+    short_description: 八幡屋礒五郎のゆず七味を使ったビール。
+    sources: [*styles, *lineup]

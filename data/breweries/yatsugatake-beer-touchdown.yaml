@@ -1,0 +1,71 @@
+name: 八ヶ岳ビールタッチダウン
+prefecture: 山梨県
+founded_year: 1997
+website: https://www.yatsugatake-beer.com/
+instagram: https://www.instagram.com/yatsugatakebeer/
+facebook: https://www.facebook.com/yatsugatakebeer/
+official_shop: https://www.yatsugatake-beer.com/
+short_description: 1997 年に、山梨県北杜市のリゾート「萌木の村」の中にできた醸造所。ピルスナーやデュンケルなどを造る。
+description: |
+  水は、敷地にあるホテルの地下約 160m からくむ。仕込みでは、デコクションという糖化のやり方を、醸造所ができたときから続けている。
+
+  レストラン「萌木の村 ROCK」を併設し、できたてのビールを出している。
+verified: 2026-12-30
+sources:
+  - url: https://www.yatsugatake-beer.com/?mode=f15
+    fetched: 2026-12-30
+    note: 醸造所ができた年、併設のレストラン
+  - url: https://www.yatsugatake-beer.com/?mode=f14
+    fetched: 2026-12-30
+    note: 醸造所のある場所（萌木の村の敷地）、仕込みの水
+  - url: https://www.moeginomura.co.jp/establishment/yatsugatake-brewery/
+    fetched: 2026-12-30
+    note: 運営の会社の所在地（山梨県北杜市）、デコクション、併設のレストラン、通販、Facebook
+  - url: https://www.yatsugatake-beer.com/?pid=191771965
+    fetched: 2026-12-30
+    note: 公式の SNS、公式の通販であること
+beers:
+  - key: pilsner
+    name: ピルスナー
+    name_en: Pilsner
+    style: ピルスナー
+    abv: 5.5
+    ibu: 21
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=932921
+    short_description: 醸造所ができたときから造っている、麦芽 100％ のラガー。
+    sources:
+      - &set {url: "https://www.yatsugatake-beer.com/?pid=191771965", fetched: 2026-12-30, note: "名前、英語名、スタイル、度数、IBU、原材料、定番の区分、ビールごとのページ"}
+  - key: dunkel
+    name: デュンケル
+    name_en: DUNKEL
+    style: デュンケル
+    abv: 6.0
+    ibu: 26
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=932923
+    short_description: 発酵と熟成に 6 週間をかける、茶褐色のラガー。
+    sources: [*set]
+  - key: kiyosato-lager
+    name: 清里ラガー
+    name_en: KIYOSATO LAGER
+    style: ラガー
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=987706
+    short_description: 北杜市産の米とコーンスターチを使ったラガー。
+    sources:
+      - *set
+      - url: https://www.yatsugatake-beer.com/?mode=grp&gid=987706
+        fetched: 2026-12-30
+        note: 度数（商品の表は 5.0％。サイト共通の下の欄は 5.5％）、原材料、通年の醸造
+  - key: rock-weizen
+    name: ROCKヴァイツェン
+    name_en: ROCK WEIZEN
+    style: ヴァイツェン
+    abv: 5.5
+    ibu: 11
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=3011385
+    sources: [*set]

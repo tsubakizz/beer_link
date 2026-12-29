@@ -1,0 +1,96 @@
+name: 田沢湖ビール
+prefecture: 秋田県
+founded_year: 1997
+website: https://beer.warabi.or.jp/
+x: https://twitter.com/tazawakobeer
+facebook: https://www.facebook.com/tazawakobeer/
+official_shop: https://tazawakobeer.theshop.jp/
+short_description: 秋田県仙北市で、1997 年から続くブルワリー。ドイツ系の 4 種類と、ブナや桜の酵母で造る 2 種類が定番。
+description: |
+  はじめに造ったのは、アルト、ケルシュ、バイツェン、ダークラガー。翌年にピルスナーが加わった。
+
+  2022 年に事業が引き継がれ、いまは株式会社あきた芸術村が運営している。直営のボトルショップもある。
+verified: 2026-12-30
+sources:
+  - url: https://beer.warabi.or.jp/?page_id=551
+    fetched: 2026-12-30
+    note: 始まった年月（1997 年 9 月）、はじめに造ったビール、運営の会社
+  - url: https://beer.warabi.or.jp/?page_id=401
+    fetched: 2026-12-30
+    note: 連絡先の所在地（秋田県仙北市）、直営のボトルショップ、公式の SNS、オンラインショップ
+beers:
+  - key: alt
+    name: アルト
+    name_en: Alt
+    style: アルトビア
+    abv: 5.0
+    ibu: 29
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=alt
+    sources:
+      - &regular {url: "https://beer.warabi.or.jp/?product=pilsner", fetched: 2026-12-30, note: "関連商品の欄：名前、英語名、定番の区分、商品のページ"}
+      - url: https://beer.warabi.or.jp/?product=alt
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分
+  - key: pilsner
+    name: ピルスナー
+    name_en: Pilsner
+    style: ドルトムンダー・エクスポート
+    abv: 5.0
+    ibu: 22
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=pilsner
+    sources:
+      - url: https://beer.warabi.or.jp/?product=pilsner
+        fetched: 2026-12-30
+        note: 名前、スタイル（ドルトムンダー）、度数、IBU、定番の区分
+  - key: kolsch
+    name: ケルシュ
+    name_en: Kölsch
+    style: ケルシュ
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=kolsch
+    sources:
+      - *regular
+      - url: https://beer.warabi.or.jp/?product=kolsch
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分
+  - key: weizen
+    name: バイツェン
+    name_en: Weizen
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=weizen
+    sources:
+      - *regular
+      - url: https://beer.warabi.or.jp/?product=weizen
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分
+  - key: bunanomori
+    name: ブナの森
+    name_en: Bunanomori
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=bunanomori
+    short_description: 秋田県内のブナの樹液から採った酵母で造る、上面発酵のビール。
+    sources:
+      - url: https://beer.warabi.or.jp/?product=bunanomori
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、酵母、発酵の方法、定番の区分
+  - key: sakura-komachi
+    name: 桜こまち
+    name_en: Sakura Komachi
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=sakurakomachi
+    short_description: 秋田県内の桜から採った酵母を、醸造に向く酵母と掛け合わせて使う、上面発酵のビール。
+    sources:
+      - url: https://beer.warabi.or.jp/?product=sakurakomachi
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、酵母、発酵の方法、定番の区分

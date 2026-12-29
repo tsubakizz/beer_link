@@ -1,0 +1,75 @@
+name: 那須高原ビール
+prefecture: 栃木県
+founded_year: 1996
+website: https://www.nasukohgenbeer.co.jp/
+instagram: https://www.instagram.com/nasukohgen_beer_official/
+official_shop: https://nasukohgenbeer.ocnk.net/
+short_description: 栃木県那須町のブルワリー。スコティッシュエールやヴァイツェンのほか、中期熟成の「愛の花」を造る。
+verified: 2026-12-30
+sources:
+  - url: https://www.nasukohgenbeer.co.jp/about.html
+    fetched: 2026-12-30
+    note: オープンの年（1996 年の秋）、会社の所在地（栃木県那須町）、公式の SNS、オンラインショップ
+  - url: https://nasukohgenbeer.ocnk.net/info
+    fetched: 2026-12-30
+    note: オンラインショップの販売主、会社の所在地
+  - url: https://nasukohgenbeer.ocnk.net/product/41
+    fetched: 2026-12-30
+    note: 「愛の花」の熟成
+beers:
+  - key: weizen
+    name: ヴァイツェン
+    name_en: Weizen
+    style: ヴァイツェン
+    abv: 5.0
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/3
+    sources:
+      - &list {url: "https://nasukohgenbeer.ocnk.net/product-list/3", fetched: 2026-12-30, note: "名前、度数、商品のページ"}
+      - &item {url: "https://www.nasukohgenbeer.co.jp/item.html", fetched: 2026-12-30, note: "名前、英語名、定番の区分"}
+  - key: scottish-ale
+    name: スコティッシュエール
+    name_en: Scottish Ale
+    custom_style: スコティッシュエール
+    abv: 5.0
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/4
+    sources: [*list, *item]
+  - key: stout
+    name: スタウト
+    name_en: Stout
+    style: スタウト
+    abv: 6.0
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/5
+    sources: [*list, *item]
+  - key: english-ale
+    name: イングリッシュエール
+    name_en: English Ale
+    custom_style: イングリッシュエール
+    abv: 5.0
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/6
+    sources: [*list, *item]
+  - key: ai
+    name: 愛
+    name_kana: あい
+    name_en: Ai
+    abv: 5.0
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/2
+    sources:
+      - url: https://nasukohgenbeer.ocnk.net/product-list/3
+        fetched: 2026-12-30
+        note: 名前、読み、度数、商品のページ
+      - *item
+  - key: ai-no-hana
+    name: 愛の花
+    name_en: Ai no hana
+    availability: 定番
+    official_url: https://nasukohgenbeer.ocnk.net/product/41
+    sources:
+      - url: https://nasukohgenbeer.ocnk.net/product/41
+        fetched: 2026-12-30
+        note: 名前
+      - *item

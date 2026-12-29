@@ -1,0 +1,94 @@
+name: 柏 こまいぬブルワリー
+name_en: KASHIWA KOMAINU BREWERY
+prefecture: 千葉県
+founded_year: 2017
+website: https://kashiwa.beer/
+instagram: https://www.instagram.com/komainu_bt/
+official_shop: https://store.kashiwa.beer/
+short_description: 千葉県柏市の、家族で営む小さな醸造所。自前の畑でホップや麦を育て、収穫の一部を仕込みに使う。
+description: |
+  休校で余ったパンや、台風のあと出荷できなくなった梨を使って、ビールを造ったこともある。
+
+  タップルームは、2026 年 3 月に新しくなり、「B&T Plus」の名前が付いた。
+verified: 2026-12-30
+sources:
+  - url: https://kashiwa.beer/
+    fetched: 2026-12-30
+    note: 英語名、「Since 2017」の表記、連絡先の所在地（柏市）、公式の SNS、通販
+  - url: https://kashiwa.beer/corporate-activities/
+    fetched: 2026-12-30
+    note: 家族での経営、自前の畑、パンと梨のビール、タップルーム
+beers:
+  - key: komainu
+    name: こまいぬ
+    custom_style: ゴールデンエール
+    abv: 5.0
+    ibu: 19
+    availability: 定番
+    official_url: https://kashiwa.beer/komainu/
+    sources:
+      - &list {url: "https://kashiwa.beer/beer-list/", fetched: 2026-12-30, note: "名前、スタイル、定番の区分、商品のページ"}
+      - &store {url: "https://store.kashiwa.beer/", fetched: 2026-12-30, note: "度数、IBU"}
+  - key: kashiwani-ale
+    name: カシワニエール
+    style: ペールエール
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://kashiwa.beer/kashiwani/
+    sources: [*list, *store]
+  - key: kashiwa-taiyo
+    name: 柏太陽
+    style: ヘイジーIPA
+    abv: 6.5
+    ibu: 24
+    availability: 定番
+    official_url: https://kashiwa.beer/kashiwataiyou/
+    sources: [*list, *store]
+  - key: hajime
+    name: はじめ
+    style: IPA
+    abv: 6.5
+    ibu: 62
+    availability: 定番
+    official_url: https://kashiwa.beer/hajime/
+    sources: [*list, *store]
+  - key: tega-black
+    name: 手賀・黒
+    style: ポーター
+    abv: 5.0
+    ibu: 26
+    availability: 定番
+    official_url: https://kashiwa.beer/tega-black/
+    sources: [*list, *store]
+  - key: tega-white
+    name: 手賀 [白]
+    name_en: TEGA WHITE
+    availability: 定番
+    official_url: https://kashiwa.beer/tega-white/
+    sources:
+      - *list
+      - url: https://kashiwa.beer/tega-white/
+        fetched: 2026-12-30
+        note: 名前、英語名
+  - key: masakado-beer
+    name: 將門麦酒
+    name_en: masakado beer
+    custom_style: BELGIAN DARK
+    abv: 7.5
+    ibu: 24
+    availability: 定番
+    official_url: https://kashiwa.beer/masakadobeer/
+    sources:
+      - *list
+      - url: https://kashiwa.beer/masakadobeer/
+        fetched: 2026-12-30
+        note: 名前、英語名、スタイル、度数、IBU
+  - key: homura
+    name: ほむら
+    style: バーレイワイン
+    abv: 10.0
+    ibu: 44
+    availability: 定番
+    official_url: https://kashiwa.beer/homura/
+    sources: [*list, *store]
