@@ -30,7 +30,7 @@ beers:
   - key: hana-brown-ale
     name: BeerOh 花
     name_kana: びあおうはな
-    custom_style: ブラウンエール
+    style: ブラウンエール
     abv: 5.0
     official_url: https://kuju-beer-oh.com/product-brown-ale/
     sources:

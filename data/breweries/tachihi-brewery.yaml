@@ -20,7 +20,7 @@ beers:
   - key: pale-ale
     name: 立飛ペールエール
     name_en: Tachihi PALE ALE
-    custom_style: ペールエール（ヘイジー）
+    style: ヘイジーペールエール
     abv: 5.5
     availability: 定番
     official_url: https://www.tachihibrewery.com/view/item/000000000039

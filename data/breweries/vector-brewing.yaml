@@ -17,7 +17,7 @@ sources:
 beers:
   - key: neko-punch
     name: ねこぱんち
-    custom_style: WheatPaleAle
+    style: ペールエール
     abv: 5.0
     availability: 定番
     official_url: https://vectorbrewing.co.jp/nekopunch

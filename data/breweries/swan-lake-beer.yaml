@@ -13,7 +13,7 @@ sources:
 beers:
   - key: golden-swan-lake-ale
     name: ゴールデンスワンレイクエール
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 5.0
     ibu: 25
     sources: [*beer]
@@ -31,7 +31,7 @@ beers:
     sources: [*beer]
   - key: porter
     name: ポーター
-    custom_style: ロブストポーター
+    style: アメリカンポーター
     abv: 6.0
     ibu: 30
     sources: [*beer]

@@ -31,7 +31,7 @@ beers:
   - key: golden-ale
     name: ゴールデンエール
     name_en: Golden Ale
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     availability: 定番
     sources:
       - &products

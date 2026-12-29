@@ -1,0 +1,47 @@
+name: オーストラリアン・ペールエール
+register:
+  short_description: 酵母の果実香が個性の伝統的なものと、オーストラリア産ホップを効かせた現代的なものがある、豪州のペールエール。
+  origin: オーストラリア
+  history: 醸造の専門誌 Brew Your Own によると、19 世紀の後半に、イギリスから輸入される瓶詰めのペールエールに対抗して、オーストラリアでも淡色のエールが造られました。オーストラリアでは歴史的に、ペールエールとスパークリングエールの名前が、入れ替えて使われてきました。伝統的な造り手として残ったのは、アデレードの Coopers だけです。その後、専門誌 All About Beer の 2016 年の記事では、オーストラリア産の新しいホップを使ったものが、現代の姿として語られています。
+  bitterness: 2
+  sweetness: 2
+  body: 3
+  aroma: 3
+  sourness: 1
+summary: オーストラリアン・ペールエールとは、オーストラリアで育った淡色のエールです。専門誌 All About Beer は、酵母の果実のような香りを持つ Coopers の流れと、オーストラリア産ホップを使うアメリカ風の流れの、2 つの考え方があると紹介しています。
+aroma: どちらの流れかで、香りの主役が変わります。All About Beer によると、Coopers の流れのものは、パンのような香りと、酵母からくる果実のような香りが特徴です。現代的なものの主役は、オーストラリアの新しい品種のホップです。オーストラリアの審査会（AIBA）の審査委員長は、同じ記事で、トロピカルフルーツやメロン、核果（桃など）を思わせる風味を挙げています。
+taste: 伝統的なものは、しっかりした苦味と、長く続くドライな後味が特徴です。Brew Your Own によると、麦芽の甘みは、飲みはじめに短く感じられる程度です。酵母からくる果実のような風味は、洋梨やりんごに似たものが典型的だとしています。
+ingredients: 伝統的なものには、Pride of Ringwood というオーストラリアのホップを使います。Brew Your Own によると、その個性は、胡椒やハーブ、ときには木にたとえられます。All About Beer によると、この品種は、オーストラリアの造り手のあいだで人気が落ちてきました。現代的なものでは Galaxy が知られ、Stone & Wood の Pacific Ale がその代表例です。同誌の 2016 年の記事によると、一時はこのスタイルの目印に近い存在でしたが、オーストラリアの審査会（AIBA）の基準はその後、1 つの品種やトロピカルフルーツの風味に縛られない形に見直されました。
+differences:
+  - style: ペールエール
+    text: このサイトの「ペールエール」は、アメリカン・ペールエールのものです。All About Beer で、オーストラリアのビールのガイド本の著者は、現代のオーストラリアン・ペールエールを、アメリカ風のペールエールをオーストラリアのホップで造ったものと説明しています。
+  - style: イングリッシュ・ペールエール
+    text: BJCP によると、伝統的な流れにあたる Australian Sparkling Ale は、一見するとイングリッシュ・ペールエールに似ています。ただし、炭酸がずっと強く、カラメルの風味は控えめです。
+examples:
+  - name: Coopers Original Pale Ale
+  - name: Coopers Sparkling Ale
+  - name: Nail Ale
+  - name: Stone & Wood Pacific Ale
+faqs:
+  - q: オーストラリアン・ペールエールの度数と苦味は、どのくらいですか？
+    a: BJCP 2021 に、オーストラリアン・ペールエールという名前の項目はなく、2 つの流れに共通の目安は示せません。伝統的なものでは、Brew Your Own によると、Coopers の度数は Original Pale Ale が 4.5%、Sparkling Ale が 5.8% です。BJCP 2021 の Australian Sparkling Ale の目安は、度数が 4.5〜6%、苦味の単位（IBU）が 20〜35 です。
+  - q: BJCP の「Australian Sparkling Ale」と同じものですか？
+    a: 重なりますが、同じとは言い切れません。Brew Your Own の記事は、Coopers の 4.5% のペールエールも、Australian Sparkling Ale のスタイルに当てはまるとしています。一方、BJCP のこの項目で特徴とされるのは、Pride of Ringwood のホップです。新しい品種のホップを効かせた現代的なものは、この説明には収まりません。
+  - q: 「パシフィックエール」とは、違うビールですか？
+    a: Pacific Ale は、Stone & Wood のビールの名前です。All About Beer は、Galaxy を使う現代的なオーストラリアン・ペールエールの例に挙げています。濁った見た目を除けば、Coopers の流れのものとは、あまり似ていないとしています。
+  - q: 決まったスタイルとして、認められているのですか？
+    a: 見方は分かれています。All About Beer によると、オーストラリアのビールの審査会（AIBA）では、2002 年に独立した部門ができました。それでも、2016 年の記事は、何をオーストラリアン・ペールエールとするかの合意は、まだ遠いとしています。
+verified: 2026-12-30
+sources:
+  - url: https://allaboutbeer.com/australian-pale-ales/
+    fetched: 2026-12-30
+    note: 専門誌の 2016 年の記事。2 つの考え方、酵母とホップの特徴、Pacific Ale との関係、審査会の部門、銘柄
+  - url: https://byo.com/articles/australian-pale-ale/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。名前の使われ方、味の流れ、Pride of Ringwood の特徴、Coopers の 2 つのビールの度数
+  - url: https://byo.com/articles/style-profile-layout-3/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。輸入のペールエールに対抗して造られたこと、果実のような風味、Coopers のペールエールの扱い
+  - url: https://www.bjcp.org/style/2021/12/12B/australian-sparkling-ale/
+    fetched: 2026-12-30
+    note: Australian Sparkling Ale の数値の幅と特徴、イングリッシュ・ペールエールとの比較

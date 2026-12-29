@@ -32,7 +32,7 @@ beers:
     sources: [&cans {url: "https://hinobrewing.official.ec/items/145841888", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分、原料と造り方"}]
   - key: bakalager
     name: バカラガー
-    custom_style: Czech Style Lager
+    style: ラガー
     abv: 5.0
     ibu: 30
     availability: 定番
@@ -47,7 +47,7 @@ beers:
     sources: [*cans]
   - key: kudari-stout
     name: クダリスタウト
-    custom_style: Coffee Stout
+    style: スタウト
     abv: 5.5
     ibu: 28
     availability: 定番
@@ -65,7 +65,7 @@ beers:
       - &all {url: "https://hinobrewing.official.ec/items/all", fetched: 2026-12-30, note: "スタイル"}
   - key: sour-barley-wine
     name: サワーバーレーワイン
-    custom_style: Sour Barley Wine
+    style: バーレイワイン
     abv: 9.0
     ibu: 56
     availability: 定番

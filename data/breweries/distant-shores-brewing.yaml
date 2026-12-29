@@ -65,7 +65,7 @@ beers:
       - *shop
   - key: barn-cat
     name: Barn Cat
-    custom_style: Brown Ale
+    style: アメリカン・ブラウンエール
     official_url: https://www.dsbtokyo.shop/product-page/barn-cat-brown-ale-330ml-x6
     sources:
       - url: https://www.dsbtokyo.shop/product-page/barn-cat-brown-ale-330ml-x6

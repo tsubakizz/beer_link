@@ -39,7 +39,7 @@ beers:
     sources: [*beers, *shop]
   - key: india-pale-ale
     name: インディア・ペールエール
-    custom_style: イングリッシュスタイル・インディア・ペールエール
+    style: イングリッシュIPA
     abv: 8.0
     sources: [*beers]
   - key: stout

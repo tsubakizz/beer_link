@@ -17,7 +17,7 @@ sources:
 beers:
   - key: west-coast-session-ipa
     name: 六甲ビール WEST COAST SESSION IPA
-    custom_style: WEST COAST SESSION IPA
+    style: セッションIPA
     abv: 4.5
     availability: 定番
     sources:
@@ -25,7 +25,7 @@ beers:
       - &regular {url: "https://www.rokko-beer.com/company", fetched: 2026-12-29, note: "「レギュラー缶商品の3種類(セゾン・WEST・HAZY)」の記述"}
   - key: hazy-session-ipa
     name: HAZY SESSION IPA
-    custom_style: HAZY SESSION IPA
+    style: セッションIPA
     abv: 4.5
     availability: 定番
     official_url: https://www.rokko-beer.com/hazy
@@ -46,7 +46,7 @@ beers:
     sources: [*lineup]
   - key: brown-ale
     name: BROWN ALE
-    custom_style: ブラウンエール
+    style: ブラウンエール
     abv: 5.0
     official_url: https://www.rokko-beer.com/brown
     short_description: 原料にコーヒーを使ったブラウンエール。

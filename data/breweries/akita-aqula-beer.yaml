@@ -64,7 +64,7 @@ beers:
       - *regular
   - key: akitakomachi-ipl
     name: あきたこまちIPL
-    custom_style: インディアペールラガー
+    style: インディア・ペールラガー
     abv: 5.5
     ibu: 48
     availability: 定番
@@ -109,7 +109,7 @@ beers:
       - *regular
   - key: akita-ginjo-beer
     name: あきた吟醸ビール
-    custom_style: "酒イーストビール(ベース：ヴァイツェン)"
+    style: ヴァイツェン
     abv: 5.0
     ibu: 13
     availability: 定番

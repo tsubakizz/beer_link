@@ -67,7 +67,7 @@ beers:
         note: 名前、スタイル（「DDH-IPA」）、度数、ホップ、売り方
   - key: suruga-no-shizuku
     name: SURUGA NO SHIZUKU
-    custom_style: Fruited Ale
+    style: フルーツビール
     abv: 4.5
     official_url: https://horsehead.base.shop/items/118963169
     short_description: 静岡産の柑橘、スルガエレガントの果汁と果皮を使ったエール。

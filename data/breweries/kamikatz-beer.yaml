@@ -32,7 +32,7 @@ beers:
       - &shop {url: "https://shop.kamikatz.jp/", fetched: 2026-12-29, note: "「カミカツビールの定番」の一覧。名前、スタイル、定番の区分"}
   - key: pale-ale
     name: カミカツペールエール
-    custom_style: イングリッシュペールエール
+    style: イングリッシュ・ペールエール
     availability: 定番
     official_url: https://shop.kamikatz.jp/products/100201
     sources: [*shop]

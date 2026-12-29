@@ -72,7 +72,7 @@ beers:
         note: 名前、スタイル（名前にあるもの）、度数、原材料、造り方、香りと味の説明、合う料理
   - key: extra-pale-ale-552
     name: エクストラペールエール552
-    custom_style: エクストラペールエール
+    style: ペールエール
     abv: 5.5
     official_url: https://shop.iwami-bakushu.com/?pid=182371260
     short_description: 江津市産の甘夏の皮を加えて造る。麦芽はイギリス製。
@@ -106,7 +106,7 @@ beers:
         note: 名前、スタイル（名前にあるもの）、度数、原材料、香りと味の説明、飲み方
   - key: dry-stout-960
     name: ドライスタウト960
-    custom_style: ドライスタウト
+    style: アイリッシュスタウト
     abv: 4.5
     official_url: https://shop.iwami-bakushu.com/?pid=182371277
     short_description: ローストした麦芽と、低い温度で淹れたコーヒーを使う。
@@ -124,7 +124,7 @@ beers:
         note: 名前、スタイル（名前にあるもの）、度数、原材料、造り方、香りと味の説明、飲み方
   - key: sour-ipa-l52
     name: サワーIPA L52
-    custom_style: サワーIPA
+    style: サワーIPA
     abv: 6.0
     official_url: https://shop.iwami-bakushu.com/?pid=166972551
     short_description: 江津市の和紙作りに使うトロロアオイの、花から採った酵母で造る。

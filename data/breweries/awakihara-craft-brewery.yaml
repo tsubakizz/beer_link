@@ -18,6 +18,7 @@ sources:
 beers:
   - key: midas-touch
     name: Midas Touch
+    style: フルーツビール
     availability: 定番
     official_url: https://www.awakihara.jp/2024/07/26/midas-touch/
     short_description: 宮崎県産のライチを使ったビール。
@@ -31,11 +32,13 @@ beers:
         note: 名前、使っている原料、定番の区分（Midas Touch）、商品のページ
   - key: fantastic-voyage
     name: Fantastic Voyage
+    style: フルーツビール
     official_url: https://www.awakihara.jp/2024/08/05/fantastic-voyage/
     short_description: へべすの果汁と皮を使ったビール。
     sources: [*products]
   - key: my-sharona
     name: My Sharona
+    style: フルーツビール
     official_url: https://www.awakihara.jp/2024/08/27/my-sharona/
     short_description: ピンクグアバを使ったビール。
     sources: [*products]
@@ -46,11 +49,13 @@ beers:
     sources: [*products]
   - key: cinnamon-girl
     name: Cinnamon Girl
+    style: スパイス・ハーブビール
     official_url: https://www.awakihara.jp/2024/08/21/cinnamon-girl/
     short_description: シナモンを使ったビール。
     sources: [*products]
   - key: iwai-medeta
     name: 祝目出度
+    style: フルーツビール
     official_url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
     short_description: 宮崎県産の柚子を、果汁と皮の両方で使ったビール。
     sources:

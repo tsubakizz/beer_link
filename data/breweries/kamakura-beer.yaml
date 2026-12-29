@@ -70,7 +70,7 @@ beers:
       - *company
   - key: flower
     name: 鎌倉ビール 花
-    custom_style: ブラウンエール
+    style: ブラウンエール
     abv: 5.0
     official_url: https://www.kamakura-beer.co.jp/product/flower/
     short_description: 1999 年に「星」と同時に発売した、深い褐色のブラウンエール。
@@ -89,7 +89,7 @@ beers:
       - *company
   - key: hayama
     name: 葉山ビール
-    custom_style: オーストラリアンペールエール
+    style: オーストラリアン・ペールエール
     abv: 5.5
     official_url: https://www.kamakura-beer.co.jp/product/hayama/
     short_description: 2003 年に発売した、オーストラリアンペールエール。

@@ -37,7 +37,7 @@ beers:
   - key: golden-ale
     name: ゴールデンエール
     name_en: Golden Ale
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 5.0
     ibu: 20
     availability: 定番

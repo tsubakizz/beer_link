@@ -24,7 +24,7 @@ beers:
   - key: hopping-shachi
     name: HOPPING SHACHI
     name_kana: ほっぴんぐしゃち
-    custom_style: American-Style Pilsner
+    style: ピルスナー
     abv: 5.5
     availability: 定番
     official_url: https://craftbeer.nagoya/gallery/%e3%83%9b%e3%83%83%e3%83%94%e3%83%b3%e3%82%b0-%e3%82%b7%e3%83%a3%e3%83%81/
@@ -51,7 +51,7 @@ beers:
   - key: yellow-sky-pale-ale
     name: イエロースカイペールエール
     name_en: Yellow Sky Pale Ale
-    custom_style: Fruits American Pale Ale
+    style: ペールエール
     abv: 5.5
     ibu: 19
     availability: 定番

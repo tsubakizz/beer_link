@@ -1,0 +1,50 @@
+name: トリプルIPA
+register:
+  short_description: ダブルIPAよりも、さらにホップと度数を強めたIPA。度数が 10% を超える銘柄もあり、甘味を感じるものもよくある。
+  history: よく知られた銘柄に、アメリカの醸造所 Russian River の「Pliny the Younger」があります。2005 年に、冬の時期に多いバーレイワインとは違うものを出そうと、初めて造られました。専門誌 Brew Your Own によると、はじめの度数は 11% で、のちに 10.25% に下げられています。専門誌 All About Beer によると、2010 年の発売では、用意した分が 8 時間以内に売り切れました。その前の年に、2 つの評価サイトで満点を取っていました。
+  bitterness: 5
+  sweetness: 3
+  body: 4
+  aroma: 5
+  sourness: 1
+summary: トリプルIPAとは、ダブルIPAよりも、さらにホップを効かせ、度数を高めたビールです。BJCP のスタイルの一覧に項目はなく、ダブルIPAとの間に、はっきりした線引きもありません。
+appearance: 見た目は、銘柄によってさまざまです。アメリカのビール情報サイト New School Beer が飲み比べた中には、澄んだものも、濁ったものもあります。
+aroma: ホップが強く香ります。New School Beer が取り上げた銘柄では、柑橘やトロピカルフルーツのような香りが目立ちます。桃を思わせるものもあります。
+taste: ホップの風味と苦味に、アルコールの強さが重なります。New School Beer が取り上げた銘柄には、苦味がとても強いものも、比較的穏やかなものもあります。同サイトによると、高い度数が甘味につながることがあり、甘さを感じるものもよくあります。ただし、みな甘いわけではありません。同じ記事には、後味がドライなものも出てきます。Pliny the Younger も、専門誌 Brew Your Own は、度数のわりにドライで、釣り合いがよく飲みやすいとしています。
+mouthfeel: New School Beer は、なめらかで甘い感触のものがよくあるとしています。飲みごたえのしっかりしたものがある一方で、度数のわりに軽く感じられるものもあります。
+ingredients: ホップを大量に使います。Brew Your Own によると、Pliny the Younger は、ダブルIPAの Pliny the Elder と似たホップを使い、その量を 1.5〜2 倍に増やしたものです。度数の高いビールを甘くしすぎずに仕上げることが、造るうえでの課題だったといいます。反対に、甘味を残す造り手もいます。アメリカの Sapwood Cellars は、セッションIPAからトリプルIPAまで、糖分を多めに残して仕上げています。造り手は、それだけ甘味が残ると、思うよりも強い苦味を付けられると説明しています。
+differences:
+  - style: ダブルIPA
+    text: New School Beer によると、2 つの間にはっきりした境目はなく、トリプルIPAは「ダブルIPAを上回るもの」と受け取れる、という程度です。BJCP が示すダブルIPAの度数は、7.5〜10% です。
+examples:
+  - name: Russian River Pliny the Younger
+  - name: Reuben's Brews Gobsmacked!
+  - name: Ex Novo Triple Down Economics
+  - name: El Segundo Power Plant
+faqs:
+  - q: トリプルIPAの度数と苦味は、どのくらいですか？
+    a: 決まった幅はありません。New School Beer は、記事の中での目安として、9% を超えるものをトリプルIPAとして扱いました。取り上げた銘柄は 10〜11% 前後のものが多く、15% のものもあります。苦味の単位（IBU）が書かれているものは、80 から 100 以上です。
+  - q: 決まったスタイルとして、認められているのですか？
+    a: BJCP 2021 のスタイルの一覧に、トリプルIPAの名前はありません。一方、New School Beer は 2021 年の記事で、アメリカでの広がりを見ると、スタイルとして認めてもよい時期かもしれないと書いています。
+  - q: いつごろ飲めますか？
+    a: アメリカでは、冬の終わりに出回ることが多いようです。New School Beer は、毎年 2 月から 3 月を、非公式の「トリプルIPAの季節」と呼んでいます。Pliny the Younger も、発売は年に 1 度だけです。
+verified: 2026-12-30
+sources:
+  - url: https://newschoolbeer.com/home/2021/3/triple-iiipa-season
+    fetched: 2026-12-30
+    note: ビール情報サイトの記事。ダブルIPAとの境目、度数の目安、甘味と口あたり、出回る時期、銘柄ごとの見た目・香り・味・数値
+  - url: https://byo.com/articles/brewing-with-russian-river/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。Pliny the Younger の始まり、度数、ホップの量、後味
+  - url: https://allaboutbeer.com/pliny-younger-birth-cult-pours/
+    fetched: 2026-12-30
+    note: Pliny the Younger が 2005 年に始まったトリプルIPAであること、評価サイトの満点、2010 年の売れ方
+  - url: https://byo.com/articles/the-evolution-of-ipa/
+    fetched: 2026-12-30
+    note: Sapwood Cellars の造り手の説明。残る甘味と苦味の関係
+  - url: https://www.bjcp.org/style/2021/22/22A/double-ipa/
+    fetched: 2026-12-30
+    note: ダブルIPAの度数の幅
+  - url: https://www.bjcp.org/beer-styles/beer-style-guidelines/
+    fetched: 2026-12-30
+    note: BJCP 2021 のスタイルの一覧に、トリプルIPAの名前がないこと

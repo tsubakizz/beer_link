@@ -24,7 +24,7 @@ sources:
 beers:
   - key: tarozaemon
     name: 太郎左衛門
-    custom_style: ベストビター/イングリッシュペールエール
+    style: イングリッシュ・ペールエール
     abv: 5.0
     ibu: 25
     availability: 定番
@@ -48,7 +48,7 @@ beers:
         note: 名前、スタイル、度数、IBU、定番になった年、ホップ
   - key: yoritomo
     name: 頼朝
-    custom_style: ブラウンポーター
+    style: イングリッシュ・ポーター
     abv: 5.0
     ibu: 25
     official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e9%a0%bc%e6%9c%9d/
@@ -70,7 +70,7 @@ beers:
         note: 名前、スタイル、度数、IBU、原料
   - key: osakeman-ipa
     name: お酒マンIPA
-    custom_style: Belgian IPA
+    style: ベルジャンIPA
     abv: 6.5
     ibu: 40
     official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e3%81%8a%e9%85%92%e3%83%9e%e3%83%b3ipa/

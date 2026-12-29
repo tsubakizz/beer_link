@@ -39,7 +39,7 @@ beers:
   - key: brown-ale
     name: ブラウンエール
     name_en: BROWN ALE
-    custom_style: アメリカンスタイル・ブラウンエール
+    style: アメリカン・ブラウンエール
     abv: 5.0
     ibu: 21
     availability: 定番
@@ -81,7 +81,7 @@ beers:
   - key: coriander-black
     name: コリアンダーブラック
     name_en: CORIANDER BLACK
-    custom_style: ハーブ・スパイスエール
+    style: スパイス・ハーブビール
     abv: 5.5
     ibu: 14
     availability: 定番

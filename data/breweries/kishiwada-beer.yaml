@@ -36,7 +36,7 @@ beers:
   - key: kurogane
     name: 黒鐵
     name_en: Kurogane
-    custom_style: ブラウンポーター
+    style: イングリッシュ・ポーター
     abv: 5.0
     short_description: ローストモルトとカラメルモルトを使ったポーター。
     sources: [*tastes]

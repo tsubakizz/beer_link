@@ -24,7 +24,7 @@ beers:
   - key: miura-golden-ale
     name: ミウラ ゴールデンエール
     name_en: MIURA GOLDEN ALE
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 4.5
     ibu: 20
     availability: 定番
@@ -32,6 +32,7 @@ beers:
   - key: miura-coast-ipa
     name: ミウラコーストIPA
     name_en: MIURA COAST IPA
+    style: IPA
     abv: 6.0
     ibu: 44
     availability: 定番

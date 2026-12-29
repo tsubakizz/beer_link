@@ -15,7 +15,7 @@ sources:
 beers:
   - key: golden-ale
     name: GOLDEN ALE
-    custom_style: GOLDEN ALE
+    style: ゴールデンエール
     abv: 5.0
     ibu: 25
     availability: 定番
@@ -47,7 +47,7 @@ beers:
     sources: [*catalog]
   - key: berry-shake-ipa
     name: BERRY SHAKE IPA
-    custom_style: フルーツIPA
+    style: IPA
     abv: 6.5
     ibu: 35
     availability: 定番

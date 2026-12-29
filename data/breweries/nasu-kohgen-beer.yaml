@@ -30,7 +30,7 @@ beers:
   - key: scottish-ale
     name: スコティッシュエール
     name_en: Scottish Ale
-    custom_style: スコティッシュエール
+    style: スコティッシュエール
     abv: 5.0
     availability: 定番
     official_url: https://nasukohgenbeer.ocnk.net/product/4

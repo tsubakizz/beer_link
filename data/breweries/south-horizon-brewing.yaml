@@ -25,13 +25,13 @@ beers:
     sources: [*top]
   - key: fun-guy-fungi
     name: Fun guy Fungi
-    custom_style: Fungi Farmhouse Ale
+    style: セゾン
     availability: 定番
     official_url: https://south-horizon.jp/products/fun-guy-fungi
     sources: [*top]
   - key: junos-pandemic
     name: Junos Pandemic
-    custom_style: YUZU GOSE
+    style: ゴーゼ
     availability: 定番
     official_url: https://south-horizon.jp/products/junos-pandemic
     sources: [*top]
@@ -43,7 +43,7 @@ beers:
     sources: [*top]
   - key: blank-log-book
     name: Blank Log Book
-    custom_style: IMPERIAL MILK STOUT
+    style: ミルクスタウト
     availability: 定番
     official_url: https://south-horizon.jp/products/blank-log-book
     sources: [*top]

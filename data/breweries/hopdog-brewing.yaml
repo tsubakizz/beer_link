@@ -44,7 +44,7 @@ beers:
       - *regular
   - key: akitakomachi-golden-ale
     name: あきたこまち ゴールデンエール
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 5.0
     availability: 定番
     official_url: https://shop.hopdogbrewing.jp/items/118101756

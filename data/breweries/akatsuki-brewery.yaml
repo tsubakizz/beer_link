@@ -48,7 +48,7 @@ beers:
         note: ドラゴンアイの名前の由来
   - key: dragon-eye-magma
     name: "ドラゴンアイ[マグマ]"
-    custom_style: IPL（インディア・ペール・ラガー）
+    style: インディア・ペールラガー
     abv: 5.5
     availability: 定番
     official_url: https://akatsuki-brewery.com/shopdetail/000000000002/
@@ -69,7 +69,7 @@ beers:
       - *top
   - key: dragon-eye-sun
     name: "ドラゴンアイ[サン]"
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 4.5
     availability: 定番
     official_url: https://akatsuki-brewery.com/shopdetail/000000000003/

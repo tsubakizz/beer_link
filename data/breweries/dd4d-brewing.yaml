@@ -42,7 +42,7 @@ beers:
   - key: don-jalapeno
     name: Don Jalapeño
     name_kana: どんはらぺーにょ
-    custom_style: Jalapeño IPA
+    style: ウエストコーストIPA
     abv: 6.0
     ibu: 50
     availability: 定番

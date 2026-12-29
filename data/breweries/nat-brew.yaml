@@ -52,7 +52,7 @@ beers:
     sources: [*collection]
   - key: kusa-kusa-no-kusa
     name: Kusa Kusa no KUSA
-    custom_style: Triple IPA
+    style: トリプルIPA
     abv: 10.0
     ibu: 100
     sources: [*collection]

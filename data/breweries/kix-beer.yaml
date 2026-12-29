@@ -36,10 +36,12 @@ beers:
     sources: [*beer, *news]
   - key: hassaku-ale
     name: はっさくのエール
+    style: フルーツビール
     sources: [*beer]
   - key: momo-ale
     name: 桃のエール
     name_kana: もものえーる
     name_en: PEACH ALE
+    style: フルーツビール
     short_description: 桃が原料の 1 割を占めるエール。
     sources: [*beer, *news]

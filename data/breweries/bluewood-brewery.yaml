@@ -31,7 +31,7 @@ beers:
     sources: [&top {url: "https://www.bluewood.beer/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分、原料"}]
   - key: arida-mikan-ale
     name: 有田みかんエール
-    custom_style: フルーツエール
+    style: フルーツビール
     abv: 4.5
     ibu: 20
     availability: 定番
@@ -47,7 +47,7 @@ beers:
     sources: [*top]
   - key: arida-sansho-ale
     name: 有田山椒エール
-    custom_style: スパイスエール
+    style: スパイス・ハーブビール
     abv: 5.0
     ibu: 18
     availability: 定番

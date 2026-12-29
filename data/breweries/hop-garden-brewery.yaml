@@ -41,7 +41,7 @@ beers:
   - key: abukuma-green
     name: Abukuma GREEN
     name_kana: あぶくまぐりーん
-    custom_style: Fresh Hop IPA
+    style: IPA
     abv: 6.0
     availability: 定番
     short_description: 田村市で採れたホップだけを使った IPA。
@@ -49,7 +49,7 @@ beers:
   - key: abukuma-red
     name: Abukuma RED
     name_kana: あぶくまれっど
-    custom_style: Red Rye IPA
+    style: ライIPA
     abv: 7.0
     ibu: 67
     availability: 定番
@@ -66,14 +66,14 @@ beers:
   - key: abukuma-gold
     name: Abukuma GOLD
     name_kana: あぶくまごーるど
-    custom_style: Session Hazy Pale Ale
+    style: ヘイジーペールエール
     abv: 5.0
     ibu: 25
     availability: 定番
     sources: [*products]
   - key: abukuma-crystal
     name: Abukuma CRYSTAL
-    custom_style: India Pale Lager
+    style: インディア・ペールラガー
     abv: 5.5
     ibu: 57
     availability: 定番

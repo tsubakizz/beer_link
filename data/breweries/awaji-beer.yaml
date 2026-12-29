@@ -36,7 +36,7 @@ beers:
     sources: [*products]
   - key: shima-lemon
     name: 淡路ビール 島レモン
-    custom_style: フレーバービール
+    style: ヴァイツェン
     short_description: ヴァイツェンをもとにしたビール。2016 年 8 月に発売した。
     sources:
       - url: https://awajibrewery.com/

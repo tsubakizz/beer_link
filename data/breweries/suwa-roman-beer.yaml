@@ -42,7 +42,7 @@ beers:
     sources: [*styles, *lineup]
   - key: original-ale
     name: 信州浪漫 オリジナルエール
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     availability: 定番
     short_description: カスケードホップを使った、アメリカンスタイルのゴールデンエール。
     sources: [*styles, *lineup]
@@ -64,11 +64,13 @@ beers:
         note: 名前、スタイル、度数、定番の区分
   - key: shichimi-togarashi-beer
     name: 信州浪漫 七味唐からしBEER
+    style: スパイス・ハーブビール
     availability: 定番
     short_description: 八幡屋礒五郎の七味唐辛子を使ったビール。
     sources: [*styles, *lineup]
   - key: yuzu-shichimi-togarashi-beer
     name: 信州浪漫 ゆず七味唐からしBEER
+    style: スパイス・ハーブビール
     availability: 定番
     short_description: 八幡屋礒五郎のゆず七味を使ったビール。
     sources: [*styles, *lineup]

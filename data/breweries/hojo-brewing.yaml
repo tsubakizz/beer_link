@@ -38,14 +38,14 @@ beers:
   - key: laurel-saison
     name: LAUREL Saison
     name_kana: ろーりえせぞん
-    custom_style: スペシャルティ セゾン
+    style: セゾン
     abv: 5.5
     short_description: Saison をもとに造る、ローリエ入りのビール。
     sources: [*taproom]
   - key: dry-hopped-citrus-sour-saison
     name: Dry Hopped Citrus Sour Saison
     name_kana: どらいほっぷどしとらすさわーせぞん
-    custom_style: スペシャルティ セゾン
+    style: セゾン
     abv: 5.5
     short_description: 伊予柑とレモンを使ったサワーのセゾン。
     sources: [*taproom]

@@ -24,7 +24,7 @@ beers:
   - key: usami-golden-ale
     name: ウサミゴールデンエール
     name_en: Usami Golden Ale
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 4.5
     official_url: https://usami-jibeer.com/distinations/usami-ga/
     short_description: 大麦麦芽だけを使い、伊豆の海洋深層水を加えたビール。

@@ -60,7 +60,7 @@ beers:
       - *teiban
   - key: buenavista-nihondaira
     name: BUENAVISTA日本平
-    custom_style: British Pale ale
+    style: イングリッシュ・ペールエール
     abv: 5.0
     availability: 定番
     official_url: https://garciajf.thebase.in/items/67376923

@@ -21,7 +21,7 @@ sources:
 beers:
   - key: komainu
     name: こまいぬ
-    custom_style: ゴールデンエール
+    style: ゴールデンエール
     abv: 5.0
     ibu: 19
     availability: 定番
@@ -64,6 +64,7 @@ beers:
   - key: tega-white
     name: 手賀 [白]
     name_en: TEGA WHITE
+    style: 白ビール
     availability: 定番
     official_url: https://kashiwa.beer/tega-white/
     sources:

@@ -117,7 +117,7 @@
 
 どちらも 2026-12-29 に確認した。このサイトは、収益化の予定がある。
 
-## 5. あとから足したもの（20 件）
+## 5. あとから足したもの（28 件）
 
 2026-12-30 に、tsubaki さんの了承で足した。どれも BJCP に自分のページがある。登録するときの値は、各ファイルの `register`。
 
@@ -144,4 +144,19 @@
 | 木樽熟成ビール | 33A Wood-Aged Beer | `wood-aged-beer.yaml` |
 | ブレットビア | 28A Brett Beer | `brett-beer.yaml` |
 
-次の候補（BJCP にページがあり、まだ登録していないもの。足すかは tsubaki さんと決める）：ブリティッシュ・ゴールデンエール、ウィートワイン、ベルジャンIPA、ブラウンIPA、ベルジャン・シングル、サハティ、ロッゲンビア、グロジスキエ、禁酒法前のラガーなど、25 件ほど。
+ビールのスタイルを決めるために足したもの（8 件。同じ日に、tsubaki さんの了承で）。BJCP にないものは、3 と同じ種類の資料で書いた（利用を制限する規約は見つからなかった、というだけで、許可を得たわけではない）。
+
+| スタイル | 出典 | ファイル |
+|---|---|---|
+| ブラウンエール（総称） | BJCP 13B・19C | `brown-ale.yaml` |
+| イングリッシュ・ペールエール（数値なし） | BJCP 11 の導入・11A・11B・11C・12B | `english-pale-ale.yaml` |
+| ベルジャンIPA | BJCP 21B Specialty IPA: Belgian IPA | `belgian-ipa.yaml` |
+| オーストラリアン・ペールエール（数値なし） | All About Beer、Brew Your Own、BJCP 12B | `australian-pale-ale.yaml` |
+| インディア・ペールラガー | Brew Your Own | `india-pale-lager.yaml` |
+| ヘイジーペールエール（数値なし） | Brew Your Own、The Brewers Journal、The Mad Fermentationist、BJCP 21C・18B | `hazy-pale-ale.yaml` |
+| トリプルIPA（数値なし） | New School Beer、Brew Your Own、All About Beer、BJCP 22A | `triple-ipa.yaml` |
+| サワーIPA（数値なし） | Hudson Valley・New Belgium の公式、Brew Your Own、All About Beer | `sour-ipa.yaml` |
+
+規約のために使わなかったもの：Coopers、Coronado、Russian River、Beer Cartel、St Ives。
+
+次の候補（BJCP にページがあり、まだ登録していないもの。足すかは tsubaki さんと決める）：ブリティッシュ・ゴールデンエール、ウィートワイン、ブラウンIPA、ベルジャン・シングル、サハティ、ロッゲンビア、グロジスキエ、禁酒法前のラガーなど、25 件ほど。ビールの側からは、ビター・レッドエール・ウィートエールの総称（それぞれ 1〜2 本が当たる。出典は未確認）。

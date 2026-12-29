@@ -63,7 +63,7 @@ beers:
   - key: haskap
     name: ハシカプ
     name_en: haskap
-    custom_style: フルーツエール
+    style: フルーツビール
     abv: 7.0
     ibu: 10
     availability: 定番
