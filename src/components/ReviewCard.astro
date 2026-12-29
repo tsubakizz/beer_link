@@ -14,7 +14,7 @@ const { review } = Astro.props;
 const name = review.user.displayName || "匿名ユーザー";
 ---
 
-<div class="card bg-base-100 shadow" data-testid="review">
+<div class="card bg-base-100 border border-base-300" data-testid="review">
   <div class="card-body">
     <div class="flex items-center gap-3 mb-3">
       {

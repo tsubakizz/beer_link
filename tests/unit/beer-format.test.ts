@@ -1,9 +1,10 @@
 // 数字の見せ方（src/lib/beer-format.ts）、味の言葉（src/lib/flavors.ts）、レーダーチャートの計算（src/lib/radar.ts）。
 
 import { describe, expect, it } from "vitest";
-import { formatAbv, srmColor, srmTextColor } from "#/lib/beer-format.ts";
+import { formatAbv, glassShape, srmColor, srmTextColor } from "#/lib/beer-format.ts";
 import { flavorLevelLabel } from "#/lib/flavors.ts";
 import { radar } from "#/lib/radar.ts";
+import { contrast } from "#tests/unit/contrast.ts";
 
 describe("度数", () => {
   it("小数 2 桁で出す（旧版の表示と同じ）", () => {
@@ -26,6 +27,35 @@ describe("SRM の色", () => {
   it("濃い色の上の文字は白", () => {
     expect(srmTextColor(6, 14)).toBe("#1A1A1A");
     expect(srmTextColor(25, 40)).toBe("#FFFFFF");
+  });
+
+  it("どの濃さでも、上の文字が読める（4.5 以上）", () => {
+    for (let srm = 1; srm <= 60; srm += 0.5) {
+      expect(contrast(srmColor(srm, srm), srmTextColor(srm, srm)), `SRM ${srm}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("グラスの形", () => {
+  it.each([
+    ["ヴァイツェン", "vase"],
+    ["デュンケルヴァイツェン", "vase"],
+    ["IPA", "tulip"],
+    ["ペールエール", "pint"],
+    ["白ビール", "pint"],
+    ["ヘイジーIPA", "tulip"],
+    ["インペリアルスタウト", "tulip"],
+    ["アイリッシュスタウト", "pint"],
+    ["ジャーマン・ピルスナー", "flute"],
+    ["ヘレス", "flute"],
+    ["ケルシュ", "stange"],
+    ["アンバーエール", "pint"],
+  ] as const)("%s は %s", (name, shape) => {
+    expect(glassShape(name)).toBe(shape);
+  });
+
+  it("スタイルが分からなければ、パイント", () => {
+    expect(glassShape(null)).toBe("pint");
   });
 });
 

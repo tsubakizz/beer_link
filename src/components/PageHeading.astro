@@ -1,0 +1,17 @@
+---
+// 一覧とガイドの、ページの見出し（h1）と案内文。続きへのリンクなどは、中に書く（slot）。
+type Props = {
+  heading: string;
+  lead?: string;
+};
+
+const { heading, lead } = Astro.props;
+// 中が空（条件に合わず、何も書かれなかった）なら、余白も出さない
+const extra = Astro.slots.has("default") ? (await Astro.slots.render("default")).trim() : "";
+---
+
+<div class="mb-8 md:mb-10">
+  <h1 class="text-4xl md:text-5xl font-bold leading-tight">{heading}</h1>
+  {lead && <p class="text-base-content/80 leading-relaxed max-w-2xl mt-4">{lead}</p>}
+  {extra && <div class="mt-5" set:html={extra} />}
+</div>

@@ -10,6 +10,7 @@ import ReviewActions from "#/components/ReviewActions.astro";
 import ReviewCard from "#/components/ReviewCard.astro";
 import ShopLinks from "#/components/ShopLinks.astro";
 import Sources from "#/components/Sources.astro";
+import BeerGlass from "#/components/BeerGlass.astro";
 import BeerPlaceholder from "#/components/BeerPlaceholder.astro";
 import StarRating from "#/components/StarRating.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
@@ -51,6 +52,7 @@ const description =
   `${beer.name}の詳細情報とレビュー。${brewery.name}が醸造するクラフトビール。${SITE_NAME}でビールの味わいをチェック。`;
 const isOtherStyle = style?.name === OTHER_STYLE_NAME;
 const namedStyle = style && !isOtherStyle ? style : null;
+const styleLabel = isOtherStyle ? beer.customStyleText || "その他" : (namedStyle?.name ?? null);
 const bitternessLevel = levelOf(BITTERNESS_LEVELS, beer.ibu);
 const abvLevel = levelOf(ABV_LEVELS, beer.abv);
 const image = beer.imageKey ? imageUrl(beer.imageKey) : null;
@@ -99,16 +101,16 @@ const structured = beerJsonLd({
       <div class="lg:col-span-1">
         {
           image ? (
-            <img src={image} alt={beer.name} width="400" height="400" class="rounded-xl w-full h-auto min-h-64 object-contain shadow-lg bg-base-200" />
+            <img src={image} alt={beer.name} width="400" height="400" class="rounded-2xl w-full h-auto min-h-64 object-contain bg-base-200" />
           ) : (
-            <BeerPlaceholder label={isOtherStyle ? beer.customStyleText || "その他" : (namedStyle?.name ?? null)} srmMin={namedStyle?.srmMin} srmMax={namedStyle?.srmMax} size="detail" />
+            <BeerPlaceholder label={styleLabel} styleName={styleLabel} srmMin={namedStyle?.srmMin} srmMax={namedStyle?.srmMax} size="detail" />
           )
         }
       </div>
 
       <div class="lg:col-span-2">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
-          <h1 class="text-3xl md:text-4xl font-bold">{beer.name}</h1>
+          <h1 class="text-4xl md:text-5xl font-bold leading-tight">{beer.name}</h1>
           <FavoriteButton beerId={beer.id} favorited={favorited} />
         </div>
 
@@ -120,7 +122,7 @@ const structured = beerJsonLd({
           )
         }
 
-        <a href={`/breweries/${brewery.id}`} class="text-lg text-base-content/70 hover:text-primary transition-colors">
+        <a href={`/breweries/${brewery.id}`} class="font-display text-lg font-bold link link-hover">
           {brewery.name}
         </a>
         {brewery.operatingStatus === "closed" && <span class="text-sm text-base-content/70 ml-1">（{OPERATING_STATUS_LABELS.closed}）</span>}
@@ -134,9 +136,9 @@ const structured = beerJsonLd({
           )
         }
 
-        {beer.description && <p class="text-base-content/80 whitespace-pre-wrap mt-4">{beer.description}</p>}
+        {beer.description && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mt-4">{beer.description}</p>}
 
-        <div class="flex flex-wrap gap-3 mt-6">
+        <div class="flex flex-wrap items-center gap-3 mt-6">
           {isOtherStyle && <span class="badge badge-primary badge-lg">{beer.customStyleText || "その他"}</span>}
           {
             namedStyle && (
@@ -161,7 +163,7 @@ const structured = beerJsonLd({
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
       {
         namedStyle && (
-          <div class="card bg-base-100 shadow">
+          <div class="card bg-base-100 border border-base-300">
             <div class="card-body items-center">
               <h2 class="card-title">{namedStyle.name}の典型的な味わい</h2>
               <FlavorRadar values={namedStyle} />
@@ -171,7 +173,7 @@ const structured = beerJsonLd({
       }
       {
         reviewCount > 0 && (
-          <div class="card bg-base-100 shadow">
+          <div class="card bg-base-100 border border-base-300">
             <div class="card-body items-center">
               <h2 class="card-title">ユーザーレビュー平均</h2>
               <FlavorRadar values={averageFlavors} />
@@ -183,7 +185,7 @@ const structured = beerJsonLd({
 
     <div>
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold">レビュー ({reviewCount})</h2>
+        <h2 class="text-3xl font-bold">レビュー ({reviewCount})</h2>
         <AuthRequiredLink href={reviewPath} class="btn btn-primary">レビューを書く</AuthRequiredLink>
       </div>
 
@@ -195,8 +197,8 @@ const structured = beerJsonLd({
             ))}
           </div>
         ) : (
-          <div class="text-center py-12 bg-base-200 rounded-lg">
-            <div class="text-5xl mb-4">📝</div>
+          <div class="text-center py-12 bg-base-200 rounded-2xl">
+            <BeerGlass styleName={styleLabel} srmMin={namedStyle?.srmMin} srmMax={namedStyle?.srmMax} class="h-20 w-auto mx-auto mb-5" />
             <p class="text-base-content/70 mb-4">まだレビューがありません</p>
             <AuthRequiredLink href={reviewPath} class="btn btn-primary">最初のレビューを書く</AuthRequiredLink>
           </div>

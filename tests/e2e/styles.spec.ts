@@ -23,6 +23,13 @@ test("カードの帯は、スタイルの色（SRM）で塗られている", as
   expect(color).not.toBe("rgba(0, 0, 0, 0)");
 });
 
+test("数値の下限が 0 のスタイルも、幅で出る（「0」とだけ出さない）", async ({ page }) => {
+  await page.goto("/styles?q=" + encodeURIComponent(SAMPLE_SOUR_STYLE.name));
+  await expect(page.locator(`main a[href="/styles/${SAMPLE_SOUR_STYLE.id}"]`)).toContainText("IBU: 0-10");
+  await page.goto(`/styles/${SAMPLE_SOUR_STYLE.id}`);
+  await expect(page.getByRole("main")).toContainText("0-10");
+});
+
 test("2 ページ目は、タイトルと canonical が変わる", async ({ page }) => {
   await page.goto("/styles");
   await page.getByRole("navigation", { name: "ページ送り" }).getByRole("link", { name: "次のページ" }).click();
@@ -182,7 +189,7 @@ test("ヘッダーのメニューで、いまいる所が分かる。スマホ�
     await expect(menu).toBeHidden();
     await page.getByRole("button", { name: "メニューを開く" }).click();
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole("link", { name: "スタイル" })).toHaveClass(/bg-amber-900/);
+    await expect(menu.getByRole("link", { name: "スタイル" })).toHaveAttribute("aria-current", "page");
   } else {
     const link = page.getByRole("navigation", { name: "メインメニュー" }).getByRole("link", { name: "スタイル" });
     await expect(link).toHaveAttribute("aria-current", "page");

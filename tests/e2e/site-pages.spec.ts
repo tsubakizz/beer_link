@@ -61,7 +61,7 @@ test("文章のページが、それぞれの見出しと title で開く", asyn
 
 test("ガイドの入り口から、3 つのガイドへ進める", async ({ page }) => {
   await page.goto("/guides");
-  const hrefs = await page.locator("main a.card").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const hrefs = await page.locator("main a:has(h2)").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(hrefs).toEqual(["/guides/beginners", "/guides/tasting", "/styles"]);
 });
 

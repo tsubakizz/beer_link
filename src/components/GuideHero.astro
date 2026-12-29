@@ -1,0 +1,24 @@
+---
+// ガイドの本文のページの、頭の面（h1 と案内文）。色と柄は、ガイドの入り口（/guides）のカードと同じ。
+import LabelMotif from "#/components/LabelMotif.astro";
+import type { GuideLook } from "#/lib/guides.ts";
+
+type Props = {
+  heading: string;
+  lead: string;
+  look: GuideLook;
+};
+
+const { heading, lead, look } = Astro.props;
+---
+
+<header
+  class="relative overflow-hidden rounded-2xl px-6 pt-8 pb-32 md:px-12 md:py-16 mb-14 md:mb-20"
+  style={`background-color:${look.palette.ground};color:${look.palette.ink}`}
+>
+  <LabelMotif motif={look.motif} palette={look.palette} class="absolute right-0 bottom-0 h-44 w-44 md:h-full md:w-80" />
+  <div class="relative md:max-w-[65%]">
+    <h1 class="text-[1.75rem] sm:text-4xl md:text-6xl font-bold leading-tight">{heading}</h1>
+    <p class="mt-4 md:text-lg leading-relaxed">{lead}</p>
+  </div>
+</header>

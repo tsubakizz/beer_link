@@ -2,6 +2,7 @@
 // 都道府県ごとのブルワリーの一覧。ブルワリーのない都道府県は 404。
 import Breadcrumb from "#/components/Breadcrumb.astro";
 import BreweryList from "#/components/BreweryList.astro";
+import PageHeading from "#/components/PageHeading.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
 import { breweryPrefecturePath } from "#/lib/brewery-filters.ts";
 import { listBreweries, listBreweryPrefectures } from "#/lib/db/breweries.ts";
@@ -43,13 +44,11 @@ const params = new URLSearchParams();
   <div class="container mx-auto px-4 py-8">
     <Breadcrumb items={[{ label: "ブルワリー", href: "/breweries" }, { label: prefecture.name }]} />
 
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-bold mb-4">{heading}</h1>
-      <p class="text-lg text-base-content/70 max-w-2xl mx-auto mb-4">{prefecture.name}のクラフトビール醸造所を探索しよう。</p>
-      <a href={`/beers/prefecture/${prefecture.id}`} class="btn btn-outline btn-sm">
+    <PageHeading heading={heading} lead={`${prefecture.name}のクラフトビール醸造所を探索しよう。`}>
+      <a href={`/beers/prefecture/${prefecture.id}`} class="more">
         {prefecture.name}のビール一覧 →
       </a>
-    </div>
+    </PageHeading>
 
     <BreweryList
       breweries={breweries}

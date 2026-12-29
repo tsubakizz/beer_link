@@ -38,36 +38,26 @@ const website = {
 <BaseLayout title={`${SITE_NAME} - ${SITE_TAGLINE}`} canonicalPath="/">
   <JsonLd data={website} />
   <div>
-    {/* ヒーローセクション */}
-    <section class="relative min-h-[50vh] md:min-h-[60vh] flex items-center justify-center overflow-hidden">
+    {/* ヒーローセクション。写真のグラスは右側にあるので、文字は左に置き、左だけを暗くする */}
+    <section class="relative min-h-[70vh] md:min-h-[76vh] flex items-end overflow-hidden bg-stout">
       {/* KV背景画像 */}
-      <img src={asset("a15279c4-18a7-434c-a4cf-1d23945fdd9c.webp")} alt="" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
+      <img src={asset("a15279c4-18a7-434c-a4cf-1d23945fdd9c.webp")} alt="" class="absolute inset-0 w-full h-full object-cover object-[70%_50%]" fetchpriority="high" />
       {/* オーバーレイ */}
-      <div class="absolute inset-0 bg-black/40" />
+      <div class="absolute inset-0 bg-gradient-to-t from-stout via-stout/70 to-stout/20 md:bg-gradient-to-r md:from-stout/95 md:via-stout/65 md:to-transparent" />
 
-      <div class="relative z-10 text-center px-4 max-w-3xl">
-        <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-4 text-white drop-shadow-lg">
+      <div class="relative z-10 container mx-auto px-4 pt-32 pb-12 md:py-20">
+        <h1 class="text-7xl sm:text-8xl lg:text-9xl font-extrabold tracking-tighter leading-[0.9] text-lager">
           Beer Link
         </h1>
-        <p class="text-2xl md:text-3xl lg:text-4xl font-medium mb-6 text-white/90 drop-shadow">{SITE_TAGLINE}</p>
-        <p class="text-lg md:text-xl mb-8 text-white/90 drop-shadow">
-          Beer Linkは、クラフトビール愛好家のための情報サイトです。
-          <br class="hidden md:block" />
-          ビール、ブルワリー、ビアスタイルの一覧と、
-          <br class="hidden md:block" />
-          ユーザーによる口コミ・レビュー機能を提供しています。
+        <p class="font-display font-bold text-2xl md:text-4xl mt-5 text-white">{SITE_TAGLINE}</p>
+        <p class="mt-5 max-w-md leading-relaxed text-white/90">
+          クラフトビール愛好家のための情報サイトです。ビール、ブルワリー、ビアスタイルの一覧と、ユーザーによる口コミ・レビュー機能を提供しています。
         </p>
-        <div class="flex gap-4 justify-center flex-wrap">
-          <a
-            href="/beers"
-            class="btn btn-lg btn-primary shadow-lg"
-          >
+        <div class="flex gap-3 flex-wrap mt-8">
+          <a href="/beers" class="btn btn-lg bg-lager text-stout border-lager hover:bg-white hover:border-white">
             ビール一覧を見る
           </a>
-          <a
-            href="/styles"
-            class="btn btn-lg bg-white/90 border-2 border-white text-amber-700 hover:bg-white"
-          >
+          <a href="/styles" class="btn btn-lg btn-outline text-white border-white hover:bg-white hover:text-stout hover:border-white">
             ビアスタイルを学ぶ
           </a>
         </div>
@@ -77,12 +67,12 @@ const website = {
     {/* 登録数 */}
     {
       stats.length > 0 && (
-        <section class="bg-white border-b border-base-300" data-testid="home-stats">
-          <dl class="container mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <section class="bg-lager text-stout" data-testid="home-stats">
+          <dl class="container mx-auto px-4 py-6 flex flex-wrap gap-x-10 md:gap-x-20 gap-y-5">
             {stats.map((stat) => (
-              <div>
-                <dd class="text-3xl font-bold text-amber-900 tabular-nums">{stat.value.toLocaleString("ja-JP")}</dd>
-                <dt class="text-sm text-base-content/70">
+              <div class="flex flex-col-reverse">
+                <dd class="font-display text-5xl font-extrabold tracking-tight tabular-nums">{stat.value.toLocaleString("ja-JP")}</dd>
+                <dt class="font-display font-bold">
                   {stat.href ? (
                     <a href={stat.href} class="link link-hover">
                       {stat.label}
@@ -101,11 +91,11 @@ const website = {
     {/* 新しいビール */}
     {
       newBeers.length > 0 && (
-        <section class="py-12 px-4" data-testid="home-new-beers">
+        <section class="py-14 md:py-16 px-4" data-testid="home-new-beers">
           <div class="container mx-auto">
-            <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-800">新しく加わったビール</h2>
-              <a href="/beers" class="btn btn-outline btn-sm">
+            <div class="flex items-end justify-between gap-4 mb-8">
+              <h2 class="text-3xl md:text-4xl font-bold">新しく加わったビール</h2>
+              <a href="/beers" class="more">
                 すべて見る →
               </a>
             </div>
@@ -122,24 +112,24 @@ const website = {
     {/* ビールの多いスタイル */}
     {
       popularStyles.length > 0 && (
-        <section class="py-12 px-4 bg-amber-50/50" data-testid="home-styles">
+        <section class="py-14 md:py-16 px-4 bg-base-200" data-testid="home-styles">
           <div class="container mx-auto">
-            <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-800">スタイルから探す</h2>
-              <a href="/styles" class="btn btn-outline btn-sm">
+            <div class="flex items-end justify-between gap-4 mb-8">
+              <h2 class="text-3xl md:text-4xl font-bold">スタイルから探す</h2>
+              <a href="/styles" class="more">
                 スタイル一覧 →
               </a>
             </div>
-            <ul class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <ul class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               {popularStyles.map((style) => (
                 <li>
                   <a
                     href={`/beers/style/${style.id}`}
-                    class="flex items-center gap-3 bg-white rounded-xl border border-base-300 px-4 py-3 h-full hover:shadow-md transition-shadow"
+                    class="flex items-center gap-2 md:gap-4 bg-white rounded-2xl border border-base-300 px-3 md:px-4 py-4 h-full hover:border-stout transition-colors"
                   >
-                    <BeerGlass srmMin={style.srmMin} srmMax={style.srmMax} class="h-12 w-auto shrink-0" />
+                    <BeerGlass styleName={style.name} srmMin={style.srmMin} srmMax={style.srmMax} class="h-14 md:h-16 w-auto shrink-0" />
                     <span class="min-w-0">
-                      <span class="block font-bold text-gray-800 break-words">{style.name}</span>
+                      <span class="block font-display font-bold text-sm md:text-base leading-snug break-words">{style.name}</span>
                       <span class="block text-sm text-base-content/70">{style.beerCount} ビール</span>
                     </span>
                   </a>
@@ -154,14 +144,14 @@ const website = {
     {/* 新しいレビュー */}
     {
       newReviews.length > 0 && (
-        <section class="py-12 px-4" data-testid="home-reviews">
+        <section class="py-14 md:py-16 px-4" data-testid="home-reviews">
           <div class="container mx-auto">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6">新しいレビュー</h2>
+            <h2 class="text-3xl md:text-4xl font-bold mb-8">新しいレビュー</h2>
             <ul class="grid md:grid-cols-3 gap-6">
               {newReviews.map((review) => (
-                <li class="card bg-base-100 shadow-md">
-                  <div class="card-body">
-                    <a href={`/beers/${review.beer.id}`} class="card-title text-lg link link-hover">
+                <li class="bg-base-100 rounded-2xl border border-base-300">
+                  <div class="flex flex-col gap-3 h-full p-6">
+                    <a href={`/beers/${review.beer.id}`} class="font-display text-lg font-bold link link-hover">
                       {review.beer.name}
                     </a>
                     <StarRating value={review.rating} size="sm" />
@@ -181,18 +171,18 @@ const website = {
     {/* 都道府県 */}
     {
       prefectures.length > 0 && (
-        <section class="py-12 px-4 bg-amber-50/50" data-testid="home-prefectures">
+        <section class="py-14 md:py-16 px-4 bg-base-200" data-testid="home-prefectures">
           <div class="container mx-auto">
-            <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-gray-800">都道府県からブルワリーを探す</h2>
-              <a href="/breweries" class="btn btn-outline btn-sm">
+            <div class="flex items-end justify-between gap-4 mb-8">
+              <h2 class="text-3xl md:text-4xl font-bold">都道府県からブルワリーを探す</h2>
+              <a href="/breweries" class="more">
                 ブルワリー一覧 →
               </a>
             </div>
             <ul class="flex flex-wrap gap-2">
               {prefectures.map((prefecture) => (
                 <li>
-                  <a href={breweryPrefecturePath(prefecture.id)} class="btn btn-sm bg-white border-base-300 font-normal">
+                  <a href={breweryPrefecturePath(prefecture.id)} class="btn btn-sm bg-white border-base-300 hover:border-stout">
                     {prefecture.name}
                   </a>
                 </li>
@@ -204,71 +194,67 @@ const website = {
     }
 
     {/* できること */}
-    <section class="py-12 px-4">
+    <section class="py-14 md:py-16 px-4">
       <div class="container mx-auto">
-        <h2 class="text-2xl font-bold text-center mb-8 text-gray-800">Beer Linkでできること</h2>
+        <h2 class="text-3xl md:text-4xl font-bold mb-8">Beer Linkでできること</h2>
         <div class="grid md:grid-cols-3 gap-6">
-          <div class="bg-white rounded-2xl border border-base-300 p-6">
-            <h3 class="text-lg font-bold mb-2 text-gray-800">調べる</h3>
-            <p class="text-gray-600">ビール、ブルワリー、ビアスタイルを、名前・スタイル・都道府県・度数・苦味から探せます。</p>
+          <div class="border-t-4 border-lager pt-5">
+            <h3 class="text-2xl font-bold mb-2">調べる</h3>
+            <p class="text-base-content/80 leading-relaxed">ビール、ブルワリー、ビアスタイルを、名前・スタイル・都道府県・度数・苦味から探せます。</p>
           </div>
-          <div class="bg-white rounded-2xl border border-base-300 p-6">
-            <h3 class="text-lg font-bold mb-2 text-gray-800">記録する</h3>
-            <p class="text-gray-600">飲んだビールの感想を、星と 5 つの味の評価で残せます。気になるビールは、お気に入りに。</p>
+          <div class="border-t-4 border-lager pt-5">
+            <h3 class="text-2xl font-bold mb-2">記録する</h3>
+            <p class="text-base-content/80 leading-relaxed">飲んだビールの感想を、星と 5 つの味の評価で残せます。気になるビールは、お気に入りに。</p>
           </div>
-          <div class="bg-white rounded-2xl border border-base-300 p-6">
-            <h3 class="text-lg font-bold mb-2 text-gray-800">加える</h3>
-            <p class="text-gray-600">まだ載っていないビールやブルワリーは、追加の申請ができます。確認のあと、一覧に載ります。</p>
+          <div class="border-t-4 border-lager pt-5">
+            <h3 class="text-2xl font-bold mb-2">加える</h3>
+            <p class="text-base-content/80 leading-relaxed">まだ載っていないビールやブルワリーは、追加の申請ができます。確認のあと、一覧に載ります。</p>
           </div>
         </div>
       </div>
     </section>
 
     {/* 初心者向けセクション */}
-    <section class="py-16 px-4">
-      <div class="container mx-auto max-w-2xl text-center">
-        <h2 class="text-3xl font-bold mb-8 text-gray-800">
-          クラフトビール初心者の方へ
-        </h2>
-        <div class="flex justify-center mb-8">
-          <img src={asset("4a9c3c2e-25f8-47c7-b1e7-d7b9f54e4466.webp")} alt="初心者ガイド" width="280" height="280" loading="lazy" />
+    <section class="py-14 md:py-16 px-4 bg-base-200">
+      <div class="container mx-auto grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+        <img
+          src={asset("4a9c3c2e-25f8-47c7-b1e7-d7b9f54e4466.webp")}
+          alt="初心者ガイド"
+          width="480"
+          height="480"
+          loading="lazy"
+          class="w-full max-w-md mx-auto h-auto mix-blend-multiply"
+        />
+        <div>
+          <h2 class="text-3xl md:text-4xl font-bold mb-5">クラフトビール初心者の方へ</h2>
+          <p class="mb-8 max-w-lg text-base-content/80 leading-relaxed">
+            「クラフトビールに興味があるけど、何から始めればいいかわからない...」そんな方のために、初心者向けガイドを用意しています。ビアスタイルの違いや、自分好みのビールの見つけ方を学びましょう。
+          </p>
+          <a href="/guides" class="btn btn-neutral btn-lg">ガイドを見る</a>
         </div>
-        <p class="text-lg mb-8 text-gray-600 leading-relaxed">
-          「クラフトビールに興味があるけど、何から始めればいいかわからない...」
-          <br />
-          そんな方のために、初心者向けガイドを用意しています。
-          <br />
-          ビアスタイルの違いや、自分好みのビールの見つけ方を学びましょう。
-        </p>
-        <a
-          href="/guides"
-          class="btn btn-primary"
-        >
-          ガイドを見る
-        </a>
       </div>
     </section>
 
     {/* CTAセクション */}
-    <section class="py-20 px-4 bg-gradient-to-r from-yellow-100 via-yellow-200 to-amber-200 relative overflow-hidden">
+    <section class="pt-20 pb-24 px-4 bg-lager text-stout relative overflow-hidden">
       <BackgroundBubbles />
-      <div class="container mx-auto text-center relative z-10">
-        <h2 class="text-3xl font-bold mb-6 text-amber-900">
+      <div class="container mx-auto relative z-10">
+        <h2 class="text-4xl md:text-6xl font-bold mb-5">
           さあ、始めましょう
         </h2>
-        <p class="text-xl mb-8 text-amber-800">
+        <p class="text-lg mb-8">
           アカウントを作成して、レビューの投稿やお気に入り登録を始めましょう。
         </p>
-        <div class="flex gap-4 justify-center flex-wrap">
+        <div class="flex gap-3 flex-wrap">
           <a
             href="/register"
-            class="btn btn-lg bg-amber-900 text-yellow-100 hover:bg-amber-800 border-none shadow-lg"
+            class="btn btn-lg btn-neutral"
           >
             無料で登録する
           </a>
           <a
             href="/beers"
-            class="btn btn-lg bg-transparent border-2 border-amber-900 text-amber-900 hover:bg-amber-900 hover:text-yellow-100"
+            class="btn btn-lg btn-outline"
           >
             まずは一覧を見る
           </a>

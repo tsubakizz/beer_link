@@ -33,22 +33,41 @@ test("端末がダークモードでも、明るいテーマのまま（部品�
   expect(["rgb(255, 255, 255)", "lab(100 0 0)", "oklch(1 0 0)"]).toContain(theme.base);
 });
 
-test("書体は、端末のもの（本番の旧版で実際に出ている並びと同じ）。書体のファイルは読み込まない", async ({ page }) => {
-  const fontRequests: Array<string> = [];
-  page.on("request", (request) => {
-    if (request.resourceType() === "font") {
-      fontRequests.push(request.url());
+test("書体は、本文が端末のもの、見出しが自分のサイトから配るもの。外の配信は使わず、使う字の分だけ読み込む", async ({ page, baseURL }) => {
+  const fonts: Array<{ url: string; bytes: number }> = [];
+  page.on("response", async (response) => {
+    if (response.request().resourceType() === "font") {
+      fonts.push({ url: response.url(), bytes: (await response.body()).length });
     }
   });
-  await page.goto("/", { waitUntil: "networkidle" });
-  // 旧版は Geist を読み込む書き方だったが、本番では効いておらず、この並びで出ていた（src/styles/global.css の頭）
-  const expected = 'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
-  for (const selector of ["body", "h1", "main a"]) {
-    const family = await page.locator(selector).first().evaluate((element) => getComputedStyle(element).fontFamily);
-    expect(family, selector).toBe(expected);
+  await page.goto("/breweries", { waitUntil: "networkidle" });
+  const familyOf = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(await familyOf("body")).toMatch(/^"Hiragino Sans"/);
+  for (const selector of ["h1", "main h3", "main .btn"]) {
+    expect(await familyOf(selector), selector).toMatch(/^"Bricolage Grotesque Variable", "LINE Seed JP"/);
   }
-  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(0);
-  expect(fontRequests).toEqual([]);
+  expect(await familyOf('[data-testid="brewery-label-name"]')).toMatch(/^"Dela Gothic One"/);
+  // 名前を書いただけでなく、実際に読み込めている
+  const loaded = await page.evaluate(() => [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll('"', "")));
+  for (const family of ["Bricolage Grotesque Variable", "LINE Seed JP", "Dela Gothic One"]) {
+    expect(loaded).toContain(family);
+  }
+  for (const { url } of fonts) {
+    expect(new URL(url).origin).toBe(new URL(baseURL ?? "").origin);
+  }
+  // 日本語の書体をまるごと（1 つ 1.5MB 前後）読み込んでいない
+  expect(fonts.reduce((sum, { bytes }) => sum + bytes, 0)).toBeLessThan(900_000);
+});
+
+test("本文だけのページでは、ラベルの書体（Dela Gothic One）を読み込まない", async ({ page }) => {
+  await page.goto("/terms", { waitUntil: "networkidle" });
+  const families = await page.evaluate(() => [...document.fonts].map((font) => font.family.replaceAll('"', "")));
+  expect(families).toContain("LINE Seed JP");
+  expect(families).not.toContain("Dela Gothic One");
 });
 
 test("SNS で共有したときの画像は、サイトの画像。手元では、計測のタグ（GTM）を読み込まない", async ({ page, request }) => {

@@ -14,8 +14,8 @@ const description = brewery.shortDescription || brewery.description;
 ---
 
 <a href={`/breweries/${brewery.id}`}>
-  <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full">
-    <figure class="px-4 pt-4">
+  <div class="tile">
+    <figure>
       {
         brewery.imageKey ? (
           <img
@@ -24,22 +24,21 @@ const description = brewery.shortDescription || brewery.description;
             width="200"
             height="200"
             loading="lazy"
-            class="rounded-xl h-48 w-full object-contain bg-base-200"
+            class="h-48 w-full object-contain bg-base-200"
           />
         ) : (
-          <BreweryPlaceholder name={brewery.name} prefecture={brewery.prefecture?.name} />
+          <BreweryPlaceholder id={brewery.id} name={brewery.name} prefecture={brewery.prefecture?.name} />
         )
       }
     </figure>
-    <div class="card-body">
-      <h3 class="card-title text-lg">{brewery.name}</h3>
+    <div class="flex flex-col flex-1 gap-2 p-5">
+      <h3 class="text-lg font-bold leading-snug">{brewery.name}</h3>
 
-      {brewery.prefecture && <p class="text-sm text-base-content/70">{brewery.prefecture.name}</p>}
+      {description && <p class="text-sm text-base-content/80 leading-relaxed line-clamp-2">{description}</p>}
 
-      {description && <p class="text-sm text-base-content/80 line-clamp-2">{description}</p>}
-
-      <div class="flex flex-wrap gap-2 mt-2">
-        {brewery.beerCount > 0 && <span class="badge badge-secondary badge-sm">{brewery.beerCount} ビール</span>}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-auto pt-2 text-sm text-base-content/80">
+        {brewery.prefecture && <span>{brewery.prefecture.name}</span>}
+        {brewery.beerCount > 0 && <span class="font-display font-bold text-secondary">{brewery.beerCount} ビール</span>}
         {brewery.operatingStatus === "closed" && <span class="badge badge-neutral badge-sm">{OPERATING_STATUS_LABELS.closed}</span>}
       </div>
     </div>

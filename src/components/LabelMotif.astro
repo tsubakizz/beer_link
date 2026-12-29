@@ -1,0 +1,131 @@
+---
+// ラベルの柄（飾り）。右下に寄せて描き、枠の形（一覧の横長、詳細の正方形）に合わせて、左と上を切り落とす。
+// shade は文字の下にも入る。accent は、文字の重ならない右下の角にだけ使う。
+import type { LabelMotif, LabelPalette } from "#/lib/brewery-label.ts";
+
+type Props = {
+  motif: LabelMotif;
+  palette: LabelPalette;
+  class?: string;
+};
+
+const { motif, palette, class: className } = Astro.props;
+const { ground, shade, accent } = palette;
+
+const point = (radius: number, degrees: number) => {
+  const angle = (degrees * Math.PI) / 180;
+  return `${(400 - radius * Math.cos(angle)).toFixed(1)},${(400 - radius * Math.sin(angle)).toFixed(1)}`;
+};
+const rays = [0, 1, 2, 3, 4, 5].map((index) => `400,400 ${point(640, index * 16 + 2)} ${point(640, index * 16 + 10)}`);
+
+// 波：同じ山を、段ごとに半分ずらして重ねる。いちばん下は一面の shade（左下に都道府県の名前が載る）
+const wave = (y: number, shift: number) =>
+  `M${-80 + shift} ${y} ${Array.from({ length: 8 }, () => "q20 -26 40 0 t40 0").join(" ")} V440 H-80 Z`;
+
+const bubbles = [
+  [352, 352, 34],
+  [282, 366, 18],
+  [318, 292, 22],
+  [372, 262, 14],
+  [240, 330, 11],
+  [345, 212, 26],
+  [288, 236, 9],
+  [383, 160, 10],
+  [196, 376, 14],
+] as const;
+
+// ホップの毬花：花びらを、上から段ごとに重ねる（下の段を先に描く）
+const petals = [
+  [0, 104],
+  [-26, 84],
+  [26, 84],
+  [-44, 58],
+  [0, 62],
+  [44, 58],
+  [-52, 28],
+  [-18, 32],
+  [18, 32],
+  [52, 28],
+  [-34, 0],
+  [0, 2],
+  [34, 0],
+] as const;
+
+const stalks = [
+  { x: 342, y: 236, tilt: 7 },
+  { x: 282, y: 276, tilt: -9 },
+] as const;
+const grains = [0, 1, 2, 3, 4];
+---
+
+<svg class={className} viewBox="0 0 400 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" data-motif={motif}>
+  {
+    motif === "rays" && (
+      <>
+        {rays.map((points) => (
+          <polygon points={points} fill={shade} />
+        ))}
+        <circle cx="400" cy="400" r="74" fill={accent} />
+      </>
+    )
+  }
+  {
+    motif === "waves" && (
+      <>
+        {/* 沈む日。波の谷に置く（山に重ねると、弓の形に切れて見える） */}
+        <circle cx="368" cy="300" r="38" fill={accent} />
+        <path d={wave(298, -12)} fill={shade} />
+        <path d={wave(320, 28)} fill={ground} />
+        <path d={wave(334, -12)} fill={shade} />
+      </>
+    )
+  }
+  {
+    motif === "bubbles" &&
+      bubbles.map(([cx, cy, r], index) => <circle cx={cx} cy={cy} r={r} fill={index < 2 ? accent : shade} />)
+  }
+  {
+    motif === "mountains" && (
+      <>
+        <path d="M120 420 L262 236 L404 420 Z" fill={shade} />
+        <path d="M236 420 L312 329 L330 320 L348 336 L366 320 L384 329 L460 420 Z" fill={accent} />
+        <path d="M312 329 L348 286 L384 329 L366 320 L348 336 L330 320 Z" fill={ground} />
+      </>
+    )
+  }
+  {
+    motif === "coaster" && (
+      <>
+        <circle cx="330" cy="330" r="150" fill={shade} />
+        <circle cx="330" cy="330" r="118" fill={ground} />
+        <circle cx="330" cy="330" r="102" fill={shade} />
+        <circle cx="352" cy="352" r="42" fill={accent} />
+      </>
+    )
+  }
+  {
+    motif === "hop" && (
+      <g transform="translate(322 292)">
+        <path d="M0 -8 C-4 -34 8 -52 28 -62" fill="none" stroke={accent} stroke-width="7" stroke-linecap="round" />
+        {petals.map(([x, y]) => (
+          <path d="M0 -14 C24 -8 28 24 0 46 C-28 24 -24 -8 0 -14 Z" transform={`translate(${x} ${y})`} fill={shade} stroke={ground} stroke-width="5" />
+        ))}
+      </g>
+    )
+  }
+  {
+    motif === "wheat" &&
+      stalks.map((stalk, stalkIndex) => (
+        <g transform={`translate(${stalk.x} ${stalk.y}) rotate(${stalk.tilt})`} fill={stalkIndex === 0 ? shade : accent} opacity={stalkIndex === 0 ? 1 : 0.95}>
+          <rect x="-3" y="0" width="6" height="230" rx="3" />
+          <ellipse cx="0" cy="-12" rx="9" ry="20" />
+          {grains.map((grain) => (
+            <>
+              <ellipse cx="-15" cy={14 + grain * 26} rx="8" ry="19" transform={`rotate(-32 -15 ${14 + grain * 26})`} />
+              <ellipse cx="15" cy={14 + grain * 26} rx="8" ry="19" transform={`rotate(32 15 ${14 + grain * 26})`} />
+            </>
+          ))}
+        </g>
+      ))
+  }
+</svg>

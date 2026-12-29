@@ -55,7 +55,7 @@ const saved = Astro.url.searchParams.has("saved");
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div class="lg:col-span-1">
-        <div class="card bg-base-100 shadow">
+        <div class="card bg-base-100 border border-base-300">
           <div class="card-body">
             <h2 class="card-title mb-4">プロフィール</h2>
 
@@ -136,7 +136,7 @@ const saved = Astro.url.searchParams.has("saved");
 
             <div class="divider"></div>
 
-            <div class="stats stats-vertical shadow">
+            <div class="stats stats-vertical border border-base-300">
               <div class="stat">
                 <div class="stat-title">レビュー数</div>
                 <div class="stat-value text-primary" data-testid="review-count">{reviews.length}</div>
@@ -155,7 +155,7 @@ const saved = Astro.url.searchParams.has("saved");
       </div>
 
       <div class="lg:col-span-2 space-y-8">
-        <div class="card bg-base-100 shadow">
+        <div class="card bg-base-100 border border-base-300">
           <div class="card-body">
             <h2 class="card-title mb-4">マイレビュー</h2>
 
@@ -215,7 +215,7 @@ const saved = Astro.url.searchParams.has("saved");
           </div>
         </div>
 
-        <div class="card bg-base-100 shadow">
+        <div class="card bg-base-100 border border-base-300">
           <div class="card-body">
             <h2 class="card-title mb-4">お気に入りビール</h2>
 

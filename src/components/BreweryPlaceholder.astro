@@ -1,32 +1,77 @@
 ---
-// ロゴのないブルワリーの見た目：名前の頭文字と、都道府県。
+// ロゴのないブルワリーの見た目：名前を組んだ「ラベル」。色と柄は、番号で決まる（組み方は src/lib/brewery-label.ts）。
 // ロゴは、許可をもらったものだけ載せる（基本は付けない）ので、こちらがふつうの見た目。
+// 名前は、カードと詳細の見出しにも文字で出るので、読み上げからは外す（aria-hidden）。
+import LabelMotif from "#/components/LabelMotif.astro";
+import { labelDesign, labelFontSize, labelText, SUB_SCALE } from "#/lib/brewery-label.ts";
+// ラベルの書体。使うのはここだけなので、ラベルの出るページでだけ読み込む
+import "@fontsource/dela-gothic-one/400.css";
+
 type Props = {
+  id: number;
   name: string;
   prefecture?: string | null;
   size?: "card" | "detail";
 };
 
-const { name, prefecture = null, size = "card" } = Astro.props;
-// 頭文字。絵文字や、2 つの符号でできた字を割らないように、字の単位で取る
-const initial = Array.from(name.trim())[0] ?? "";
+const { id, name, prefecture = null, size = "card" } = Astro.props;
+const { palette, motif } = labelDesign(id);
+const text = labelText(name);
+const fontSize = labelFontSize(text);
+const style = [
+  `--ground:${palette.ground}`,
+  `--ink:${palette.ink}`,
+  `--name-size:min(${fontSize.inline.toFixed(2)}cqi, ${fontSize.block}cqb)`,
+  `--sub-scale:${SUB_SCALE}em`,
+].join(";");
 ---
 
-<div
-  class:list={[
-    "rounded-xl w-full bg-gradient-to-br from-yellow-100 to-amber-200 flex flex-col items-center justify-center gap-2",
-    size === "card" ? "h-48" : "aspect-square shadow-lg",
-  ]}
-  data-testid="brewery-placeholder"
-  aria-hidden="true"
->
-  <span
-    class:list={[
-      "rounded-full bg-white/70 text-amber-900 font-bold flex items-center justify-center",
-      size === "card" ? "w-20 h-20 text-4xl" : "w-32 h-32 text-6xl",
-    ]}
-  >
-    {initial}
-  </span>
-  {prefecture && <span class:list={["font-medium text-amber-900", size === "card" ? "text-xs" : "text-sm"]}>{prefecture}</span>}
+<div class:list={["label", size === "card" ? "h-48" : "aspect-square rounded-2xl"]} style={style} data-testid="brewery-placeholder" aria-hidden="true">
+  <LabelMotif motif={motif} palette={palette} class="absolute inset-0 w-full h-full" />
+  <div class="text">
+    <div class="name" data-testid="brewery-label-name">
+      {text.lines.map((line) => <span>{line}</span>)}
+      {text.sub && <span class="sub">{text.sub}</span>}
+    </div>
+    {prefecture && <span class:list={["origin", size === "card" ? "text-xs" : "text-base"]}>{prefecture}</span>}
+  </div>
 </div>
+
+<style>
+  /* 字の大きさは、ラベルそのものの大きさに合わせる（cqi・cqb） */
+  .label {
+    container-type: size;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--ink);
+  }
+  .text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 8cqb 7cqi;
+  }
+  .name {
+    font-family: var(--font-label);
+    font-size: var(--name-size);
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+  .name > span {
+    display: block;
+    width: fit-content;
+  }
+  .sub {
+    margin-top: 0.35em;
+    font-size: var(--sub-scale);
+    letter-spacing: 0.04em;
+  }
+  .origin {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+</style>

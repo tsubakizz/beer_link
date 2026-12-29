@@ -1,29 +1,105 @@
 ---
-// グラスの絵（画像のないビールの所に出す）。中身は、そのスタイルの色（SRM）。スタイルが分からなければ、淡い金色。
-import { srmColor } from "#/lib/beer-format.ts";
+// グラスの絵（画像のないビールの所に出す）。中身は、そのスタイルの色（SRM）、形は、スタイルに合うグラス（glassShape）。
+// スタイルが分からなければ、淡い金色のパイント。
+import { glassShape, srmColor, type GlassShape } from "#/lib/beer-format.ts";
 
 type Props = {
   srmMin?: number | null;
   srmMax?: number | null;
+  /** スタイルの名前。グラスの形を決める */
+  styleName?: string | null;
   class?: string;
 };
 
-const { srmMin = null, srmMax = null, class: className } = Astro.props;
+type Glass = {
+  /** 注いだビールの形（グラスの内側） */
+  beer: string;
+  /** 脚・台 */
+  base?: string;
+  /** 左側の光 */
+  shine: string;
+  /** 上がってくる泡（左から、上から、半径） */
+  bubbles: Array<[number, number, number]>;
+  /** 上に載る泡の、横の大きさ（グラスの口の幅に合わせる） */
+  foam: number;
+};
+
+// どれも、口の高さは 23、底は 92（viewBox は 64×96）
+const GLASSES: Record<GlassShape, Glass> = {
+  // ノニック型：口の下に、ふくらみがある
+  pint: {
+    beer: "M12 22 L13.4 34 Q10.8 39 14.8 43 L18 87 Q18.4 92 23 92 L41 92 Q45.6 92 46 87 L49.2 43 Q53.2 39 50.6 34 L52 22 Z",
+    shine: "M21 48 L23.4 80",
+    bubbles: [
+      [38, 74, 2],
+      [41, 60, 1.6],
+      [34, 50, 2.2],
+    ],
+    foam: 1,
+  },
+  tulip: {
+    beer: "M13 22 C16 33 7 40 9 52 C11 65 22 72 32 72 C42 72 53 65 55 52 C57 40 48 33 51 22 Z",
+    base: "M32 72 V89 M19 92 Q32 83 45 92 Z",
+    shine: "M16.5 46 Q16 57 23 63",
+    bubbles: [
+      [36, 62, 2],
+      [43, 52, 1.6],
+      [33, 46, 2.2],
+    ],
+    foam: 1,
+  },
+  vase: {
+    beer: "M12 22 C11 37 20 47 21 60 C21.6 70 20 78 17.5 88 Q17 92 21 92 L43 92 Q47 92 46.5 88 C44 78 42.4 70 43 60 C44 47 53 37 52 22 Z",
+    shine: "M18.5 35 Q21 45 25 52",
+    bubbles: [
+      [35, 78, 2],
+      [32, 64, 1.6],
+      [38, 48, 2.2],
+    ],
+    foam: 1,
+  },
+  flute: {
+    beer: "M17 22 C18 44 21 62 26 76 Q28 80 32 80 Q36 80 38 76 C43 62 46 44 47 22 Z",
+    base: "M32 80 V88 M20 92 Q32 84 44 92 Z",
+    shine: "M23.5 36 Q25 52 28 64",
+    bubbles: [
+      [34, 68, 1.6],
+      [37, 54, 1.8],
+      [32, 44, 2],
+    ],
+    foam: 0.77,
+  },
+  stange: {
+    beer: "M19 22 V87 Q19 92 24 92 H40 Q45 92 45 87 V22 Z",
+    shine: "M25.5 36 V80",
+    bubbles: [
+      [37, 76, 1.8],
+      [34, 62, 1.6],
+      [38, 48, 2],
+    ],
+    foam: 0.68,
+  },
+};
+
+const { srmMin = null, srmMax = null, styleName = null, class: className } = Astro.props;
+const shape = glassShape(styleName);
+const glass = GLASSES[shape];
 const color = srmColor(srmMin, srmMax);
+const INK = "#2b1608";
+const LINE = 2.5;
 ---
 
-<svg class={className} viewBox="0 0 64 96" aria-hidden="true" data-testid="beer-glass">
-  {/* 中身 */}
-  <path d="M13 22 L17 86 Q17.4 90 21.4 90 L42.6 90 Q46.6 90 47 86 L51 22 Z" fill={color}></path>
-  {/* 中身の、左側の光 */}
-  <path d="M18.5 30 L21.5 82" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" fill="none"></path>
-  {/* 泡 */}
+<svg class={className} viewBox="0 0 64 96" aria-hidden="true" data-testid="beer-glass" data-glass={shape}>
+  {glass.base && <path d={glass.base} fill="#ffffff" stroke={INK} stroke-width={LINE} stroke-linejoin="round" />}
+  <path d={glass.beer} fill={color} stroke={INK} stroke-width={LINE} stroke-linejoin="round"></path>
+  <path d={glass.shine} stroke="#ffffff" stroke-opacity="0.55" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+  {glass.bubbles.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} fill="#ffffff" fill-opacity="0.6" />)}
+  {/* 泡。口の幅に合わせて、口の高さ（23）を軸に縮める。線の太さは、縮めた分だけ戻す */}
   <path
-    d="M10 22 Q8 14 16 13 Q18 6 27 9 Q33 3 40 9 Q49 6 50 14 Q57 15 54 22 Q53 26 48 25 Q44 29 38 26 Q32 30 26 26 Q20 29 16 25 Q11 26 10 22 Z"
+    transform={`translate(32 23) scale(${glass.foam}) translate(-32 -23)`}
+    d="M9.5 23 Q6 13 15.5 12 Q17.5 4.5 27 8 Q33 1.5 40.5 8 Q49.5 4.5 51 13 Q59 14.5 54.5 23 Q53 27.5 47.5 26 L47.5 34 Q47.5 38 44 38 Q40.5 38 40.5 34 L40.5 28 Q32 31.5 26 27 Q19.5 31 15.5 26.5 Q10.5 27.5 9.5 23 Z"
     fill="#fffdf5"
-    stroke="#e8e2d4"
-    stroke-width="1"
-  ></path>
-  {/* グラスのふち */}
-  <path d="M13 22 L17 86 Q17.4 90 21.4 90 L42.6 90 Q46.6 90 47 86 L51 22" fill="none" stroke="#78350f" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round"></path>
+    stroke={INK}
+    stroke-width={LINE / glass.foam}
+    stroke-linejoin="round"></path>
 </svg>

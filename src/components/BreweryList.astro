@@ -1,5 +1,6 @@
 ---
 // ブルワリーの一覧の本体（絞り込み、件数、カード、ページ送り）。/breweries と /breweries/prefecture/<番号> で使う。
+import BeerGlass from "#/components/BeerGlass.astro";
 import BreweryCard from "#/components/BreweryCard.astro";
 import BreweryFilter from "#/components/BreweryFilter.astro";
 import Pagination from "#/components/Pagination.astro";
@@ -25,7 +26,7 @@ const { breweries, totalCount, filters, prefectures, filterNote, basePath, param
 <BreweryFilter prefectures={prefectures} q={filters.q} prefectureId={filters.prefectureId} />
 
 <div class="mb-6 flex items-center gap-4">
-  <span class="badge badge-lg badge-secondary" data-testid="total-count">全{totalCount}件</span>
+  <span class="font-display font-bold text-lg" data-testid="total-count">全<span class="text-3xl mx-1 tabular-nums">{totalCount}</span>件</span>
   {filterNote && <span class="text-sm text-base-content/70">{filterNote}</span>}
 </div>
 
@@ -38,7 +39,7 @@ const { breweries, totalCount, filters, prefectures, filterNote, basePath, param
     </div>
   ) : (
     <div class="text-center py-20">
-      <div class="text-6xl mb-4">🏭</div>
+      <BeerGlass class="h-24 w-auto mx-auto mb-6" />
       <p class="text-lg text-base-content/70">
         {filterNote ? "条件に合うブルワリーが見つかりませんでした" : "ブルワリーがまだ登録されていません"}
       </p>

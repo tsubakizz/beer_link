@@ -1,7 +1,7 @@
 ---
 // ビールのカード（一覧と、スタイル・ブルワリーの詳細に並べる）。
 import BeerPlaceholder from "#/components/BeerPlaceholder.astro";
-import { formatAbv } from "#/lib/beer-format.ts";
+import { formatAbv, srmColor, srmTextColor } from "#/lib/beer-format.ts";
 import { OTHER_STYLE_NAME, type BeerSummary } from "#/lib/db/beers.ts";
 import { AVAILABILITY_LABELS } from "#/lib/labels.ts";
 import { imageUrl } from "#/lib/runtime.ts";
@@ -18,8 +18,8 @@ const availability = beer.availability && beer.availability !== "regular" ? beer
 ---
 
 <a href={`/beers/${beer.id}`}>
-  <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full">
-    <figure class="px-4 pt-4">
+  <div class="tile">
+    <figure>
       {
         beer.imageKey ? (
           <img
@@ -28,26 +28,34 @@ const availability = beer.availability && beer.availability !== "regular" ? beer
             width="200"
             height="200"
             loading="lazy"
-            class="rounded-xl h-48 w-full object-contain bg-base-200"
+            class="h-48 w-full object-contain bg-base-200"
           />
         ) : (
-          <BeerPlaceholder label={styleLabel} srmMin={beer.style?.srmMin} srmMax={beer.style?.srmMax} />
+          <BeerPlaceholder styleName={styleLabel} srmMin={beer.style?.srmMin} srmMax={beer.style?.srmMax} />
         )
       }
     </figure>
-    <div class="card-body">
-      <h3 class="card-title text-lg">{beer.name}</h3>
+    <div class="flex flex-col flex-1 gap-2 p-5">
+      <div>
+        <h3 class="text-lg font-bold leading-snug">{beer.name}</h3>
+        <p class="text-sm text-base-content/70 mt-1">{beer.brewery.name}</p>
+      </div>
 
-      <p class="text-sm text-base-content/70">{beer.brewery.name}</p>
+      {description && <p class="text-sm text-base-content/80 leading-relaxed line-clamp-2">{description}</p>}
 
-      {description && <p class="text-sm text-base-content/80 line-clamp-2">{description}</p>}
-
-      <div class="flex flex-wrap gap-2 mt-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-auto pt-2 font-display text-sm font-bold tabular-nums">
         {
-          styleLabel && <span class="badge badge-primary badge-sm">{styleLabel}</span>
+          styleLabel && (
+            <span
+              class="badge badge-sm h-auto py-0.5 border-0 font-bold"
+              style={`background-color:${srmColor(beer.style?.srmMin ?? null, beer.style?.srmMax ?? null)};color:${srmTextColor(beer.style?.srmMin ?? null, beer.style?.srmMax ?? null)}`}
+            >
+              {styleLabel}
+            </span>
+          )
         }
-        {beer.abv && <span class="badge badge-outline badge-sm">ABV: {formatAbv(beer.abv)}%</span>}
-        {beer.ibu && <span class="badge badge-outline badge-sm">IBU: {beer.ibu}</span>}
+        {beer.abv && <span>ABV: {formatAbv(beer.abv)}%</span>}
+        {beer.ibu && <span>IBU: {beer.ibu}</span>}
         {
           availability && (
             <span class:list={["badge badge-sm", availability === "discontinued" ? "badge-neutral" : "badge-outline"]}>{AVAILABILITY_LABELS[availability]}</span>

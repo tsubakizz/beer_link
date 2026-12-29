@@ -1,0 +1,14 @@
+---
+// 泡のふち（飾り）。色の付いた面の上の端に置くと、グラスに注いだビールのように見える。色は、文字の色（currentColor）。
+type Props = {
+  class?: string;
+};
+
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 1200 32" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+  <path
+    d="M0 0 H1200 V14 C1172 30 1132 28 1106 16 C1078 30 1030 34 1000 18 C968 28 930 26 904 14 C872 30 820 34 786 18 C756 28 716 28 690 15 C660 31 606 33 574 17 C546 28 506 27 480 14 C448 31 396 33 364 18 C334 28 296 27 270 15 C238 31 190 33 158 17 C130 28 92 27 66 15 C46 26 20 26 0 16 Z"
+  ></path>
+</svg>

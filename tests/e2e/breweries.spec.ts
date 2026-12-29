@@ -29,6 +29,28 @@ test("ブルワリーの一覧が開き、公開のものだけが並ぶ", async
   await expect(card).toContainText(`${SAMPLE_BREWERY.beerCount} ビール`);
 });
 
+test("ロゴのないブルワリーには、名前を組んだラベルが出る。文字は、ラベルからはみ出さない", async ({ page }) => {
+  for (const path of ["/breweries", `/breweries/${SAMPLE_BREWERY.id}`]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const labels = page.getByTestId("brewery-placeholder");
+    await expect(labels.first()).toBeVisible();
+    // 見出しと同じ名前なので、読み上げからは外す
+    await expect(labels.first()).toHaveAttribute("aria-hidden", "true");
+    const spill = await labels.evaluateAll((elements) =>
+      elements.flatMap((element) => {
+        const box = element.getBoundingClientRect();
+        return [...element.querySelectorAll("span")]
+          .map((span) => ({ text: span.textContent, rect: span.getBoundingClientRect() }))
+          .filter(({ rect }) => rect.right > box.right || rect.bottom > box.bottom)
+          .map(({ text }) => text);
+      }),
+    );
+    expect(spill, path).toEqual([]);
+  }
+  await expect(page.getByTestId("brewery-label-name").locator("span")).toHaveText(["見本", "ブルワリー"]);
+});
+
 test("都道府県を選ぶと、都道府県ごとの一覧へ進む（検索に載せるページ）", async ({ page }) => {
   await page.goto("/breweries");
   // 選択肢は、ブルワリーのある都道府県だけ

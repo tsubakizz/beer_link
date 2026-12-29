@@ -2,6 +2,9 @@
 // すべてのページの枠：head（メタ情報）、ヘッダー、フッター。泡は、ヘッダーとフッターと、トップの帯だけ（本文の後ろには出さない）。
 // 計測（GTM）は、本番だけで読み込む。広告のスクリプトは、まだ入れていない（審査が通るまで読み込まない）。
 import "#/styles/global.css";
+// 見出しの書体（使い分けは global.css の「書体」）。どのページでも使う
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource/line-seed-jp/700.css";
 import SiteFooter from "#/components/SiteFooter.astro";
 import SiteHeader from "#/components/SiteHeader.astro";
 import { stage } from "#/lib/runtime.ts";

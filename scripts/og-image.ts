@@ -1,9 +1,9 @@
 // SNS で共有したときに出る、サイトの画像（public/og-image.png）を作る。
-// ヘッダーと同じ色とロゴで、サイト名と合言葉を並べた 1 枚。HTML を Chromium で描いて、そのまま撮る。
+// サイトと同じ色・書体・ロゴで、サイト名と合言葉を並べた 1 枚（金色の面の上に泡）。HTML を Chromium で描いて、そのまま撮る。
 //
 //   dip og-image
 //
-// 画面のテストのコンテナ（Chromium と、日本語の書体 Noto Sans CJK が入っている）で動く。
+// 画面のテストのコンテナ（Chromium が入っている）で動く。
 // ロゴは、静的な画像の置き場所（r2-assets.beer-link.com）から読むので、ネットワークが要る。
 // 見た目を変えたいときは、下の HTML を直して、もう一度流す（出来た画像は git に入れる）。
 
@@ -14,20 +14,23 @@ import { LOGO_URL, OG_IMAGE, SITE_NAME, SITE_TAGLINE, SITE_URL } from "#/lib/sit
 
 const OUTPUT = fileURLToPath(new URL(`../public${OG_IMAGE.path}`, import.meta.url));
 
-// 英数字の書体は Geist（npm のパッケージから読む）。サイトのページは端末の書体で出すので、Geist を使うのはこの画像だけ。
-// どの端末で作っても同じ絵になるように、書体のファイルを HTML に埋め込む
-const geist = readFileSync(fileURLToPath(import.meta.resolve("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")));
+/** 書体のパッケージの CSS を、ファイルを埋め込んだ形にする（どの端末で作っても同じ絵になる） */
+function embeddedFont(css: string): string {
+  const url = import.meta.resolve(css);
+  return readFileSync(fileURLToPath(url), "utf8").replaceAll(
+    /url\((\.\/files\/[^)]+\.woff2)\)/g,
+    (_, file: string) => `url("data:font/woff2;base64,${readFileSync(fileURLToPath(new URL(file, url))).toString("base64")}")`,
+  );
+}
 
-/** 後ろの泡（サイトの背景と同じ飾り）：左からの位置、上からの位置、大きさ（px） */
+/** 後ろの泡（ヘッダーと同じ飾り）：左からの位置、上からの位置、大きさ（px） */
 const BUBBLES = [
-  [70, 90, 46],
-  [190, 470, 84],
-  [330, 60, 22],
-  [960, 80, 64],
-  [1090, 250, 30],
-  [1056, 372, 96],
-  [820, 560, 26],
-  [120, 280, 18],
+  [610, 150, 40],
+  [700, 500, 96],
+  [560, 560, 28],
+  [1110, 470, 60],
+  [1010, 110, 24],
+  [30, 540, 54],
 ];
 
 const html = `<!doctype html>
@@ -35,52 +38,60 @@ const html = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <style>
-      @font-face {
-        font-family: "Geist";
-        font-weight: 100 900;
-        src: url("data:font/woff2;base64,${geist.toString("base64")}") format("woff2");
-      }
+      ${embeddedFont("@fontsource-variable/bricolage-grotesque/index.css")}
+      ${embeddedFont("@fontsource/line-seed-jp/700.css")}
       * { margin: 0; box-sizing: border-box; }
       body {
         width: ${OG_IMAGE.width}px;
         height: ${OG_IMAGE.height}px;
         overflow: hidden;
         position: relative;
+        padding: 0 72px;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 36px;
-        /* ヘッダーと同じ（yellow-300 → yellow-400 → amber-400） */
-        background: linear-gradient(to right, #fde047, #facc15, #fbbf24);
-        color: #78350f;
-        font-family: "Geist", "Noto Sans CJK JP", sans-serif;
+        justify-content: space-between;
+        /* 面の色は src/styles/global.css の --color-lager・--color-stout・--color-foam と同じ */
+        background: #ffc72e;
+        color: #2b1608;
+        font-family: "Bricolage Grotesque Variable", "LINE Seed JP", sans-serif;
       }
+      .foam { position: absolute; inset: 0 0 auto; width: 100%; color: #fff6df; }
+      .foam div { height: 44px; background: currentColor; }
+      .foam svg { display: block; width: 100%; height: 40px; margin-top: -1px; }
       .bubble { position: absolute; border-radius: 9999px; background: rgb(255 255 255 / 0.35); }
-      .brand { display: flex; align-items: center; gap: 40px; position: relative; }
-      .logo {
-        width: 220px;
-        height: 220px;
-        border-radius: 9999px;
-        object-fit: cover;
-        background: #fff;
-        box-shadow: 0 12px 32px rgb(120 53 15 / 0.25);
-      }
-      h1 { font-size: 150px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-      .tagline { font-size: 52px; font-weight: 700; letter-spacing: 0.04em; position: relative; }
-      .domain { position: absolute; right: 48px; bottom: 36px; font-size: 30px; font-weight: 600; opacity: 0.8; }
+      .text { position: relative; padding-top: 40px; }
+      h1 { font-size: 176px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; }
+      .tagline { margin-top: 36px; font-size: 46px; font-weight: 700; font-feature-settings: "palt"; letter-spacing: 0.02em; }
+      .domain { margin-top: 44px; font-size: 30px; font-weight: 600; }
+      .logo { position: relative; margin-top: 40px; width: 260px; height: 260px; border-radius: 9999px; object-fit: cover; background: #fff; }
     </style>
   </head>
   <body>
     ${BUBBLES.map(([left, top, size]) => `<span class="bubble" style="left:${left}px;top:${top}px;width:${size}px;height:${size}px"></span>`).join("\n    ")}
-    <div class="brand">
-      <img class="logo" src="${LOGO_URL}" alt="" />
-      <h1>${SITE_NAME}</h1>
+    <div class="foam">
+      <div></div>
+      <svg viewBox="0 0 1200 32" preserveAspectRatio="none" fill="currentColor">
+        <path d="${foamPath()}"></path>
+      </svg>
     </div>
-    <p class="tagline">${SITE_TAGLINE}</p>
-    <p class="domain">${new URL(SITE_URL).host}</p>
+    <div class="text">
+      <h1>${SITE_NAME}</h1>
+      <p class="tagline">${SITE_TAGLINE}</p>
+      <p class="domain">${new URL(SITE_URL).host}</p>
+    </div>
+    <img class="logo" src="${LOGO_URL}" alt="" />
   </body>
 </html>`;
+
+/** 泡のふちの形は、サイトの部品と同じもの */
+function foamPath(): string {
+  const source = readFileSync(new URL("../src/components/FoamEdge.astro", import.meta.url), "utf8");
+  const path = /\bd="([^"]+)"/.exec(source)?.[1];
+  if (!path) {
+    throw new Error("泡のふちの形（src/components/FoamEdge.astro の path）を読めなかった");
+  }
+  return path;
+}
 
 const browser = await chromium.launch();
 try {
@@ -89,13 +100,14 @@ try {
   const ready = await page.evaluate(async () => {
     await document.fonts.ready;
     const logo = document.querySelector("img");
-    return { logo: (logo?.naturalWidth ?? 0) > 0, geist: document.fonts.check('800 150px "Geist"') };
+    const loaded = [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll(/["']/g, ""));
+    return { logo: (logo?.naturalWidth ?? 0) > 0, fonts: ["Bricolage Grotesque Variable", "LINE Seed JP"].filter((family) => !loaded.includes(family)) };
   });
   if (!ready.logo) {
     throw new Error(`ロゴを読めなかった（${LOGO_URL}）。ネットワークを確かめる`);
   }
-  if (!ready.geist) {
-    throw new Error("書体（Geist）を読めなかった");
+  if (ready.fonts.length > 0) {
+    throw new Error(`書体（${ready.fonts.join("、")}）を読めなかった`);
   }
   await page.screenshot({ path: OUTPUT, type: "png" });
   console.log(`作った：${OUTPUT}（${OG_IMAGE.width}×${OG_IMAGE.height}）`);

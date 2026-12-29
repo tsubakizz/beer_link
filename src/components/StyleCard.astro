@@ -1,5 +1,6 @@
 ---
-// スタイル一覧のカード。上の帯は、そのスタイルのビールの色（SRM）。
+// スタイル一覧のカード。上の面は、そのスタイルのビールの色（SRM）に、泡を載せたもの。
+import FoamEdge from "#/components/FoamEdge.astro";
 import { formatAbv, srmColor, srmTextColor } from "#/lib/beer-format.ts";
 import type { BeerStyle } from "#/lib/db/schema/index.ts";
 
@@ -11,35 +12,36 @@ const { style } = Astro.props;
 ---
 
 <a href={`/styles/${style.id}`}>
-  <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow cursor-pointer h-full overflow-hidden">
-    <div class="h-16 flex items-center justify-center px-4" style={`background-color:${srmColor(style.srmMin, style.srmMax)}`}>
-      <h3 class="card-title text-lg text-center line-clamp-2" style={`color:${srmTextColor(style.srmMin, style.srmMax)}`}>
+  <div class="tile">
+    <div class="relative min-h-28 flex items-end px-5 pt-9 pb-4" style={`background-color:${srmColor(style.srmMin, style.srmMax)}`}>
+      <FoamEdge class="absolute top-0 left-0 w-full h-5 text-white" />
+      <h3 class="text-xl font-bold leading-tight line-clamp-2" style={`color:${srmTextColor(style.srmMin, style.srmMax)}`}>
         {style.name}
       </h3>
     </div>
 
-    <div class="card-body pt-4">
+    <div class="flex flex-col flex-1 gap-2 p-5">
       {style.origin && <p class="text-sm text-base-content/70">発祥: {style.origin}</p>}
-      {(style.shortDescription || style.description) && <p class="text-sm text-base-content/80 line-clamp-3">{style.shortDescription || style.description}</p>}
+      {(style.shortDescription || style.description) && <p class="text-sm text-base-content/80 leading-relaxed line-clamp-3">{style.shortDescription || style.description}</p>}
 
-      <div class="flex flex-wrap gap-2 mt-auto pt-2">
+      <div class="flex flex-wrap gap-x-3 gap-y-1 mt-auto pt-2 font-display text-sm font-bold tabular-nums">
         {
-          style.abvMin && style.abvMax && (
-            <span class="badge badge-outline badge-sm">
+          style.abvMin !== null && style.abvMax !== null && (
+            <span>
               ABV: {formatAbv(style.abvMin)}-{formatAbv(style.abvMax)}%
             </span>
           )
         }
         {
-          style.ibuMin && style.ibuMax && (
-            <span class="badge badge-outline badge-sm">
+          style.ibuMin !== null && style.ibuMax !== null && (
+            <span>
               IBU: {style.ibuMin}-{style.ibuMax}
             </span>
           )
         }
         {
-          style.srmMin && style.srmMax && (
-            <span class="badge badge-outline badge-sm">
+          style.srmMin !== null && style.srmMax !== null && (
+            <span>
               SRM: {style.srmMin}-{style.srmMax}
             </span>
           )

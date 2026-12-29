@@ -1,6 +1,8 @@
 ---
 // ビアスタイルの一覧。絞り込み（キーワード、味の 5 つの範囲）とページ送り。
+import BeerGlass from "#/components/BeerGlass.astro";
 import Breadcrumb from "#/components/Breadcrumb.astro";
+import PageHeading from "#/components/PageHeading.astro";
 import Pagination from "#/components/Pagination.astro";
 import StyleCard from "#/components/StyleCard.astro";
 import StyleFilter from "#/components/StyleFilter.astro";
@@ -45,21 +47,17 @@ const params = styleFilterParams(filters);
   <div class="container mx-auto px-4 py-8">
     <Breadcrumb items={[{ label: "ビアスタイル" }]} />
 
-    <div class="text-center mb-10">
-      <h1 class="text-4xl font-bold mb-4">{heading}</h1>
-      {
-        !hasFilters && (
-          <p class="text-lg text-base-content/70 max-w-2xl mx-auto">
-            世界中には100種類以上のビアスタイルが存在します。 それぞれのスタイルが持つ独自の歴史、味の特徴、 そして楽しみ方を探索してみましょう。
-          </p>
-        )
-      }
-    </div>
+    <PageHeading
+      heading={heading}
+      lead={hasFilters
+        ? undefined
+        : "世界中には100種類以上のビアスタイルが存在します。それぞれのスタイルが持つ独自の歴史、味の特徴、そして楽しみ方を探索してみましょう。"}
+    />
 
     <StyleFilter filters={filters} />
 
     <div class="mb-6 flex items-center gap-4">
-      <span class="badge badge-lg badge-primary" data-testid="total-count">全{totalCount}件</span>
+      <span class="font-display font-bold text-lg" data-testid="total-count">全<span class="text-3xl mx-1 tabular-nums">{totalCount}</span>件</span>
       {hasFilters && <span class="text-sm text-base-content/70">フィルター適用中</span>}
     </div>
 
@@ -72,7 +70,7 @@ const params = styleFilterParams(filters);
         </div>
       ) : (
         <div class="text-center py-20">
-          <div class="text-6xl mb-4">🍺</div>
+          <BeerGlass class="h-24 w-auto mx-auto mb-6" />
           <p class="text-lg text-base-content/70">
             {hasFilters ? "条件に合うビアスタイルが見つかりませんでした" : "ビアスタイルがまだ登録されていません"}
           </p>

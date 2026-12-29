@@ -108,7 +108,7 @@ src/
 │   ├── media/              # 手元と検証用で、R2 の画像を配る道
 │   └── healthz.ts          # D1・R2 につながっているかの確認
 ├── layouts/                # ページの枠（head・ヘッダー・フッター）。管理画面は AdminLayout.astro
-├── components/             # ページの部品（.astro）。管理画面だけで使うものは admin/
+├── components/             # ページの部品（.astro）。管理画面だけで使うものは admin/。一覧・ガイドの見出しは PageHeading.astro、泡のふちは FoamEdge.astro、ガイドの頭の面と終わりの面は GuideHero.astro・GuideCallout.astro
 ├── styles/                 # Tailwind + DaisyUI
 ├── middleware.ts           # Access で閉じている所の入り口と、ログインしている会員の読み出し（Astro.locals.user）
 └── lib/
@@ -128,6 +128,9 @@ src/
     ├── radar.ts            # 味のレーダーチャートの計算（形は、本番の旧版で描かれているものに合わせてある）
     ├── external-url.ts     # 外へのリンク（http(s) だけを通す）
     ├── mail.ts contact.ts  # メールの送信（Resend）、お問い合わせの入力と文面
+    ├── brewery-label.ts    # ロゴのないブルワリーのラベル：名前の分け方、字の大きさ、色と柄（番号で決まる）
+    ├── guides.ts           # ガイドの色と柄（入り口のカードと本文のページでそろえる）
+    ├── beer-format.ts      # ビールの数字の見せ方、色（SRM）、グラスの絵の形
     ├── labels.ts           # DB に入れる値（regular・open など）の、日本語での呼び名
     ├── field-rules.ts      # ファイル（data/）と管理画面で同じにする、項目の決まり（読みの字、SNS のドメイン、緯度と経度の範囲、JAN）
     ├── detail-facts.ts     # 詳細に出す項目を、画面に出す形にする（読みと英語名、SNS・出典のリンク、日付）
@@ -228,13 +231,14 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - title・description・canonical は、`BaseLayout.astro` に渡す。title は `pageTitle()`（`src/lib/site.ts`）で作る（形は「ページの名前 | Beer Link」）
 - SNS で共有したときの画像（`og:image`）は、何も渡さなければサイトの画像（`public/og-image.png`）。そのページの写真があるときは、`BaseLayout.astro` の `ogImage` に `imageUrl()` の結果を渡す
 - 計測のタグ（GTM）は、`BaseLayout.astro` が本番だけで出す（`gtmIdFor()`）。ページの側で足さない。計測に混ぜないページの枠は `analytics={false}`（管理画面）
-- 色は、DaisyUI のテーマ（`src/styles/global.css` の `daisyui/theme`）で決める：primary は深い琥珀色、secondary はホップの緑、accent は濃い茶色。ボタン・バッジ・リンクは、テーマの色のクラス（`btn-primary`・`link-primary` など）で書き、琥珀色を直接（`bg-amber-600 text-white` など）書かない。色を足す・変えるときは、文字と地の比（4.5 以上）を測る。補足の文字の薄さは `text-base-content/70` まで（`/60` は足りない）
-- 画像は、ないのがふつう（ほかのサイトから取ってこない）。画像のないビールは `BeerPlaceholder.astro`（スタイルの色のグラスの絵）、ロゴのないブルワリーは `BreweryPlaceholder.astro`（頭文字と都道府県）。カードに出すビール（`BeerSummary`）は、そのためにスタイルの色（SRM）も読む
+- 色は、DaisyUI のテーマ（`src/styles/global.css` の `daisyui/theme`）で決める：primary は深い琥珀色、secondary はホップの緑、accent は濃い茶色。ボタン・バッジ・リンクは、テーマの色のクラス（`btn-primary`・`link-primary` など）で書き、琥珀色を直接（`bg-amber-600 text-white` など）書かない。色を足す・変えるときは、文字と地の比（4.5 以上）を測る。補足の文字の薄さは `text-base-content/70` まで（`/60` は足りない）。大きな面の色は `bg-lager`（ヘッダーと帯）・`bg-stout`（フッターと、いちばん押してほしいボタン）・`text-foam`（スタウトの上の文字）
+- 見た目は平らに：影（`shadow-*`）とグラデーションを使わず、線（`border-base-300`）と色の面で分ける（例外は、トップの写真の上に文字を載せるための暗い幕）。カードは `.tile`、「すべて見る →」のような続きへのリンクは `.more`（どちらも `global.css`）
+- 画像は、ないのがふつう（ほかのサイトから取ってこない）。画像のないビールは `BeerPlaceholder.astro`（スタイルの色のグラスの絵。形もスタイルの名前で変わる。`glassShape()`）、ロゴのないブルワリーは `BreweryPlaceholder.astro`（名前を組んだラベル。色 10 組 × 柄 7 種が番号で決まる。`src/lib/brewery-label.ts`）。柄（`LabelMotif.astro`）を足す・直すときは、左上（名前）と左下（都道府県）に、`accent` の色を置かない（文字が読めなくなる）。カードに出すビール（`BeerSummary`）は、そのためにスタイルの色（SRM）も読む
 - 星は `StarRating.astro`（数字も一緒に出る。横に数字を足さない）
 - 0 件のときは、数（「0 ビール」）や空の枠を出さない。足せるものなら、追加への導線にする
 - 泡は、ヘッダー・フッターと、トップのいちばん下の帯だけ。本文の後ろに置かない。動きを減らす設定の端末では止める
 - 見た目を直すときは、前と後の画面写真を撮る（`dip e2e -- --grep @shots`。`tmp/shots/current/` にできるので、フォルダの名前を変えて残す）
-- 書体は、端末のもの。書体のファイルを読み込まない（本番の旧版で実際に出ている見た目と同じ。並びは `src/styles/global.css` の `--font-sans` に書いて固定してある。Tailwind の既定に任せると、いまの版では別の並びになる）。入れるかどうかは、デザインの段階で tsubaki さんと決める。外の書体の配信（Google Fonts など）を `<link>` で足さない
+- 書体は 3 つ（`src/styles/global.css` の `--font-*`）。本文（`font-sans`）は端末のもの。見出し・ボタン・印（`font-display`。h1〜h4・`.btn`・`.badge` には自動で当たる）は Bricolage Grotesque と LINE Seed JP（太さは 700 だけ）。ブルワリーのラベル（`font-label`）は Dela Gothic One で、`BreweryPlaceholder.astro` だけが読み込む。長い文章に `font-display` を当てない（使う字の分だけファイルを読み込むので、重くなる）。書体のファイルは npm の `@fontsource` から自分のサイトで配り、外の配信（Google Fonts など）を `<link>` で足さない
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`。ブルワリーとビールの詳細の中身は、`src/lib/structured-data.ts` で組み立てる（ページに直接書かない。値のある項目だけを出す）
 - 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`（`src/lib/detail-facts.ts`）

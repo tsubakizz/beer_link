@@ -1,7 +1,11 @@
 ---
 // ガイドの入り口。文言は旧版のまま。
 import Breadcrumb from "#/components/Breadcrumb.astro";
+import GuideCallout from "#/components/GuideCallout.astro";
+import LabelMotif from "#/components/LabelMotif.astro";
+import PageHeading from "#/components/PageHeading.astro";
 import BaseLayout from "#/layouts/BaseLayout.astro";
+import { GUIDE_LOOKS } from "#/lib/guides.ts";
 import { pageTitle } from "#/lib/site.ts";
 
 const guides = [
@@ -9,22 +13,19 @@ const guides = [
     href: "/guides/beginners",
     title: "ビール入門",
     description: "ビールの基礎知識を学ぼう。原材料、製造工程、ビアスタイルの違いなど、ビールの世界への第一歩。",
-    icon: "🍺",
-    color: "bg-amber-100",
+    ...GUIDE_LOOKS.beginners,
   },
   {
     href: "/guides/tasting",
     title: "テイスティングガイド",
     description: "ビールの味わい方を知ろう。香り、味、見た目の楽しみ方から、フードペアリングまで。",
-    icon: "👃",
-    color: "bg-yellow-100",
+    ...GUIDE_LOOKS.tasting,
   },
   {
     href: "/styles",
     title: "ビアスタイル一覧",
     description: "世界中の様々なビアスタイルを紹介。あなたの好みのスタイルを見つけよう。",
-    icon: "📚",
-    color: "bg-orange-100",
+    ...GUIDE_LOOKS.styles,
   },
 ];
 ---
@@ -37,25 +38,20 @@ const guides = [
   <div class="container mx-auto px-4 py-8">
     <Breadcrumb items={[{ label: "ガイド" }]} />
 
-    <div class="text-center mb-12">
-      <h1 class="text-4xl font-bold mb-4">ビール入門ガイド</h1>
-      <p class="text-lg text-base-content/70 max-w-2xl mx-auto">
-        クラフトビールの世界へようこそ！ 初心者の方でも楽しめるガイドを用意しました。
-      </p>
-    </div>
+    <PageHeading heading="ビール入門ガイド" lead="クラフトビールの世界へようこそ！ 初心者の方でも楽しめるガイドを用意しました。" />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {
         guides.map((guide) => (
-          <a href={guide.href} class="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow">
-            <div class:list={[guide.color, "rounded-t-2xl p-8 text-center"]}>
-              <span class="text-6xl">{guide.icon}</span>
-            </div>
-            <div class="card-body">
-              <h2 class="card-title">{guide.title}</h2>
-              <p class="text-base-content/70">{guide.description}</p>
-              <div class="card-actions justify-end mt-4">
-                <span class="text-primary font-medium">読む →</span>
+          <a href={guide.href}>
+            <div class="tile">
+              <div class="relative h-56 p-6 overflow-hidden" style={`background-color:${guide.palette.ground};color:${guide.palette.ink}`}>
+                <LabelMotif motif={guide.motif} palette={guide.palette} class="absolute inset-0 w-full h-full" />
+                <h2 class="relative text-3xl font-bold leading-tight">{guide.title}</h2>
+              </div>
+              <div class="flex flex-col flex-1 items-start gap-4 p-6">
+                <p class="text-base-content/80 leading-relaxed">{guide.description}</p>
+                <span class="more mt-auto">読む →</span>
               </div>
             </div>
           </a>
@@ -63,17 +59,14 @@ const guides = [
       }
     </div>
 
-    <div class="mt-16 text-center">
-      <div class="bg-base-200 rounded-2xl p-8 max-w-3xl mx-auto">
-        <h2 class="text-2xl font-bold mb-4">もっとビールを楽しもう</h2>
-        <p class="text-base-content/70 mb-6">
-          ガイドを読んだら、実際にビールを探してみましょう。 お気に入りのビールを見つけて、レビューを投稿してみてください。
-        </p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a href="/beers" class="btn btn-primary">ビール一覧を見る</a>
-          <a href="/breweries" class="btn btn-outline">ブルワリーを探す</a>
-        </div>
-      </div>
+    <div class="mt-16">
+      <GuideCallout
+        heading="もっとビールを楽しもう"
+        text="ガイドを読んだら、実際にビールを探してみましょう。 お気に入りのビールを見つけて、レビューを投稿してみてください。"
+      >
+        <a href="/beers" class="btn btn-neutral">ビール一覧を見る</a>
+        <a href="/breweries" class="btn btn-outline">ブルワリーを探す</a>
+      </GuideCallout>
     </div>
   </div>
 </BaseLayout>

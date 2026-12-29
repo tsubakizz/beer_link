@@ -19,7 +19,7 @@ const SRM_COLORS: ReadonlyArray<readonly [number, string]> = [
   [8, "#E8C82A"],
   [10, "#D9A81C"],
   [13, "#C48A0F"],
-  [17, "#A86E0A"],
+  [17, "#A0680A"],
   [20, "#8B5408"],
   [24, "#6D3E06"],
   [30, "#4E2A04"],
@@ -28,8 +28,8 @@ const SRM_COLORS: ReadonlyArray<readonly [number, string]> = [
 
 const SRM_DARKEST = "#1A0F02";
 
-/** この値を超えたら、上に載せる文字を白にする */
-const SRM_LIGHT_TEXT_FROM = 15;
+/** この値を超えたら、上に載せる文字を白にする。色の切れ目とそろえる（ずらすと、文字と地の比が 4.5 を割る色ができる） */
+const SRM_LIGHT_TEXT_FROM = 13;
 
 export function srmColor(min: number | null, max: number | null): string {
   const srm = srmOf(min, max);
@@ -38,6 +38,30 @@ export function srmColor(min: number | null, max: number | null): string {
 
 export function srmTextColor(min: number | null, max: number | null): string {
   return srmOf(min, max) > SRM_LIGHT_TEXT_FROM ? "#FFFFFF" : "#1A1A1A";
+}
+
+export type GlassShape = "pint" | "tulip" | "vase" | "flute" | "stange";
+
+/**
+ * スタイルの名前と、グラスの形。上から順に当てはめ、どれにも当たらなければパイント。
+ * 一般によく知られた組み合わせ（ヴァイツェンは花瓶形、ケルシュは細い円筒など）と、一覧での見分けやすさで決めた、絵の決めごと。
+ * 特定の資料の対応表は使っていない。「このスタイルはこのグラスで」という案内ではない（文章では書かない）
+ */
+const GLASS_SHAPES: ReadonlyArray<readonly [RegExp, GlassShape]> = [
+  // 強いスタウトは、小ぶりの丸いグラスのほうが見慣れた形。ほかのスタウトはパイント
+  [/インペリアルスタウト/, "tulip"],
+  [/スタウト|ポーター/, "pint"],
+  [/ヴァイツェン|ウィート/, "vase"],
+  [/ケルシュ|アルト/, "stange"],
+  [
+    /IPA|ベルジャン|セゾン|トリペル|デュッベル|クアドルペル|ギャルド|ランビック|グーズ|クリーク|フランボワーズ|フランダース|アウトブライン|サワー|ゴーゼ|ヴァイセ|フルーツ|グレープ|バーレイワイン|ウィーヘヴィー/,
+    "tulip",
+  ],
+  [/ピルスナー|ヘレス|ラガー|ボック|メルツェン|デュンケル|エクスポート|シュバルツ|ラオホ/, "flute"],
+];
+
+export function glassShape(styleName: string | null | undefined): GlassShape {
+  return GLASS_SHAPES.find(([pattern]) => pattern.test(styleName ?? ""))?.[1] ?? "pint";
 }
 
 const DATE_FORMAT = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo" });

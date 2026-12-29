@@ -64,7 +64,7 @@ if (Astro.request.method === "POST") {
       <h1 class="text-3xl font-bold mb-2">レビューを編集</h1>
       <p class="text-base-content/70 mb-8">{beer.name}（{brewery.name}）</p>
 
-      <div class="card bg-base-100 shadow">
+      <div class="card bg-base-100 border border-base-300">
         <div class="card-body">
           <ReviewForm
             action={`${beerPath}/review/${review.id}/edit`}

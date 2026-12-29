@@ -33,12 +33,12 @@ const summary = FLAVORS.map(({ key, label }) => `${label} ${values[key] ?? "-"}`
   class="max-w-full h-auto"
   data-testid="flavor-radar"
 >
-  {chart.rings.map((points) => <polygon points={points} fill="none" stroke="#e5e7eb" />)}
-  {chart.axes.map((axis) => <line x1={chart.center.x} y1={chart.center.y} x2={axis.end.x} y2={axis.end.y} stroke="#e5e7eb" />)}
+  {chart.rings.map((points) => <polygon points={points} fill="none" stroke="#e0d8c8" />)}
+  {chart.axes.map((axis) => <line x1={chart.center.x} y1={chart.center.y} x2={axis.end.x} y2={axis.end.y} stroke="#e0d8c8" />)}
   <polygon points={chart.shape} fill="#f59e0b" fill-opacity="0.5" stroke="#d97706" stroke-width="2"></polygon>
   {
     chart.axes.map((axis) => (
-      <text x={axis.labelAt.x} y={axis.labelAt.y} dy={axis.dy} text-anchor={axis.anchor} font-size="14" fill="#6b7280">
+      <text x={axis.labelAt.x} y={axis.labelAt.y} dy={axis.dy} text-anchor={axis.anchor} font-size="14" fill="#5b4a3f">
         {axis.label}
       </text>
     ))

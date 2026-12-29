@@ -40,10 +40,10 @@ const description =
   `${nameWithOtherNames}の特徴、歴史、おすすめビールを紹介。${style.origin ? `発祥: ${style.origin}。` : ""}${SITE_NAME}でビアスタイルを学ぼう。`;
 
 const specs = [
-  style.abvMin && style.abvMax && { title: "アルコール度数", value: `${formatAbv(style.abvMin)}-${formatAbv(style.abvMax)}%` },
-  style.ibuMin && style.ibuMax && { title: "IBU (苦味)", value: `${style.ibuMin}-${style.ibuMax}` },
-  style.srmMin && style.srmMax && { title: "SRM (色)", value: `${style.srmMin}-${style.srmMax}` },
-  style.servingTempMin && style.servingTempMax && { title: "適温", value: `${style.servingTempMin}-${style.servingTempMax}°C` },
+  style.abvMin !== null && style.abvMax !== null && { title: "アルコール度数", value: `${formatAbv(style.abvMin)}-${formatAbv(style.abvMax)}%` },
+  style.ibuMin !== null && style.ibuMax !== null && { title: "IBU (苦味)", value: `${style.ibuMin}-${style.ibuMax}` },
+  style.srmMin !== null && style.srmMax !== null && { title: "SRM (色)", value: `${style.srmMin}-${style.srmMax}` },
+  style.servingTempMin !== null && style.servingTempMax !== null && { title: "適温", value: `${style.servingTempMin}-${style.servingTempMax}°C` },
 ].filter((spec) => !!spec);
 
 // 色の見本：幅の下から上までを、帯で見せる
@@ -104,14 +104,14 @@ const article = {
     {faqPage && <JsonLd data={faqPage} />}
 
     <div class="mb-10">
-      <h1 class="text-4xl font-bold mb-2">
+      <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-2">
         {style.name}
-        {otherNames.length > 0 && <span class="text-2xl font-normal text-base-content/70">（{otherNames.join("・")}）</span>}
+        {otherNames.length > 0 && <span class="text-2xl md:text-3xl text-base-content/70">（{otherNames.join("・")}）</span>}
       </h1>
       {style.origin && <p class="text-lg text-base-content/70">発祥: {style.origin}</p>}
       {
         guide && (
-          <p class="text-lg mt-4 max-w-3xl" data-testid="style-summary">
+          <p class="text-lg leading-relaxed mt-4 max-w-3xl" data-testid="style-summary">
             {guide.summary}
           </p>
         )
@@ -122,10 +122,10 @@ const article = {
       <div class="lg:col-span-2 space-y-6">
         {
           style.description && (
-            <div class="card bg-base-100 shadow">
+            <div class="card bg-base-100 border border-base-300">
               <div class="card-body">
                 <h2 class="card-title">概要</h2>
-                <p class="text-base-content/80 whitespace-pre-wrap">{style.description}</p>
+                <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{style.description}</p>
               </div>
             </div>
           )
@@ -133,24 +133,24 @@ const article = {
 
         {
           style.history && (
-            <div class="card bg-base-100 shadow">
+            <div class="card bg-base-100 border border-base-300">
               <div class="card-body">
                 <h2 class="card-title">歴史・起源</h2>
-                <p class="text-base-content/80 whitespace-pre-wrap">{style.history}</p>
+                <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{style.history}</p>
               </div>
             </div>
           )
         }
 
-        <div class="card bg-base-100 shadow">
+        <div class="card bg-base-100 border border-base-300">
           <div class="card-body">
             <h2 class="card-title">スペック</h2>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               {
                 specs.map((spec) => (
                   <div class="stat bg-base-200 rounded-lg p-4">
-                    <div class="stat-title text-xs">{spec.title}</div>
-                    <div class="stat-value text-lg">{spec.value}</div>
+                    <div class="stat-title text-xs text-base-content/80">{spec.title}</div>
+                    <div class="stat-value font-display text-2xl tracking-tight">{spec.value}</div>
                   </div>
                 ))
               }
@@ -170,14 +170,14 @@ const article = {
 
         {
           traits.length > 0 && (
-            <div class="card bg-base-100 shadow" data-testid="style-traits">
+            <div class="card bg-base-100 border border-base-300" data-testid="style-traits">
               <div class="card-body">
                 <h2 class="card-title">特徴</h2>
                 <dl class="space-y-4">
                   {traits.map((trait) => (
                     <div>
                       <dt class="font-bold">{trait.title}</dt>
-                      <dd class="text-base-content/80 whitespace-pre-wrap">{trait.text}</dd>
+                      <dd class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{trait.text}</dd>
                     </div>
                   ))}
                 </dl>
@@ -188,10 +188,10 @@ const article = {
 
         {
           guide?.ingredients && (
-            <div class="card bg-base-100 shadow">
+            <div class="card bg-base-100 border border-base-300">
               <div class="card-body">
                 <h2 class="card-title">原料と造り方</h2>
-                <p class="text-base-content/80 whitespace-pre-wrap">{guide.ingredients}</p>
+                <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{guide.ingredients}</p>
               </div>
             </div>
           )
@@ -199,7 +199,7 @@ const article = {
       </div>
 
       <div class="lg:col-span-1">
-        <div class="card bg-base-100 shadow sticky top-24">
+        <div class="card bg-base-100 border border-base-300 sticky top-24">
           <div class="card-body items-center">
             <h2 class="card-title">味の特性</h2>
             <FlavorRadar values={style} />
@@ -236,7 +236,7 @@ const article = {
     {
       comparisons.length > 0 && (
         <div class="mb-12" data-testid="style-comparisons">
-          <h2 class="text-2xl font-bold mb-6">似たスタイルとの違い</h2>
+          <h2 class="text-3xl font-bold mb-6">似たスタイルとの違い</h2>
           <ul class="space-y-3 mb-6">
             {comparisons.map((comparison) => (
               <li>
@@ -280,7 +280,7 @@ const article = {
     {
       guide && guide.examples.length > 0 && (
         <div class="mb-12" data-testid="style-examples">
-          <h2 class="text-2xl font-bold mb-2">代表的な銘柄</h2>
+          <h2 class="text-3xl font-bold mb-2">代表的な銘柄</h2>
           <p class="text-sm text-base-content/70 mb-4">このスタイルの手本として、よく挙げられるビールです。</p>
           <ul class="list-disc pl-6 space-y-1">
             {guide.examples.map((example) => (
@@ -300,18 +300,18 @@ const article = {
       guide && (guide.pairing || guide.glassware) && (
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12" data-testid="style-pairing">
           {guide.pairing && (
-            <div class="card bg-base-100 shadow">
+            <div class="card bg-base-100 border border-base-300">
               <div class="card-body">
                 <h2 class="card-title">合う料理</h2>
-                <p class="text-base-content/80 whitespace-pre-wrap">{guide.pairing}</p>
+                <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{guide.pairing}</p>
               </div>
             </div>
           )}
           {guide.glassware && (
-            <div class="card bg-base-100 shadow">
+            <div class="card bg-base-100 border border-base-300">
               <div class="card-body">
                 <h2 class="card-title">グラス</h2>
-                <p class="text-base-content/80 whitespace-pre-wrap">{guide.glassware}</p>
+                <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{guide.glassware}</p>
               </div>
             </div>
           )}
@@ -321,10 +321,10 @@ const article = {
 
     <div>
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold">このスタイルのビール</h2>
+        <h2 class="text-3xl font-bold">このスタイルのビール</h2>
         {
           beers.length > 0 && (
-            <a href={`/beers/style/${style.id}`} class="btn btn-outline btn-sm">
+            <a href={`/beers/style/${style.id}`} class="more">
               すべて見る →
             </a>
           )
@@ -362,12 +362,12 @@ const article = {
     {
       guide && guide.faqs.length > 0 && (
         <div class="mt-12" data-testid="style-faqs">
-          <h2 class="text-2xl font-bold mb-6">よくある質問</h2>
+          <h2 class="text-3xl font-bold mb-6">よくある質問</h2>
           <dl class="space-y-6 max-w-3xl">
             {guide.faqs.map((faq) => (
               <div>
                 <dt class="font-bold">{faq.question}</dt>
-                <dd class="text-base-content/80 whitespace-pre-wrap mt-1">{faq.answer}</dd>
+                <dd class="text-base-content/80 leading-relaxed whitespace-pre-wrap mt-1">{faq.answer}</dd>
               </div>
             ))}
           </dl>

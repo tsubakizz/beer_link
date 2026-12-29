@@ -1,27 +1,56 @@
 ---
-// 画像のないビールの見た目：スタイルの色で満たしたグラスの絵と、スタイルの名前。
+// 画像のないビールの見た目：スタイルの色で満たしたグラスの絵。後ろの面と丸（コースター）も、その色を薄めたもの。
 // 画像は、ないのがふつう（ほかのサイトから取ってこない）。その前提で、ない状態を「欠けている」ように見せない。
 import BeerGlass from "#/components/BeerGlass.astro";
+import { srmColor } from "#/lib/beer-format.ts";
 
 type Props = {
-  /** スタイルの名前（「その他」のときは、自分で書いた名前）。なければ出さない */
+  /** 詳細で、グラスの下に出すスタイルの名前（「その他」のときは、自分で書いた名前）。カードでは、下の印に出るので渡さない */
   label?: string | null;
+  /** グラスの形を決める、スタイルの名前 */
+  styleName?: string | null;
   srmMin?: number | null;
   srmMax?: number | null;
   /** カード（一覧）か、詳細か */
   size?: "card" | "detail";
 };
 
-const { label = null, srmMin = null, srmMax = null, size = "card" } = Astro.props;
+const { label = null, styleName = null, srmMin = null, srmMax = null, size = "card" } = Astro.props;
 ---
 
 <div
-  class:list={[
-    "rounded-xl w-full bg-gradient-to-b from-amber-50 to-amber-100 flex flex-col items-center justify-center gap-2",
-    size === "card" ? "h-48" : "aspect-square shadow-lg",
-  ]}
+  class:list={["placeholder", size === "card" ? "h-48" : "aspect-square rounded-2xl"]}
+  style={`--beer:${srmColor(srmMin, srmMax)}`}
   data-testid="beer-placeholder"
 >
-  <BeerGlass srmMin={srmMin} srmMax={srmMax} class={size === "card" ? "h-28 w-auto" : "h-48 w-auto"} />
-  {label && <span class:list={["font-medium text-amber-900 px-3 text-center line-clamp-1", size === "card" ? "text-xs" : "text-sm"]}>{label}</span>}
+  <BeerGlass styleName={styleName} srmMin={srmMin} srmMax={srmMax} class={size === "card" ? "relative h-36 w-auto" : "relative h-3/5 w-auto"} />
+  {label && <span class="relative font-display font-bold text-stout text-lg px-4 text-center">{label}</span>}
 </div>
+
+<style>
+  .placeholder {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+    overflow: hidden;
+    /* 色の濃いビール（スタウトなど）でも、上のグラスと文字が読めるように、白を多めに混ぜる */
+    background: color-mix(in oklab, var(--beer) 22%, white);
+  }
+
+  /* コースター */
+  .placeholder::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 128%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -34%);
+    background: color-mix(in oklab, var(--beer) 42%, white);
+  }
+</style>

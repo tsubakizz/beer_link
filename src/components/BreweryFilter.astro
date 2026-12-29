@@ -15,7 +15,7 @@ const { prefectures, q, prefectureId } = Astro.props;
 const hasFilters = !!q || prefectureId !== null;
 ---
 
-<form method="get" action="/breweries" class="card bg-base-100 shadow mb-8">
+<form method="get" action="/breweries" class="card bg-base-100 border border-base-300 mb-8">
   <div class="card-body">
     <div class="join w-full mb-4">
       <input
