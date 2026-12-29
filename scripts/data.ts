@@ -191,7 +191,7 @@ async function importData(): Promise<void> {
   console.log(
     `\n新しいブルワリー ${counts.newBreweries}、新しいビール ${counts.newBeers}、項目を入れるブルワリー ${counts.updatedBreweries}、項目を入れるビール ${counts.updatedBeers}、変わらないもの ${counts.unchanged}`,
   );
-  console.log(`解説を入れるスタイル ${stylePlan.counts.updated}、変わらないスタイル ${stylePlan.counts.unchanged}`);
+  console.log(`新しいスタイル ${stylePlan.counts.registered}、解説を入れるスタイル ${stylePlan.counts.updated}、変わらないスタイル ${stylePlan.counts.unchanged}`);
   if (dryRun) {
     console.log(`--dry-run なので、${stageName}の D1 には入れていない（${statements.length} 件の文）`);
     return;

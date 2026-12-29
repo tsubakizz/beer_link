@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createDb } from "#/lib/db/client.ts";
-import { beerStyles } from "#/lib/db/schema/index.ts";
+import { beerStyleOtherNames, beerStyles } from "#/lib/db/schema/index.ts";
 import { loadStyleState, planStyleImport, type StyleImportPlan } from "#/lib/db/style-import.ts";
 import { getStyleDetail } from "#/lib/db/styles.ts";
 import { inlineSql } from "#/lib/sql.ts";
@@ -94,7 +94,7 @@ describe("スタイルの解説の取り込み", () => {
     expect(result.errors).toEqual([]);
     expect(result.changes).toEqual(["IPA：解説を入れる、IBU の下を入れる（40）、IBU の上を入れる（70）、色（SRM）の下を入れる（6）、色（SRM）の上を入れる（14）"]);
     expect(result.conflicts).toEqual(["IPA：度数の下が食い違う（DB は 5、ファイルは 5.5）"]);
-    expect(result.counts).toEqual({ updated: 1, unchanged: 0 });
+    expect(result.counts).toEqual({ registered: 0, updated: 1, unchanged: 0 });
     await apply(result);
 
     const style = await styleOf("IPA");
@@ -111,7 +111,7 @@ describe("スタイルの解説の取り込み", () => {
     expect(result.statements).toEqual([]);
     expect(result.changes).toEqual([]);
     expect(result.conflicts).toHaveLength(1);
-    expect(result.counts).toEqual({ updated: 0, unchanged: 1 });
+    expect(result.counts).toEqual({ registered: 0, updated: 0, unchanged: 1 });
   });
 
   it("ファイルを直すと、解説をまるごと入れ替える", async () => {
@@ -129,6 +129,66 @@ describe("スタイルの解説の取り込み", () => {
     await apply(result);
     expect(await styleOf("IPA")).toMatchObject({ abvMin: 5.5, abvMax: 7.5, ibuMin: 40, ibuMax: 70, srmMin: 6, srmMax: 14 });
     expect(planStyleImport([entry], await readState(), { overwriteSpecs: true }).statements).toEqual([]);
+  });
+});
+
+const register = (name: string, parent: string, otherName: string) =>
+  IPA.replace(
+    "name: IPA\n",
+    `name: ${name}
+register:
+  short_description: 短い説明。
+  origin: アメリカ
+  history: 歴史の文。
+  bitterness: 4
+  sweetness: 2
+  body: 3
+  aroma: 4
+  sourness: 1
+  other_names:
+    - name: ${otherName}
+  parent: ${parent}
+`,
+  );
+
+describe("新しいスタイルの登録（register）", () => {
+  it("似た名前か、登録にない上位のスタイルがあれば、何も入れない", async () => {
+    const similar = await plan(entryOf("a", register("ぺーるえーる", "IPA", "別名A")));
+    expect(similar.errors).toEqual(["a.yaml：「ぺーるえーる」と同じか似た名前「ペールエール」が、もうある"]);
+    expect(similar.statements).toEqual([]);
+    const unknown = await plan(entryOf("a", register("新しいIPA", "どこにもないスタイル", "別名A")));
+    expect(unknown.errors).toEqual(["a.yaml：register の parent「どこにもないスタイル」が、登録にない"]);
+  });
+
+  it("スタイル・別名・上位との関係を足す。一緒に足すスタイルどうしは、互いに名前を書ける", async () => {
+    // 先に読むファイルが、あとのファイルのスタイルを、上位と「違い」の両方に書いている
+    const child = entryOf("a", register("孫のIPA", "子のIPA", "別名A").replace("  - style: ペールエール", "  - style: 子のIPA"));
+    const parent = entryOf("b", register("子のIPA", "IPA", "別名B"));
+    const result = await plan(child, parent);
+    expect(result.errors).toEqual([]);
+    expect(result.changes).toEqual(["孫のIPA：スタイルを登録して、解説を入れる", "子のIPA：スタイルを登録して、解説を入れる"]);
+    expect(result.counts).toEqual({ registered: 2, updated: 0, unchanged: 0 });
+    await apply(result);
+
+    const added = await styleOf("孫のIPA");
+    expect(added).toMatchObject({ shortDescription: "短い説明。", origin: "アメリカ", history: "歴史の文。", bitterness: 4, abvMin: 5.5, srmMax: 14, status: "approved" });
+    expect(added?.createdAt).toBeInstanceOf(Date);
+    const middle = await styleOf("子のIPA");
+    const detail = await getStyleDetail(db, middle?.id ?? 0);
+    expect(detail?.otherNames).toEqual(["別名B"]);
+    expect(detail?.parents.map(({ name }) => name)).toEqual(["IPA"]);
+    expect(detail?.children.map(({ name }) => name)).toEqual(["孫のIPA"]);
+
+    const again = await plan(child, parent);
+    expect(again.statements).toEqual([]);
+    expect(again.counts).toEqual({ registered: 0, updated: 0, unchanged: 2 });
+  });
+
+  it("別名とも重ならない。登録したあとは、register を書き換えても変わらない", async () => {
+    expect((await plan(entryOf("c", register("別名A", "IPA", "別名C")))).errors).toEqual(["c.yaml：「別名A」と同じか似た名前「別名A」が、もうある"]);
+    const edited = await plan(entryOf("b", register("子のIPA", "IPA", "別名B").replace("短い説明。", "別の説明。")));
+    expect(edited.statements).toEqual([]);
+    expect(await db.select({ name: beerStyleOtherNames.name }).from(beerStyleOtherNames)).toHaveLength(2);
   });
 });
 

@@ -13,7 +13,8 @@ description: ビアスタイルの解説（スタイルのページの本文・�
 2. **資料を読む**（WebFetch）。1 スタイルにつき、BJCP のページを 1 回。間隔を空ける。**Brewers Association のもの（CraftBeer.com とスタイルのガイドライン）は、開かない・出典にしない**（利用規約のため。`docs/style-guide-list.md` の 4）。WebFetch は要約を返すので、頼む文に次を入れる
    - 節（Appearance・Aroma・Flavor・Mouthfeel・Characteristic Ingredients・Style Comparison）ごとに、**程度の言葉を原文の英語のまま**添えて、事実を箇条書きにすること
    - Vital Statistics、分類の番号と名前、Commercial Examples は、そのまま
-3. **ファイルに書く**（`data/styles/<英語の名前>.yaml`）。`name` は、登録してある名前とぴったり同じに
+   - 新しく登録するスタイルでは、Overall Impression・History・Comments の節も（`register` に使う）
+3. **ファイルに書く**（`data/styles/<英語の名前>.yaml`）。`name` は、登録してある名前とぴったり同じに。新しく登録するスタイルは、`register` も書く（`docs/data-guide.md` の「新しいスタイルの登録」）
 4. `dip data check`。不備は全部直す（サブエージェントでは `cd` が次のコールに残らず、dip が動かない。検査・取り込みは、呼び出した側がまとめて流す）
 5. 書いた本人ではないエージェントが確かめる（`verify-beer-data`）→ 直す
 6. `dip data check --links` → `dip data import --dry-run` → `dip data import`（手元の D1）。数値の食い違いは、まとめて tsubaki さんに渡す

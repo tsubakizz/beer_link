@@ -114,6 +114,33 @@ describe("スタイルの解説のファイル", () => {
     expect(parse(withLine("    a: ホップを多く使うから。\n", "")).problems).toEqual(["faqs の 1 件目の a：書いていない（必ず要る）"]);
   });
 
+  it("新しく登録するときの値（register）を読む。5 段階の値と短い説明は、必ず要る", () => {
+    expect(parse(FULL).entry?.registration).toBeNull();
+    const withRegister = (body: string) => parse(withLine("summary: ", `register:\n${body}summary: `));
+    const flavors = "  bitterness: 4\n  sweetness: 0\n  body: 3\n  aroma: 5\n  sourness: 1\n";
+    expect(withRegister(`  short_description: 短い説明\n${flavors}  parent: IPA\n  other_names:\n    - name: 別名\n`).entry?.registration).toEqual({
+      shortDescription: "短い説明",
+      origin: null,
+      history: null,
+      bitterness: 4,
+      sweetness: 0,
+      body: 3,
+      aroma: 5,
+      sourness: 1,
+      otherNames: ["別名"],
+      parent: "IPA",
+    });
+    expect(withRegister(flavors.replace("aroma: 5", "aroma: 6").replace("  body: 3\n", "")).problems).toEqual([
+      "register の short_description：書いていない（必ず要る）",
+      "register の body：書いていない（必ず要る）",
+      "register の aroma：0〜5 の間で書く",
+    ]);
+    expect(withRegister(`  short_description: 短い説明\n${flavors}  parent: 見本IPA\n  other_names:\n    - name: 見本IPA\n`).problems).toEqual([
+      "register の other_names：スタイルの名前か、ほかの別名と同じものがある",
+      "register の parent：このスタイル自身は書けない",
+    ]);
+  });
+
   it("同じスタイルを、2 つのファイルに書けない", () => {
     const first = parse(FULL, "a").entry as StyleEntry;
     const second = parse(FULL, "b").entry as StyleEntry;

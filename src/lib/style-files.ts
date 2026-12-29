@@ -3,8 +3,10 @@
 // Worker には入らない（scripts/data.ts とテストだけが読む）。
 
 import { parse as parseYaml } from "yaml";
-import { ABV_SPEC, IBU_SPEC } from "#/lib/admin-forms.ts";
+import { ABV_SPEC, IBU_SPEC, ORIGIN_MAX, OTHER_NAMES_MAX } from "#/lib/admin-forms.ts";
 import { IMPORT_KEY_MAX, IMPORT_KEY_PATTERN, isMap, Reader, readSources } from "#/lib/data-files.ts";
+import { SCALE_MAX, SHORT_DESCRIPTION_MAX, STYLE_SCALE_MIN } from "#/lib/db/schema/columns.ts";
+import type { FlavorKey } from "#/lib/flavors.ts";
 import type { StyleGuide } from "#/lib/style-guide.ts";
 import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
 
@@ -21,6 +23,8 @@ export const STYLE_DIFFERENCE_COUNT_MAX = 8;
 export const STYLE_EXAMPLE_MAX = 12;
 /** 色の数字（SRM）の範囲 */
 const SRM_SPEC = { min: 1, max: 80, integer: true } as const;
+/** 味の 5 段階（0 は「ない」） */
+const FLAVOR_SPEC = { min: STYLE_SCALE_MIN, max: SCALE_MAX, integer: true } as const;
 
 /** ファイルに書いた数値（度数・IBU・色の幅）。書いていない項目は null */
 export type StyleSpecs = {
@@ -32,6 +36,16 @@ export type StyleSpecs = {
   srmMax: number | null;
 };
 
+/** 新しく登録するときの値（register）。登録にないスタイルにだけ使う。登録したあとは、管理画面が正 */
+export type StyleRegistration = Record<FlavorKey, number | null> & {
+  shortDescription: string;
+  origin: string | null;
+  history: string | null;
+  otherNames: Array<string>;
+  /** 上位のスタイル（「アメリカンポーター」なら「ポーター」）。登録してあるか、一緒に登録するスタイルの名前 */
+  parent: string | null;
+};
+
 export type StyleEntry = {
   /** ファイルの名前（拡張子なし） */
   key: string;
@@ -39,12 +53,14 @@ export type StyleEntry = {
   name: string;
   guide: StyleGuide;
   specs: StyleSpecs;
+  /** 書いていなければ null（＝登録してあるスタイルの解説） */
+  registration: StyleRegistration | null;
 };
 
 export type ParsedStyleFile = { entry: StyleEntry | null; problems: Array<string> };
 
 const STYLE_KEYS =
-  "name・summary・appearance・aroma・taste・mouthfeel・ingredients・differences・examples・pairing・glassware・faqs・classifications・specs・verified・sources";
+  "name・register・summary・appearance・aroma・taste・mouthfeel・ingredients・differences・examples・pairing・glassware・faqs・classifications・specs・verified・sources";
 
 const EMPTY_SPECS: StyleSpecs = { abvMin: null, abvMax: null, ibuMin: null, ibuMax: null, srmMin: null, srmMax: null };
 
@@ -80,6 +96,51 @@ function readSpecs(reader: Reader, problems: Array<string>): StyleSpecs {
   return result;
 }
 
+function readRegistration(reader: Reader, name: string, problems: Array<string>): StyleRegistration | null {
+  const map = reader.nested("register");
+  if (map === null) {
+    return null;
+  }
+  const register = new Reader(map, "register の ", problems);
+  const flavor = (key: FlavorKey): number | null => {
+    const before = problems.length;
+    const value = register.number(key, FLAVOR_SPEC);
+    if (value === null && problems.length === before) {
+      register.fail(key, "書いていない（必ず要る）");
+    }
+    return value;
+  };
+  const otherNames = register.maps("other_names").map((item, index) => {
+    const other = new Reader(item, `register の other_names の ${index + 1} 件目の `, problems);
+    const value = other.requiredLine("name", SUBMIT_NAME_MAX);
+    other.done("name");
+    return value;
+  });
+  if (new Set([name, ...otherNames]).size !== otherNames.length + 1) {
+    register.fail("other_names", "スタイルの名前か、ほかの別名と同じものがある");
+  }
+  if (otherNames.length > OTHER_NAMES_MAX) {
+    register.fail("other_names", `${OTHER_NAMES_MAX} 個まで`);
+  }
+  const result: StyleRegistration = {
+    shortDescription: register.requiredLine("short_description", SHORT_DESCRIPTION_MAX),
+    origin: register.line("origin", ORIGIN_MAX),
+    history: register.lines("history", STYLE_SECTION_MAX),
+    bitterness: flavor("bitterness"),
+    sweetness: flavor("sweetness"),
+    body: flavor("body"),
+    aroma: flavor("aroma"),
+    sourness: flavor("sourness"),
+    otherNames,
+    parent: register.line("parent", SUBMIT_NAME_MAX),
+  };
+  if (result.parent === name) {
+    register.fail("parent", "このスタイル自身は書けない");
+  }
+  register.done("short_description・origin・history・bitterness・sweetness・body・aroma・sourness・other_names・parent");
+  return result;
+}
+
 /** 1 つのファイルを読む。key は、ファイルの名前（拡張子なし）。today は、今日の日付（先の日付を断るのに使う） */
 export function parseStyleFile(key: string, text: string, { today }: { today: string }): ParsedStyleFile {
   const problems: Array<string> = [];
@@ -98,6 +159,7 @@ export function parseStyleFile(key: string, text: string, { today }: { today: st
 
   const reader = new Reader(parsed, "", problems);
   const name = reader.requiredLine("name", SUBMIT_NAME_MAX);
+  const registration = readRegistration(reader, name, problems);
   const summary = reader.requiredLine("summary", STYLE_SUMMARY_MAX);
   const section = (field: string) => reader.lines(field, STYLE_SECTION_MAX);
   const appearance = section("appearance");
@@ -180,6 +242,7 @@ export function parseStyleFile(key: string, text: string, { today }: { today: st
       key,
       name,
       specs,
+      registration,
       guide: { summary, appearance, aroma, taste, mouthfeel, ingredients, pairing, glassware, differences, examples, faqs, classifications, sources, verifiedOn },
     },
     problems: [],
