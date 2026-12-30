@@ -31,19 +31,28 @@ beers:
     availability: 定番
     official_url: https://wakayama-brewery.com/agara-brand-products/agara-craft-weizen/
     short_description: 小麦麦芽を 50% 使ったヴァイツェン。
+    description: |
+      使う麦芽の半分が小麦麦芽のヴァイツェン。ホップの香りは、できるだけ抑えている。公式は、酵母から出る、バナナに似たフルーティーな香りを生かすためだと説明している。口当たりは柔らかいという。
+    supplement: |
+      麦芽：小麦麦芽50％
     sources:
       - url: https://wakayama-brewery.com/agara-brand-products/agara-craft-weizen/
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、小麦麦芽の割合、通年の商品であること
+        note: 名前、スタイル、度数、小麦麦芽の割合、香りと口当たりの説明、通年の商品であること
   - key: ipa
     name: AGARA CRAFT IPA
     style: IPA
     official_url: https://wakayama-brewery.com/agara-brand-products/%ef%bd%89%ef%bd%90%ef%bd%81/
     short_description: モザイクを中心に、4 種類のホップを使った IPA。
+    description: |
+      ディップホップ製法で仕込む IPA。公式は、香りをマンゴーやパッションフルーツにたとえている。ホップは 4 種類を合わせていて、中心は MOSAIC。
+    supplement: |
+      ホップ：MOSAICを中心に4種類
+      造り方：ディップホップ製法
     sources:
       - url: https://wakayama-brewery.com/agara-brand-products/%ef%bd%89%ef%bd%90%ef%bd%81/
         fetched: 2026-12-30
-        note: 名前、ホップ
+        note: 名前、ホップ、造り方、香りの説明
       - &products {url: "https://wakayama-brewery.com/agara-brand-products/", fetched: 2026-12-30, note: "名前、商品のページ"}
       - &lineup {url: "https://wakayama-brewery.com/our-beer/", fetched: 2026-12-30, note: "スタイル"}
   - key: pale-ale

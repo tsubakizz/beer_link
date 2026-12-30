@@ -24,47 +24,108 @@ sources:
 beers:
   - key: midas-touch
     name: Midas Touch
+    name_kana: まいだすたっち
     style: フルーツビール
     availability: 定番
     official_url: https://www.awakihara.jp/2024/07/26/midas-touch/
     short_description: 宮崎県産のライチを使ったビール。
+    description: |
+      宮崎県産のライチを使うビールで、ブルワリーの定番の 1 つ。公式は、軽くてスッキリした味だと説明している。
+    supplement: |
+      造り方：宮崎県産のライチを使う
     sources:
       - url: https://www.awakihara.jp/2024/07/26/midas-touch/
         fetched: 2026-12-30
-        note: 使っている果物
+        note: 名前の読み、使っている果物、味の説明、定番であること
       - &products
         url: https://www.awakihara.jp/category/%e8%a3%bd%e5%93%81/
         fetched: 2026-12-30
         note: 名前、使っている原料、定番の区分（Midas Touch）、商品のページ
   - key: fantastic-voyage
     name: Fantastic Voyage
+    name_kana: ふぁんたすてぃっくぼやーじ
     style: フルーツビール
     official_url: https://www.awakihara.jp/2024/08/05/fantastic-voyage/
     short_description: へべすの果汁と皮を使ったビール。
-    sources: [*products]
+    description: |
+      宮崎県に固有の柑橘「へべす」で造る。使うのは、日向市の農家が育てたもの。農薬を使わずに育てているので、果汁だけでなく、皮も原料にしていると公式は説明している。
+    supplement: |
+      造り方：宮崎県日向市産のへべすの、果汁と皮を使う
+    sources:
+      - url: https://www.awakihara.jp/2024/08/05/fantastic-voyage/
+        fetched: 2026-12-30
+        note: 名前の読み、使っている果物と産地、皮も使う理由
+      - *products
   - key: my-sharona
     name: My Sharona
+    name_kana: まいしゃろーな
     style: フルーツビール
     official_url: https://www.awakihara.jp/2024/08/27/my-sharona/
     short_description: ピンクグアバを使ったビール。
-    sources: [*products]
+    description: |
+      宮崎県産のピンクグアバの果汁を使ったビール。公式によれば、苦みは抑えてある。
+    supplement: |
+      造り方：宮崎県産のピンクグアバの果汁を使う
+    sources:
+      - url: https://www.awakihara.jp/2024/08/27/my-sharona/
+        fetched: 2026-12-30
+        note: 名前の読み、使っている果物と産地、味の説明
+      - *products
   - key: lucy-in-the-sky-with-diamonds
     name: Lucy in the Sky with Diamonds
     official_url: https://www.awakihara.jp/2024/09/13/lucy-in-the-sky-with-diamonds/
     short_description: ホップを 4 種類使ったビール。
-    sources: [*products]
+    description: |
+      苦みを強く出すために、ホップの量を多めにしたビール。ホップは 4 種類で、公式は、苦みとあわせて香りも特徴に挙げている。
+    sources:
+      - url: https://www.awakihara.jp/2024/09/13/lucy-in-the-sky-with-diamonds/
+        fetched: 2026-12-30
+        note: ホップの種類の数と量、味の説明
+      - *products
   - key: cinnamon-girl
     name: Cinnamon Girl
+    name_kana: しなもんがーる
     style: スパイス・ハーブビール
     official_url: https://www.awakihara.jp/2024/08/21/cinnamon-girl/
     short_description: シナモンを使ったビール。
-    sources: [*products]
+    description: |
+      シナモンに、宮崎県産の安納芋を組み合わせたビール。公式は、シナモンのスパイシーさが強く出ていると説明している。
+    supplement: |
+      造り方：宮崎県産の安納芋とシナモンを使う
+    sources:
+      - url: https://www.awakihara.jp/2024/08/21/cinnamon-girl/
+        fetched: 2026-12-30
+        note: 名前の読み、使っている原料と産地、味の説明
+      - *products
   - key: iwai-medeta
     name: 祝目出度
+    name_kana: いわいめでた
     style: フルーツビール
     official_url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
     short_description: 宮崎県産の柚子を、果汁と皮の両方で使ったビール。
+    description: |
+      祝いの席に向けて造った、柚子のビール。モチーフは、福岡の「博多祇園山笠」のころによく唄われる「いわいめでた」。
+
+      柚子は宮崎県産で、自社で管理する畑で収穫したもの。農薬を使わずに育てていて、果汁と一緒に皮も原料にする。
+    supplement: |
+      造り方：自社で管理する畑の、宮崎県産の柚子の、果汁と果皮を使う
+      名前の由来：「博多祇園山笠」の時期に唄われることが多い「いわいめでた」がモチーフ
     sources:
       - url: https://www.awakihara.jp/2024/10/23/%e7%a5%9d%e7%9b%ae%e5%87%ba%e5%ba%a6/
         fetched: 2026-12-30
-        note: 名前、使っている柚子
+        note: 名前と読み、使っている柚子、名前の由来
+  - key: deep-impact
+    name: Deep Impact
+    name_kana: でぃーぷいんぱくと
+    style: スパイス・ハーブビール
+    official_url: https://www.awakihara.jp/2024/10/11/deep-impact/
+    short_description: 宮崎県産の唐辛子を使ったビール。
+    description: |
+      原料に、宮崎県でとれた唐辛子を多く使う。公式が合わせる料理に勧めるのは、麻婆豆腐のような辛いもの。料理がとても辛いと、甘さを感じるとも言われているという。
+    supplement: |
+      造り方：宮崎県産の唐辛子を使う
+      合う料理：麻婆豆腐などの辛い料理
+    sources:
+      - url: https://www.awakihara.jp/2024/10/11/deep-impact/
+        fetched: 2026-12-30
+        note: 名前と読み、使っている原料と産地、合う料理

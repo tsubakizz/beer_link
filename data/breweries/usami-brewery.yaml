@@ -32,26 +32,86 @@ beers:
     abv: 4.5
     official_url: https://usami-jibeer.com/distinations/usami-ga/
     short_description: 大麦麦芽だけを使い、伊豆の海洋深層水を加えたビール。
+    description: |
+      大麦麦芽とホップで造るゴールデンエール。伊豆の海洋深層水を加えていて、公式は、海のミネラルが味をまろやかにしていると説明している。泡のきめは細かい。
+
+      合わせる料理には魚を勧めており、カルパッチョのように、レモンの味が効いたものを例に挙げる。2016 年に、インターナショナルビアカップのフリーライトエール部門で銀賞を受けた。
+    supplement: |
+      麦芽：大麦麦芽100％
+      造り方：伊豆の海洋深層水を使う
+      合う料理：魚料理、カルパッチョなどレモン味が効いた料理
+      飲みごろの温度：6℃程度
+      受賞歴：インターナショナルビアカップ2016 フリーライトエール部門 銀賞
     sources:
       - url: https://usami-jibeer.com/distinations/usami-ga/
         fetched: 2026-12-30
-        note: 名前、度数、原料
+        note: 名前、度数、原料、味の説明、合う料理、飲みごろの温度、受賞歴
   - key: usami-saison
     name: ウサミ【セゾン】
     name_en: Usami SAISON
     style: セゾン
     abv: 4.5
     official_url: https://usami-jibeer.com/distinations/usami-saison/
+    short_description: 大麦麦芽だけを使い、伊豆の海洋深層水で造るセゾン。
+    description: |
+      4 種類の麦芽エキスとホップを使うセゾン。仕込みには、伊豆の海洋深層水も使う。麦芽は大麦だけ。
+
+      公式の説明では、味わいはスパイシーで、ボディーがある。一方で口当たりは軽く、苦味は抑えている。ステーキやローストビーフなど、肉の料理に合わせることを勧めている。
+    supplement: |
+      麦芽：大麦麦芽100％、4種類の麦芽エキス
+      造り方：伊豆の海洋深層水を使う
+      合う料理：ステーキ、ローストビーフなどの肉料理
+      飲みごろの温度：6℃程度
     sources:
       - url: https://usami-jibeer.com/distinations/usami-saison/
         fetched: 2026-12-30
-        note: 名前、度数
+        note: 名前、度数、原料、味の説明、合う料理、飲みごろの温度
   - key: curry-lover-ale
     name: カレーラバーエール
     name_en: Curry Lover Ale
     official_url: https://usami-jibeer.com/distinations/curry-lover-ale/
     short_description: 複数のホップを組み合わせ、伊豆の海洋深層水を使ったビール。
+    description: |
+      カレー好きの人に向けて、カレーに合うように開発したビール。2015 年 10 月、東京・神保町の「神田カレーグランプリ2015」で初めて出した。カレーの味を付けたビールではない。
+
+      カレーのスパイスに、モルトの甘味を合わせるという考えで造っている。原料には、複数のホップと伊豆の海洋深層水を使う。公式は、コクがあって、まろやかでフルーティな味だと説明し、飲んだあとに残るカラメルの香りを、ハチミツの甘さにたとえている。
+    supplement: |
+      造り方：伊豆の海洋深層水を使う
+      合う料理：スパイシーなカレー
     sources:
       - url: https://usami-jibeer.com/distinations/curry-lover-ale/
         fetched: 2026-12-30
-        note: 名前、原料
+        note: 名前、原料、開発の目的、初めて出した時期、香りと味の説明、合う料理
+  - key: izu-gold
+    name: 伊豆の地ビール ゴールド
+    official_url: https://usami-jibeer.com/distinations/%e4%bc%8a%e8%b1%86%e3%81%ae%e5%9c%b0%e3%83%93%e3%83%bc%e3%83%ab/
+    description: |
+      「伊豆の地ビール」3 種の 1 つで、ほかにアンバー・ブラックがある。ハンガリーの醸造技術者のレシピをもとにしていて、公式は、3 種に共通する特徴に、モルトの甘さと口当たりの軽さを挙げている。
+    supplement: |
+      酵母：ノッティンガムエール酵母
+      造り方：高温で上面発酵させたあと、低温で熟成
+    sources:
+      - &izu
+        url: https://usami-jibeer.com/distinations/%e4%bc%8a%e8%b1%86%e3%81%ae%e5%9c%b0%e3%83%93%e3%83%bc%e3%83%ab/
+        fetched: 2026-12-30
+        note: 名前（3 種）、発酵の方法、酵母、レシピの由来、味の説明（3 種に共通のもの）
+  - key: izu-amber
+    name: 伊豆の地ビール アンバー
+    official_url: https://usami-jibeer.com/distinations/%e4%bc%8a%e8%b1%86%e3%81%ae%e5%9c%b0%e3%83%93%e3%83%bc%e3%83%ab/
+    description: |
+      「伊豆の地ビール」3 種の 1 つで、ほかにゴールド・ブラックがある。ハンガリーの醸造技術者のレシピをもとにしていて、公式は、3 種に共通する特徴に、モルトの甘さと口当たりの軽さを挙げている。
+    supplement: |
+      酵母：ノッティンガムエール酵母
+      造り方：高温で上面発酵させたあと、低温で熟成
+    sources:
+      - *izu
+  - key: izu-black
+    name: 伊豆の地ビール ブラック
+    official_url: https://usami-jibeer.com/distinations/%e4%bc%8a%e8%b1%86%e3%81%ae%e5%9c%b0%e3%83%93%e3%83%bc%e3%83%ab/
+    description: |
+      「伊豆の地ビール」3 種の 1 つで、ほかにゴールド・アンバーがある。ハンガリーの醸造技術者のレシピをもとにしていて、公式は、3 種に共通する特徴に、モルトの甘さと口当たりの軽さを挙げている。
+    supplement: |
+      酵母：ノッティンガムエール酵母
+      造り方：高温で上面発酵させたあと、低温で熟成
+    sources:
+      - *izu

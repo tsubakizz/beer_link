@@ -31,10 +31,18 @@ beers:
     availability: 定番
     official_url: https://otobebeer.official.ec/items/61486542
     short_description: 麦芽とホップに、はちみつを加えたペールエール。
+    description: |
+      琥珀色のペールエール。仕込みには、乙部町のミネラルウォーター「Gaivota」を使う。麦芽の一部も、町でとれた大麦から造ったもの。はちみつも原料に入る。
+
+      公式によれば、ホップの香りは柑橘を思わせ、カラメル麦芽の香ばしさと、乙部産の麦芽のコクがある。酵母をこし取らない、無濾過のビールである。
+    supplement: |
+      原材料：大麦麦芽（カナダ製造・国内製造・イギリス製造）、ホップ、はちみつ
+      麦芽：カラメル麦芽、乙部町産大麦麦芽（一部）
+      造り方：乙部町のミネラルウォーター「Gaivota」で仕込む、無濾過
     sources:
       - url: https://otobebeer.official.ec/items/61486542
-        fetched: 2026-12-29
-        note: 名前と読み、スタイル、度数、原材料
+        fetched: 2026-12-30
+        note: 名前と読み、スタイル、度数、原材料、仕込みの水、造り方、色と香りと味の説明
       - &regular {url: "https://otobebeer.official.ec/", fetched: 2026-12-30, note: "定番の区分（「定番3本（PALE ALE / IPA / WHITE）」のセット）"}
   - key: otobbean-ipa
     name: OTOBBEAN IPA
@@ -44,10 +52,18 @@ beers:
     availability: 定番
     official_url: https://otobebeer.official.ec/items/61487672
     short_description: 大麦と小麦の麦芽に、はちみつを加えたアメリカンIPA。
+    description: |
+      ビタリングホップとアロマホップを、数倍使ったアメリカンIPA。公式は、苦味がしっかりしていて、柑橘の香りが爽やかだと説明している。
+
+      小麦の麦芽も使っていて、まろやかさはここから来るという。水は乙部町のミネラルウォーター「Gaivota」、大麦麦芽の一部も乙部町産である。
+    supplement: |
+      原材料：大麦麦芽（イギリス製造・国内製造）、小麦麦芽（ドイツ製造）、ホップ、はちみつ
+      麦芽：乙部町産大麦麦芽（一部）
+      造り方：乙部町のミネラルウォーター「Gaivota」を使う
     sources:
       - url: https://otobebeer.official.ec/items/61487672
-        fetched: 2026-12-29
-        note: 名前と読み、スタイル（アメリカンIPA）、度数、原材料
+        fetched: 2026-12-30
+        note: 名前と読み、スタイル（アメリカンIPA）、度数、原材料、水、香りと味の説明
       - *regular
   - key: otobbean-white
     name: OTOBBEAN WHITE
@@ -57,8 +73,16 @@ beers:
     availability: 定番
     official_url: https://otobebeer.official.ec/items/61488096
     short_description: 小麦麦芽とコリアンダーを使ったホワイト。
+    description: |
+      ホワイトの原料に、小麦麦芽のほか、コリアンダーも加えている。公式の説明では、ボディは軽く、味わいはまろやかで、フルーティーな柑橘の香りがある。最初の 1 杯に勧めている。
+
+      乙部町の産物も使っている。水はミネラルウォーターの「Gaivota」、大麦麦芽は一部が町内のものである。
+    supplement: |
+      原材料：大麦麦芽（国内製造・カナダ製造）、小麦麦芽（ドイツ製造）、ホップ、コリアンダー
+      麦芽：乙部町産大麦麦芽（一部）
+      造り方：乙部町のミネラルウォーター「Gaivota」を使う
     sources:
       - url: https://otobebeer.official.ec/items/61488096
-        fetched: 2026-12-29
-        note: 名前と読み、分類（ホワイト）、度数、原材料
+        fetched: 2026-12-30
+        note: 名前と読み、分類（ホワイト）、度数、原材料、水、香りと味の説明
       - *regular

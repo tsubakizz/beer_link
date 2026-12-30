@@ -31,25 +31,42 @@ beers:
     availability: 定番
     official_url: https://garciajf.thebase.in/items/76390517
     short_description: キヌアと、East Kent Goldings のホップを使ったウィンナーラガー。
+    description: |
+      穀物のキヌアを使ったウィンナーラガー。口に含むと、穀物の感じが広がるという。
+
+      公式が香りの特徴に挙げるのは、松の葉を思わせる香りと、モルトの香り。ホップは East Kent Goldings を使う。
+    supplement: |
+      ホップ：East Kent goldings
+      造り方：キヌアを使う
     sources:
       - url: https://garciajf.thebase.in/items/76390517
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、原料
+        note: 名前、スタイル、度数、原料、ホップ、香りと味の説明
       - &teiban
         url: https://garciajf.thebase.in/categories/3925163
         fetched: 2026-12-30
         note: 通販の「定番ビール」の区分に並ぶ商品
   - key: sol-naciente
     name: SOL NACIENTE
+    name_kana: そるなしえんて
     style: ヘイジーIPA
     abv: 7.0
     availability: 定番
     official_url: https://garciajf.thebase.in/items/84444076
     short_description: Mosaic のホップをドライホップに使い、キヌアも加えたヘイジーIPA。
+    description: |
+      名前は、スペイン語で「朝日」「日の出」を意味する。ビールの明るい色を、朝日に見立てて付けた。スペイン語なのは、造り手の母国語だから。
+
+      ドライホップに Mosaic を使い、香りに重点を置いたヘイジーIPA で、キヌアも使う。公式は、パッションフルーツを連想する香りがあり、トロピカル感が強いと説明している。苦みは控えめで、後味はスッキリしているという。
+    supplement: |
+      ホップ：Mosaic
+      造り方：Mosaicをドライホップ、キヌアを使う
+      受賞歴：JAPAN GREAT BEER AWARDS 銅賞
+      名前の由来：スペイン語で「朝日、日の出」。ビールの色が、朝日のように明るいことから
     sources:
       - url: https://garciajf.thebase.in/items/84444076
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、原料
+        note: 名前と読み、スタイル、度数、原料、ホップ、香りと味の説明、受賞歴、名前の由来
       - *teiban
   - key: inca-teikoku-ipa
     name: インカ帝国IPA
@@ -57,11 +74,18 @@ beers:
     abv: 7.0
     availability: 定番
     official_url: https://garciajf.thebase.in/items/82559395
-    short_description: ブルワリーがフラグシップに挙げる IPA。
+    short_description: Idaho、Simcoe、Citra のホップを使う、フラグシップの IPA。
+    description: |
+      GARCIA BREWING のフラグシップの IPA。濁りのない明るい色を、公式はインカ帝国の黄金の色に重ねている。
+
+      ホップは Idaho、Simcoe、Citra の 3 種。仕込みによっては、ほかの品種も使う。公式の説明では、香りはパッションフルーツなどのトロピカルフルーツ、味はパインのようで、ミントに似たスパイシーさも少しある。苦みはしっかりしていて、後味はスッキリしているという。
+    supplement: |
+      ホップ：Idaho、Simcoe、Citra
+      受賞歴：JAPAN GREAT BEER AWARD 銀賞
     sources:
       - url: https://garciajf.thebase.in/items/82559395
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、フラグシップであること
+        note: 名前、スタイル、度数、ホップ、色と香りと味の説明、受賞歴、フラグシップであること
       - *teiban
   - key: buenavista-nihondaira
     name: BUENAVISTA日本平
@@ -70,8 +94,17 @@ beers:
     availability: 定番
     official_url: https://garciajf.thebase.in/items/67376923
     short_description: キヌアを使ったペールエール。BUENAVISTA は、スペイン語で「いい景色」の意味。
+    description: |
+      「BUENAVISTA」は、スペイン語で「いい景色」のこと。濁りのない、透き通ったビールの様子を、日本平の景色に重ねて名付けた。
+
+      キヌアを使って、穀物の風味を強めたペールエール。公式は、ボディは中くらいで、口当たりは柔らかく、苦みの中に少し甘さがあると説明している。
+    supplement: |
+      ホップ：Hallertau Cascade、Mosaic、Equanot
+      造り方：キヌアを使う
+      受賞歴：INTERNATIONAL BEER CUP 銅賞、ASIA BEER CHAMPIONSHIP 銅賞、JAPAN GREAT BEER AWARDS 銅賞
+      名前の由来：スペイン語で「いい景色」。ビールが、日本平の景色のように透き通っていることから
     sources:
       - url: https://garciajf.thebase.in/items/67376923
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、原料、名前の意味
+        note: 名前、スタイル、度数、原料、ホップ、味の説明、受賞歴、名前の由来
       - *teiban
