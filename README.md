@@ -257,7 +257,7 @@ Google でログインできるようにする（1 つずつの手順は `docs/r
 |---|---|
 | 手元 | そのまま開く（http://localhost:4331/admin）。Access はない |
 | 検証用 | サイト全体を Access で閉じているので、サイトに入れれば管理画面にも入れる |
-| 本番 | `/admin` を閉じる Access のアプリを作り、AUD を `src/lib/cloudflare-resources.ts` の `ACCESS.production` に書く（切り替えのとき。書くまでは 403） |
+| 本番 | `/admin` だけを Access で閉じている（アプリの AUD は `src/lib/cloudflare-resources.ts` の `ACCESS.production`） |
 
 | 画面 | できること |
 |---|---|

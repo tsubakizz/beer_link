@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  ACCESS,
   D1_IDS,
   D1_NAMES,
   DOMAINS,
@@ -39,6 +40,15 @@ describe("検証用と本番", () => {
   it("手元の D1 の id は、検証用・本番のものと重ならない UUID", () => {
     expect(D1_IDS.local).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect([D1_IDS.staging, D1_IDS.production]).not.toContain(D1_IDS.local);
+  });
+
+  it("Access のアプリ（AUD）は、検証用と本番で別のもの。チームは同じ。手元には書かない", () => {
+    const shape = /^[0-9a-f]{64}$/;
+    expect(ACCESS.staging?.aud).toMatch(shape);
+    expect(ACCESS.production?.aud).toMatch(shape);
+    expect(ACCESS.staging?.aud).not.toBe(ACCESS.production?.aud);
+    expect(ACCESS.production?.teamDomain).toBe(ACCESS.staging?.teamDomain);
+    expect(ACCESS.local).toBeUndefined();
   });
 
   it("Google のクライアント ID は、検証用と本番で別のもの。手元には書かない（書くと、secret がなくて Google のボタンが動かない）", () => {

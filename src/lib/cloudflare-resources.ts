@@ -54,7 +54,8 @@ export const D1_IDS: Record<Stage, string | undefined> = {
   local: "a0ee6007-5a1c-4814-b19e-1bcad0fe02e0",
   // 2026-12-27 に作った（beer-link-staging）
   staging: "6cedf936-5094-4bb0-acd9-d1e923a0e90c",
-  production: undefined,
+  // 2026-12-30 に作った（beer-link）
+  production: "59ed8dd2-a1b2-46e6-a7e0-eb944c0ba48f",
 };
 
 /**
@@ -110,7 +111,8 @@ export const ACCESS: Record<Stage, AccessSettings | undefined> = {
   // 検証用は、staging.beer-link.com の全体を閉じる Access のアプリ（2026-12-27 に作った）。
   // チーム名はアカウントに 1 つで、kiyo-chihiro と同じ
   staging: { teamDomain: "https://tsubakizz.cloudflareaccess.com", aud: "e845d3a2377a99a05579f95e92bee5caf854ea537380711e68fcb54404ea1485" },
-  production: undefined,
+  // 本番は、beer-link.com/admin だけを閉じる Access のアプリ（2026-12-30 に作った）
+  production: { teamDomain: "https://tsubakizz.cloudflareaccess.com", aud: "ce0373c6c9d830a26a2dbf4802125fb5dba48d2c173400c8b20e1c4c890e87dc" },
 };
 
 /**
