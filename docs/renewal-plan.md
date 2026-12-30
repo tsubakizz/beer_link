@@ -591,7 +591,7 @@ tsubaki さんが取り出したデータ（`legacy/supabase-export.json`）を�
 | パスワードの再設定 | `/forgot-password`・`/reset-password` | なくした。この 2 つの URL は `/login` へ 301 |
 | ログイン状態を維持 | 自前のトークン（`remember_tokens`） | クッキーが 30 日（使っていれば延びる）。チェックの欄はない |
 | 旧版の会員 | — | 同じメールアドレスの Google で入るか、コードを受け取ると、同じ会員としてログインできる（番号も、`role` も、表示名もそのまま。テストで確かめた） |
-| Google | 使えた | **クライアントを設定するまで、ボタンを出さない**（旧版のクライアントは、帰ってくる先が Supabase になっているので、新しく作る。tsubaki さん。`docs/release-steps.md` の 2-5。実物では、まだ確かめていない） |
+| Google | 使えた | **クライアントを設定するまで、ボタンを出さない**（旧版のクライアントは、帰ってくる先が Supabase になっているので、新しい帰り先を足す。プロジェクトは環境ごとに分かれている。tsubaki さん。`docs/release-steps.md` の 2-5。実物では、まだ確かめていない） |
 | レビュー・お気に入り・プロフィール | ブラウザ側の JavaScript から server action | ふつうのフォーム（POST）。JavaScript なしで動く。お気に入りは、押すとページを読み直す |
 | 画像（レビューの写真） | 署名つきの URL へ、ブラウザから R2 に直接上げる（`/api/upload`） | フォームと一緒に Worker で受けて、R2 に置く。JPEG・PNG・WebP を、中身の先頭で見分ける。8MB まで。ブラウザ側で、長辺 1600px に縮めてから送る |
 
@@ -757,7 +757,7 @@ D1（SQLite）の `ORDER BY` は、文字コードの順にしか並べられな
 - 検証用の D1 に入れる（tsubaki さん）：`dip bash` の中で `node scripts/db.ts import-legacy legacy/supabase-export.json --staging`
 - カタリナサワーの苦味は 0 のままにした（旧版は -1。解説でも、苦味は感じ取れないほど弱い）
 - 検証用・本番に出す前に、マイグレーションを当て（`0003_auth`・`0004_login_code_sends`・`0005_submitted_by`・`0006_drop_style_requests`）、secret を 4 つ入れる（`RESEND_API_KEY`・`CONTACT_EMAIL`・`BETTER_AUTH_SECRET`・`GOOGLE_CLIENT_SECRET`。README の「メール」「ログイン」）
-- Google でログインできるように、OAuth のクライアントを作る（tsubaki さん。`docs/release-steps.md` の 2-5）。作ったら、検証用で一度通して確かめる
+- Google でログインできるように、OAuth のクライアントに新しい帰り先を足す（tsubaki さん。`docs/release-steps.md` の 2-5）。足したら、検証用で一度通して確かめる
 - 機械からの大量の送信を止める仕組みを、公開の前に決める。ログイン（いろいろな宛先へコードのメールを送らせる）と、お問い合わせ（受け付けのメールを、入れられた宛先へ送る）が対象。Turnstile か、Cloudflare のレート制限のルール
 - プライバシーポリシーと利用規約を、tsubaki さんが読み直す（切り替えの前に）。事実と食い違っていた 2 か所は直してある（上の「ブルワリー・ビール・ほかのページで、旧版から変えた所」）。読み直すときに見てほしい所：「Google Analytics」と書いている所は GTM の中の設定と合っているか、最終更新日
 - 本番の管理画面を閉じる Access のアプリを作り、AUD を `ACCESS.production` に書く（切り替えのとき。tsubaki さん。書くまでは 403）

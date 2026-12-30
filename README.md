@@ -241,7 +241,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 Google でログインできるようにする（1 つずつの手順は `docs/release-steps.md` の 2-5 と 2-6）：
 
-1. Google のコンソールの [Clients](https://console.developers.google.com/auth/clients) で、OAuth のクライアントを作る（種類は「ウェブ アプリケーション」）。承認済みのリダイレクト URI に、`https://staging.beer-link.com/api/auth/callback/google` と `https://beer-link.com/api/auth/callback/google` を入れる（完全に一致していないと動かない）。シークレットは、作った直後にしか見られないので、控える
+1. Google Cloud のプロジェクトは、環境ごとに分かれている（旧版のときから）。それぞれの [Clients](https://console.developers.google.com/auth/clients) で、OAuth のクライアントの「承認済みのリダイレクト URI」に、検証用は `https://staging.beer-link.com/api/auth/callback/google`、本番は `https://beer-link.com/api/auth/callback/google` を足す（完全に一致していないと動かない）。シークレットは、作った直後にしか見られないので、控える
 2. クライアント ID を、`src/lib/cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書く（秘密ではない）
 3. クライアント シークレットを secret に入れる：`npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"`。ID を書いたら secret が要る（ないと、デプロイが通らない）
 4. 検証用は、サイト全体を Access で閉じているので、Google から帰ってくるときにも Access のログインが要る（同じブラウザなら、済んでいる）

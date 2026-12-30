@@ -57,20 +57,19 @@
 
 **順番は必ず 2-3 → 2-4。** 2-3 をやり直したら、2-4 もやり直す（旧版の値に戻る項目があるため）。
 
-### 2-5. Google のクライアントを作る（ログインのため。先にやっておいてもよい）
+### 2-5. Google のクライアントに、新しい帰り先を足す（先にやっておいてもよい）
 
-ログインは Google が主で、メールのコードが予備。クライアントは 1 つ作れば、検証用と本番の両方で使える。
+ログインは Google が主で、メールのコードが予備。Google Cloud のプロジェクトは、旧版のときから環境ごとに分かれているので、**検証用と本番のプロジェクトで、それぞれ**次をする（本番の分は、4-4 までに済めばよい）。
 
-1. https://console.developers.google.com/auth/clients を開き、プロジェクトを選ぶ。旧版で Google ログインに使っていたプロジェクトがあれば、それでよい。なければ新しく作る
-2. 新しいプロジェクトなら、先にアプリの情報を聞かれる。名前は「Beer Link」、メールアドレスは自分のもの、対象は「外部（External）」。スコープ（求める権限）は足さない
-3. Create Client → 種類は「ウェブ アプリケーション（Web application）」
-4. 「承認済みのリダイレクト URI」に、次の 2 つを入れる（1 文字でも違うと動かない）
-   - `https://staging.beer-link.com/api/auth/callback/google`
-   - `https://beer-link.com/api/auth/callback/google`
-5. 作ると、クライアント ID とクライアント シークレットが出る。**シークレットは、このときしか見られない。パスワードの管理ツールに控える**（2-6 と 4-4 の 2 回使う）
-6. **クライアント ID だけ**を Claude に伝える（`GOOGLE_CLIENT_IDS` に書いてコミットする。秘密ではない）。シークレットは伝えない
+1. https://console.developers.google.com/auth/clients を開き、画面の上でプロジェクトを選ぶ
+2. 一覧に、旧版で使っていたクライアントがあるかを見る。**半年使われていないクライアントは、Google が自動で消す**（30 日前にメールが来る。消えてから 30 日ほどは戻せる）。なければ、Create Client →「ウェブ アプリケーション（Web application）」で作る
+3. クライアントを開き、「承認済みのリダイレクト URI」に**足す**（1 文字でも違うと動かない）。前からある `…supabase.co/auth/v1/callback` は、旧版が使っているので消さない
+   - 検証用：`https://staging.beer-link.com/api/auth/callback/google`
+   - 本番：`https://beer-link.com/api/auth/callback/google`
+4. **クライアント ID**（`….apps.googleusercontent.com`）を、どちらの環境のものかを添えて Claude に伝える（`GOOGLE_CLIENT_IDS` に書いてコミットする。秘密ではない）
+5. **シークレット**は、前のものの控えがなければ、同じ画面の Add Secret で新しく足す。出た値は、このときしか見られないので、パスワードの管理ツールに控える。前のシークレットは、消したり無効にしたりしない（旧版が使っている。2 つまで並べて使える）。シークレットは Claude に伝えない
 
-画面の名前は変わっていることがある。旧版のクライアントは、そのまま残す（切り替えるまで、旧版が使っている）。
+画面の名前は変わっていることがある。
 
 ### 2-6. secret を 4 つ入れる
 
@@ -91,7 +90,7 @@
    read -rs KEY
    npx cf workers secrets update CONTACT_EMAIL --mode staging --type secret_text --text "$KEY"
    ```
-4. Google のクライアント シークレット（2-5 で控えたもの）
+4. Google のクライアント シークレット（2-5 で控えた、**検証用の**もの）
    ```bash
    read -rs KEY
    npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"
@@ -124,7 +123,7 @@
 | # | すること | くわしく |
 |---|---|---|
 | 3-1 | プライバシーポリシーと利用規約を読む | 検証用の `/privacy` と `/terms`。直す所と、「最終更新日」に入れる日付を Claude に伝える（いまは 2025年12月15日 のまま） |
-| 3-2 | Google のアプリを「公開」にする | Google のコンソールの「対象（Audience）」で、公開の状態が「テスト中（Testing）」なら「本番環境（In production）」にする。テスト中のままだと、登録したテストユーザーしか入れないことがある。求めるのはメールアドレスと基本のプロフィールだけなので、審査を求められたら、画面の文を Claude に見せる |
+| 3-2 | Google のアプリを「公開」にする | **本番のプロジェクト**の「対象（Audience）」で、公開の状態が「テスト中（Testing）」なら「本番環境（In production）」にする。テスト中のままだと、登録したテストユーザーしか入れないことがある。求めるのはメールアドレスと基本のプロフィールだけなので、審査を求められたら、画面の文を Claude に見せる |
 | 3-3 | 機械よけを入れるか決める | いまは、ログインのコードとお問い合わせのメールを、機械が大量に送らせることを止められない。**公開の前に、Cloudflare Turnstile を入れるのがおすすめ**。決めたら Claude が作る |
 | 3-4 | GitHub の secret を足す | GitHub の `beer_link` → Settings → Secrets and variables → Actions → New repository secret。名前 `CLOUDFLARE_ACCOUNT_ID`、値は Cloudflare のアカウント ID（`npx cf auth whoami` か、Cloudflare の画面で見られる）。`CLOUDFLARE_API_TOKEN` は、もうあるはず |
 
@@ -169,7 +168,7 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
    BETTER_AUTH_SECRET=（1 で作った値）
    RESEND_API_KEY=（Resend の API キー）
    CONTACT_EMAIL=（自分のメールアドレス）
-   GOOGLE_CLIENT_SECRET=（2-5 で控えた、クライアント シークレット。検証用と同じ値）
+   GOOGLE_CLIENT_SECRET=（2-5 で控えた、本番のクライアント シークレット。検証用とは別の値）
    ```
    値に `$` が入っていたら `\$` と書く
 3. **コンテナ**：`npx cf deploy --mode production --secrets-file .secrets.production`
@@ -205,7 +204,7 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
 
 1. **Search Console**（https://search.google.com/search-console）：`beer-link.com` を登録し、サイトマップに `https://beer-link.com/sitemap.xml` を送る。数日後に、エラーが出ていないかを見る
 2. **GTM**：購入リンクのクリックを数える設定。手順は `docs/monetization.md` の 3
-3. **1〜2 か月ようすを見てから**：旧版の Worker（`beer-link-production`）と Supabase を止める。先に、Supabase の控えを取っておく
+3. **1〜2 か月ようすを見てから**：旧版の Worker（`beer-link-production`）と Supabase を止める。先に、Supabase の控えを取っておく。止めたら、Google のクライアントから、Supabase の帰り先と、前のシークレットを外す
 4. 収益化の続きは `docs/monetization.md`
 
 ## 困ったとき
