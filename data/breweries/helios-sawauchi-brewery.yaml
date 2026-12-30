@@ -22,18 +22,41 @@ sources:
 beers:
   - key: yukinochikara-shiro-beer
     name: ユキノチカラ 白ビール
+    custom_style: ホワイトエール
+    abv: 5.0
     official_url: https://helios-sawauchi.jp/collections/carftbeer-2/products/177892729
-    sources: [{url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前"}]
+    short_description: 奥羽山脈の水を使ったホワイトエール。
+    description: |
+      奥羽山脈の水を使ったホワイトエール。公式は、ほのかに甘く、さわやかな酸味もあるビールだと説明している。
+    supplement: |
+      造り方：奥羽山脈の水を使う
+    sources:
+      - url: https://helios-sawauchi.jp/collections/carftbeer-2/products/177892729
+        fetched: 2026-12-30
+        note: スタイルの説明（ホワイトエール）、度数、水、味の説明
+      - {url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前"}
   - key: the-matagi-pale-ale
     name: ザ・マタギ ペールエール
     style: ペールエール
+    abv: 5.0
     official_url: https://helios-sawauchi.jp/collections/carftbeer-2/products/172600797
-    sources: [&top {url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前、スタイル"}]
+    short_description: ホップのフルーティーな香りを特徴にするペールエール。
+    sources:
+      - url: https://helios-sawauchi.jp/collections/carftbeer-2/products/172600797
+        fetched: 2026-12-30
+        note: スタイル、度数、香りの説明
+      - &top {url: "https://helios-sawauchi.jp/", fetched: 2026-12-30, note: "名前、スタイル"}
   - key: maetel-weizen
     name: 銀河鉄道999 メーテルのヴァイツェン
     style: ヴァイツェン
+    abv: 5.0
     official_url: https://helios-sawauchi.jp/collections/craftbeer-1/products/157756260
-    sources: [*top]
+    short_description: 缶のデザインを、東映アニメーションが描き下ろしたヴァイツェン。
+    sources:
+      - url: https://helios-sawauchi.jp/collections/craftbeer-1/products/157756260
+        fetched: 2026-12-30
+        note: スタイル、度数、缶のデザイン
+      - *top
   - key: wanko-beer-koelsch
     name: わんこびぃる ケルシュ
     style: ケルシュ

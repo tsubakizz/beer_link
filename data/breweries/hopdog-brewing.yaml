@@ -30,10 +30,18 @@ beers:
     abv: 5.5
     availability: 定番
     official_url: https://shop.hopdogbrewing.jp/items/117627027
+    short_description: 秋田県横手産のホップに、小麦とオーツ麦を合わせたヘイジーIPA。
+    description: |
+      秋田の原料を使う「FARM TO YOU」シリーズの 1 本。ホップは横手産とアメリカ産などで、横手のものは農家から直接買い付けている。
+
+      にごりは、麦芽のほかに小麦とオーツ麦を使うことから生まれる。公式は、香りを重視したビールだとして、トロピカルやシトラスといったホップの香りを挙げている。
+    supplement: |
+      原材料：麦芽、小麦、オーツ麦、ホップ、糖類、アイリッシュモス
+      ホップ：秋田県横手産、アメリカ産など
     sources:
       - url: https://shop.hopdogbrewing.jp/items/117627027
-        fetched: 2026-12-29
-        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数、原材料、ホップの産地、香りの説明
       - &regular {url: "https://shop.hopdogbrewing.jp/categories/7226257", fetched: 2026-12-29, note: "「定番ビール」の一覧。名前、度数、定番の区分"}
   - key: farm-to-you-ddh-ipa
     name: FaRM TO YOU DDH IPA
@@ -41,10 +49,19 @@ beers:
     abv: 6.0
     availability: 定番
     official_url: https://shop.hopdogbrewing.jp/items/117627135
+    short_description: 秋田県横手産と、ニュージーランドやアメリカのホップを合わせたIPA。
+    description: |
+      秋田県横手産のホップに、ニュージーランドやアメリカなど、海外のホップを合わせた IPA。横手のホップは、醸造所が農家から直接買い付けている。秋田の原料を使う「FARM TO YOU」シリーズに入る。
+
+      公式の説明では、味はドライで、苦味がしっかりある。ホップの香りは強く、グレープフルーツ、シトラス、トロピカルの 3 つを例に挙げている。インターナショナルビアカップ 2024 では、銀賞を受けた。
+    supplement: |
+      原材料：麦芽(外国製造)、ホップ、アイリッシュモス
+      ホップ：秋田県横手産、ニュージーランド産、アメリカ産など
+      受賞歴：インターナショナルビアカップ 2024 インターナショナルスタイル・ペールエール部門 銀賞
     sources:
       - url: https://shop.hopdogbrewing.jp/items/117627135
-        fetched: 2026-12-29
-        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数
+        fetched: 2026-12-30
+        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数、原材料、ホップの産地、香りと味の説明、受賞歴
       - *regular
   - key: akitakomachi-golden-ale
     name: あきたこまち ゴールデンエール
@@ -52,8 +69,16 @@ beers:
     abv: 5.0
     availability: 定番
     official_url: https://shop.hopdogbrewing.jp/items/118101756
+    short_description: 秋田市の農園のあきたこまちを使ったゴールデンエール。
+    description: |
+      秋田市の農園で採れた米、あきたこまちを原料に加えたゴールデンエール。食事と一緒に飲むことを考えて造っている。
+
+      米を使うと味がすっきりする、というのが公式の説明。ホップは横手産とアメリカ産で、フルーティな香りはここから来るという。秋田の原料を使う「FARM TO YOU」シリーズの 1 つでもある。
+    supplement: |
+      原材料：麦芽(外国製造)、米(秋田県産)、ホップ、アイリッシュモス
+      ホップ：秋田県横手産、アメリカ産
     sources:
       - url: https://shop.hopdogbrewing.jp/items/118101756
         fetched: 2026-12-30
-        note: 名前、スタイル、度数
+        note: 名前、「FARM TO YOU」シリーズであること、スタイル、度数、原材料、米とホップの産地、香りと味の説明
       - *regular

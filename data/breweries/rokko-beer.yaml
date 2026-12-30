@@ -27,33 +27,107 @@ beers:
     name: HAZY SESSION IPA
     style: セッションIPA
     abv: 4.5
+    ibu: 33
     availability: 定番
     official_url: https://www.rokko-beer.com/hazy
-    sources: [*lineup, *regular]
+    short_description: アメリカ産のホップ「Strata」を中心に、オート麦や乳糖も使うセッションIPA。
+    description: |
+      アメリカ産のホップ「Strata（ストラタ）」の香りを生かした、セッション IPA。ほかに Citra と Mosaic も使う。原料には、オート麦、蜂蜜、乳糖が入る。
+
+      公式は Strata を、香りの複雑なホップだと紹介し、グレープフルーツ、ハーブ、トロピカルフルーツにたとえられると書いている。このビールでは、イチゴや柑橘の香りも感じられるという。飲むときは、グラスに注いで、先に香りをかぐことを勧めている。
+    supplement: |
+      原材料：麦芽（外国製造）、オート麦、ホップ、蜂蜜、乳糖
+      ホップ：Strata、Citra、Mosaic
+      受賞歴：World Beer Awards（WBA） 2026 銀賞、World Beer Awards（WBA） 2024 銀賞、World Beer Awards（WBA） 2022 銀賞、International Brewing Awards（IBA） 2021 銀賞
+    sources:
+      - url: https://www.rokko-beer.com/hazy
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、原材料、ホップ、香りの説明、受賞歴
+      - *lineup
+      - *regular
   - key: saison
     name: SAISON
+    name_kana: せぞん
     style: セゾン
     abv: 5.0
+    ibu: 36
     availability: 定番
     official_url: https://www.rokko-beer.com/saison
-    sources: [*lineup, *regular]
+    short_description: 蜂蜜を原料に加えたセゾン。
+    description: |
+      麦芽とホップのほかに、蜂蜜を使うセゾン。造り手は、酵母の個性がいちばん素直に出るビールだと話している。
+
+      香りの例に挙げているのは、マスカット、ライチ、白ワイン。公式の説明では、味はスッキリしていて、飲みごたえもある。冷やしすぎず、香りが開く温度で飲むのがよいという。2026 年に、International Brewing Awards で金賞を受けた。
+    supplement: |
+      原材料：麦芽（外国製造）、蜂蜜、ホップ
+      飲みごろの温度：冷やしすぎず、香りが開く温度
+      受賞歴：International Brewing Awards（IBA） 2026 金賞、World Beer Awards（WBA） 2026 銀賞、World Beer Awards（WBA） 2024 金賞・国内最高賞、World Beer Awards（WBA） 2021 国内最高賞、JAPAN GREAT BEER AWARDS（JGBA） 2021 銀賞
+    sources:
+      - url: https://www.rokko-beer.com/saison
+        fetched: 2026-12-30
+        note: 読み、スタイル、度数、IBU、原材料、香りと味の説明、飲みごろの温度、受賞歴
+      - *lineup
+      - *regular
   - key: white-daidai-ale
     name: 'WHITE "DAIDAI" ALE'
+    name_kana: ほわいとだいだいえーる
     style: 白ビール
     abv: 5.0
+    ibu: 21
     official_url: https://www.rokko-beer.com/daidai
     short_description: だいだいの皮とコリアンダーを使った、小麦とオート麦入りのホワイトエール。
-    sources: [*lineup]
+    description: |
+      徳島県産の橙（だいだい）の皮と、コリアンダーを使ったホワイトエール。ほかに、小麦麦芽、神戸産の小麦、兵庫県福崎町産のもち麦、オート麦が入る。
+
+      香りの中心は柑橘で、造り手は、甘くしすぎないようにしたと話す。公式の説明では、コリアンダーはスパイシーな印象を加えていて、苦味は控えめ、口当たりは滑らか。食事の最初に飲むことを勧めている。
+    supplement: |
+      原材料：麦芽（外国製造）、オート麦、蜂蜜、もち麦、ホップ、小麦、だいだい皮、コリアンダー
+      受賞歴：World Beer Awards（WBA） 2026 銅賞、World Beer Awards（WBA） 2024 銅賞、World Beer Awards（WBA） 2023 銀賞、World Beer Awards（WBA） 2022 金賞・国内最高賞、World Beer Awards（WBA） 2021 国内最高賞
+    sources:
+      - url: https://www.rokko-beer.com/daidai
+        fetched: 2026-12-30
+        note: 読み、スタイル（ホワイトエール）、度数、IBU、原材料と産地、香りと味の説明、受賞歴
+      - *lineup
   - key: brown-ale
     name: BROWN ALE
+    name_kana: ぶらうんえーる
     style: ブラウンエール
     abv: 5.0
+    ibu: 45
     official_url: https://www.rokko-beer.com/brown
     short_description: 原料にコーヒーを使ったブラウンエール。
-    sources: [*lineup]
+    description: |
+      コーヒーを原料に加えた、琥珀色のブラウンエール。麦芽は、イギリス製造とドイツ製造のものを使う。
+
+      公式は、焙煎したモルトの香ばしさと、柔らかな苦味を特徴に挙げている。飲みごろは 1〜7℃。造り手は、少し温度が上がってからの、まろやかな味も勧めている。2012 年に、ジャパン・アジア・ビアカップで金賞を受けた。
+    supplement: |
+      原材料：麦芽（イギリス製造、ドイツ製造）、ホップ、コーヒー
+      飲みごろの温度：1〜7℃
+      受賞歴：ASIA BEER CUP（ABC） 2013 銅賞、ジャパン・アジア・ビアカップ（JABC） 2012 金賞
+    sources:
+      - url: https://www.rokko-beer.com/brown
+        fetched: 2026-12-30
+        note: 読み、スタイル、度数、IBU、原材料、色、香りと味の説明、飲みごろの温度、受賞歴
+      - *lineup
   - key: porter
     name: PORTER
+    name_kana: ぽーたー
     style: ポーター
     abv: 6.0
+    ibu: 31
     official_url: https://www.rokko-beer.com/porter
-    sources: [*lineup]
+    short_description: チョコレートモルトと神戸産の小麦を使ったポーター。
+    description: |
+      チョコレートモルトを使ったポーター。原料には、神戸産の小麦も入る。黒ビールは重い、という印象を変えようと、ロースト感を抑えて造った。
+
+      公式の説明では、香りは香ばしく、コクには甘味がある。食後にゆっくり飲むことを勧めていて、飲みごろの温度は 5〜10℃。
+    supplement: |
+      原材料：麦芽（イギリス製造、ドイツ製造）、ホップ、小麦（神戸産）
+      麦芽：チョコレートモルト
+      飲みごろの温度：5〜10℃
+      受賞歴：ASIA BEER CUP（ABC） 2013 銀賞、ジャパン・アジア・ビアカップ（JABC） 2012 銀賞
+    sources:
+      - url: https://www.rokko-beer.com/porter
+        fetched: 2026-12-30
+        note: 読み、スタイル、度数、IBU、原材料、麦芽、造った理由、香りと味の説明、飲みごろの温度、受賞歴
+      - *lineup

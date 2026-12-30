@@ -52,7 +52,10 @@ beers:
     style: ペールエール
     abv: 5.0
     official_url: https://onumabeer.com/shopping/?p=224
+    short_description: パイナップルを思わせる香りのペールエール。
+    description: |
+      後味に、ホップの苦みをしっかり効かせたペールエール。一方で、飲み口はすっきりしている、と公式は説明している。香りは、パイナップルにたとえている。
     sources:
       - url: https://onumabeer.com/shopping/?p=224
         fetched: 2026-12-30
-        note: 名前、スタイル、度数
+        note: 名前、スタイル、度数、香りと味の説明
