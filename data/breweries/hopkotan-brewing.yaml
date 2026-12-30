@@ -31,6 +31,7 @@ sources:
 beers:
   - key: upopo
     name: ウポポ
+    name_kana: うぽぽ
     name_en: upopo
     style: ピルスナー
     abv: 5.0
@@ -38,16 +39,25 @@ beers:
     availability: 定番
     official_url: https://hopkotan.com/originals/upopo/
     short_description: 上富良野町産のカスケードを使ったピルスナー。名前は、アイヌ語で「歌」のこと。
+    description: |
+      地元の上富良野町で採れたカスケードで造る、定番のピルスナー。ホップは 8 月末に契約圃場で収穫し、すぐに乾燥させる。そのあと岩手県の工場へ自分たちで運び、ペレットに加工してもらう。1 年以上、品質を変えずに使うためだという。
+
+      公式は、モルトの風味は軽やかで、苦味は最後に来ると説明している。香りは、マスカットやグレープフルーツにたとえている。醸造所のスタッフは、町の名物の豚サガリと一緒に飲むのが気に入っている。
+    supplement: |
+      ホップ：カスケード（上富良野町産）
+      合う料理：豚サガリ
+      名前の由来：アイヌ語で「歌」
     sources:
       - url: https://hopkotan.com/originals/upopo/
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、IBU、ホップ、定番の記述
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述、香りと味の説明、ホップの加工、合う料理
       - &originals
         url: https://hopkotan.com/originals/
         fetched: 2026-12-30
         note: 名前の意味、スタイル、度数、IBU、ホップの産地
   - key: nonno
     name: ノンノ
+    name_kana: のんの
     name_en: nonno
     style: ペールエール
     abv: 5.0
@@ -55,13 +65,24 @@ beers:
     availability: 定番
     official_url: https://hopkotan.com/originals/nonno/
     short_description: 上富良野町産のホップを使ったペールエール。名前は、アイヌ語で「花」のこと。
+    description: |
+      ピルスナーの「ウポポ」と同じく、上富良野町産のカスケードで造るペールエール。ホップは契約圃場で収穫し、乾燥させてからペレットにしたものを使う。
+
+      苦味は抑えてあり、モルトの風味には少し香ばしさがある、と公式は説明している。ホップの風味はオレンジなどの柑橘類を思わせ、香りはフローラルだという。
+    supplement: |
+      ホップ：カスケード（上富良野町産）
+      名前の由来：アイヌ語で「花」
     sources:
+      - url: https://hopkotan.com/originals/nonno/
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、定番の記述、香りと味の説明、ホップ、ホップの加工、名前の由来
       - *originals
       - url: https://hopkotan.com/
         fetched: 2026-12-30
         note: ORIGINALS が定番のシリーズであること
   - key: haskap
     name: ハシカプ
+    name_kana: はしかぷ
     name_en: haskap
     style: フルーツビール
     abv: 7.0
@@ -69,13 +90,27 @@ beers:
     availability: 定番
     official_url: https://hopkotan.com/originals/haskap/
     short_description: 富良野産のハスカップを使ったエール。名前は、アイヌ語でのハスカップの呼び方。
+    description: |
+      セゾン酵母で発酵させる、度数 7% のフルーツエール。ハスカップの香りと酸味を味わえるビールを目指した。ハスカップは、富良野で無農薬で育てたもの。ホップは、上富良野町産のウィラメットを使う。
+
+      公式の説明では、苦味はほとんどない。発酵の香りは複雑で、ホップの味わいはハーバルだという。色は赤く、食事と一緒に飲むことを勧めている。
+    supplement: |
+      原材料：副原料に、ハスカップ（富良野産、無農薬）
+      ホップ：ウィラメット（上富良野町産）
+      酵母：セゾン酵母
+      合う料理：牛肉のステーキ、パン
+      名前の由来：「ハスカップ」のアイヌ語読み
     sources:
+      - url: https://hopkotan.com/originals/haskap/
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、定番の記述、香りと味の説明、ホップ、酵母、合う料理、名前の由来
       - *originals
       - url: https://hopkotan.com/
         fetched: 2026-12-30
         note: ORIGINALS が定番のシリーズであること
   - key: kunne
     name: クンネ
+    name_kana: くんね
     name_en: kunne
     style: シュバルツビア
     abv: 5.0
@@ -83,8 +118,17 @@ beers:
     availability: 定番
     official_url: https://hopkotan.com/originals/kunne/
     short_description: 自社の品種のホップ「HKB001」を使ったシュバルツ。名前は、アイヌ語で「黒」のこと。
+    description: |
+      定番の 4 種目として加わったシュバルツ。先に自社のホップ「HKB001」があり、その特徴を生かせるスタイルとして、ローストモルトを使う黒ビールを選んだ。
+
+      HKB001 は、上富良野町の契約生産者と取り組んだ、ホップ開発のプロジェクトから生まれた。約 70 種を交配し、収量や香りを比べることを繰り返して、1 つに絞ったものだという。公式は、このホップの香りを、土や、松・杉、わずかなココナッツにたとえている。ビールの味は軽やかで、苦味は控えめ。麦芽からは、コーヒーやカカオのような風味が出ると説明している。
+    supplement: |
+      ホップ：HKB001（忽布古丹醸造オリジナル品種）
+      麦芽：ミューニックモルト、ローストモルト
+      造り方：下面発酵
+      名前の由来：アイヌ語で「黒」
     sources:
       - url: https://hopkotan.com/originals/kunne/
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、IBU、ホップ、定番の記述
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述、麦芽、造り方、香りと味の説明、ホップの開発の経緯
       - *originals
