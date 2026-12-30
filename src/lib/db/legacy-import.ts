@@ -7,6 +7,7 @@
 // - 画像は、URL から R2 のキーにする。ブルワリーのロゴは外す（プランの §7）
 // - ブルワリーの公式サイトのうち、移転したと確かめたものは、いまの URL にする（MOVED_WEBSITES）
 // - ブルワリーの住所のうち、公式サイトと違うと確かめたものは、公式のものにする（CORRECTED_ADDRESSES）
+// - スタイルのうち、資料と逆だった文・空欄・別名の付け先を直す（STYLE_TEXT_FIXES・STYLE_FILLS・MOVED_STYLE_NAMES）
 // - 都道府県は入れない（マスターデータ）。番号と名前が同じであることだけ確かめる
 // - remember_tokens（旧版のログインの記憶）は移さない
 // - beer_style_requests（スタイルの申請）も移さない。新しい側に表がない（スタイルの申請は、beer_styles に未確認で入れる）。
@@ -71,6 +72,40 @@ export const MOVED_WEBSITES: ReadonlyMap<string, string> = new Map([
 export const CORRECTED_ADDRESSES: ReadonlyMap<string, string> = new Map([
   // 六甲ビール。2026-12-29 に、公式サイトの会社概要（六甲ビール醸造所の住所）で確かめた
   ["神戸市北区有野町有野字堀越351-1", "兵庫県神戸市北区有野町有野164-1"],
+]);
+
+/**
+ * スタイルの文のうち、資料（BJCP）と逆だった所（スタイルの名前 → 列 → 直す前と後）。文の一部だけを替える。
+ * 旧版の側で直されていたら（直す前の文がなければ）、旧版の値をそのまま使う
+ */
+export const STYLE_TEXT_FIXES: Readonly<Record<string, Partial<Record<"short_description" | "description" | "history", ReadonlyArray<readonly [string, string]>>>>> = {
+  // BJCP 2021 の 27（Kentucky Common）では、酸味はない。2026-12-30 に確かめた
+  ケンタッキーコモン: {
+    short_description: [["やや色が濃く酸味があったとされる。", "やや色が濃く、穏やかな味わい。"]],
+    description: [["やや色が濃く、酸味があったとされる。", "やや色が濃い。"]],
+    history: [
+      ["上面発酵で急速醸造・消費され、しばしば乳酸菌等による軽い酸味（サワーマッシュ製法の可能性も）を持っていたと考えられている。", "上面発酵で急速醸造・消費された。"],
+      ["色が濃く酸味があった点が異なる。", "色が濃い点が異なる。"],
+    ],
+  },
+};
+
+/** 旧版で空だったスタイルの項目に入れる値。旧版の側で埋まっていたら、旧版の値をそのまま使う。数値の幅は、使える出典がないので入れない */
+export const STYLE_FILLS: Readonly<Record<string, { shortDescription: string; bitterness: number; sweetness: number; body: number; aroma: number; sourness: number }>> = {
+  ウエストコーストIPA: {
+    shortDescription: "ドライな後味と鋭い苦味、澄んだ見た目が持ち味のIPA。柑橘や松を思わせるホップの香りが立ち、麦芽は脇役。",
+    bitterness: 4,
+    sweetness: 1,
+    body: 2,
+    aroma: 4,
+    sourness: 1,
+  },
+};
+
+/** 付け先の違っていた別名（別名 → いまのスタイル・正しいスタイル）。旧版の側で移してあったら、そのまま使う */
+export const MOVED_STYLE_NAMES: ReadonlyMap<string, { from: string; to: string }> = new Map([
+  ["アメリカンIPA", { from: "ウエストコーストIPA", to: "IPA" }],
+  ["American IPA", { from: "ウエストコーストIPA", to: "IPA" }],
 ]);
 
 export type LegacyImport = {
@@ -272,9 +307,32 @@ export function legacyImportStatements(data: unknown): LegacyImport {
     return value;
   };
 
+  const fixedStyles = new Set<string>();
+  const styleText = (r: RowReader, name: string, key: "short_description" | "description" | "history"): string | null => {
+    let text = r.text(key);
+    for (const [before, after] of STYLE_TEXT_FIXES[name]?.[key] ?? []) {
+      if (text?.includes(before)) {
+        text = text.replace(before, after);
+        fixedStyles.add(name);
+      }
+    }
+    return text;
+  };
+  /** 旧版の値。空なら、STYLE_FILLS の値 */
+  const filled = <T>(name: string, value: T | null, fill: T | undefined): T | null => {
+    if (value !== null || fill === undefined) {
+      return value;
+    }
+    fixedStyles.add(name);
+    return fill;
+  };
+
+  const styleIds = new Map<string, number>();
   for (const row of rows.beer_styles) {
     const r = new RowReader("beer_styles", row);
     const styleName = r.requiredText("name");
+    const fills = STYLE_FILLS[styleName];
+    styleIds.set(styleName, r.requiredInteger("id"));
     statements.push(
       toStatement(
         sqlBuilder
@@ -282,14 +340,14 @@ export function legacyImportStatements(data: unknown): LegacyImport {
           .values({
             id: r.requiredInteger("id"),
             name: styleName,
-            shortDescription: r.text("short_description"),
-            description: r.text("description"),
-            bitterness: styleFlavor(r, styleName, "bitterness"),
-            sweetness: styleFlavor(r, styleName, "sweetness"),
-            body: styleFlavor(r, styleName, "body"),
-            aroma: styleFlavor(r, styleName, "aroma"),
-            sourness: styleFlavor(r, styleName, "sourness"),
-            history: r.text("history"),
+            shortDescription: filled(styleName, styleText(r, styleName, "short_description"), fills?.shortDescription),
+            description: styleText(r, styleName, "description"),
+            bitterness: filled(styleName, styleFlavor(r, styleName, "bitterness"), fills?.bitterness),
+            sweetness: filled(styleName, styleFlavor(r, styleName, "sweetness"), fills?.sweetness),
+            body: filled(styleName, styleFlavor(r, styleName, "body"), fills?.body),
+            aroma: filled(styleName, styleFlavor(r, styleName, "aroma"), fills?.aroma),
+            sourness: filled(styleName, styleFlavor(r, styleName, "sourness"), fills?.sourness),
+            history: styleText(r, styleName, "history"),
             origin: r.text("origin"),
             abvMin: r.number("abv_min"),
             abvMax: r.number("abv_max"),
@@ -308,16 +366,25 @@ export function legacyImportStatements(data: unknown): LegacyImport {
     );
   }
 
+  const movedStyleNames: Array<string> = [];
   for (const row of rows.beer_style_other_names) {
     const r = new RowReader("beer_style_other_names", row);
+    const otherName = r.requiredText("name");
+    let styleId = r.requiredInteger("style_id");
+    const move = MOVED_STYLE_NAMES.get(otherName);
+    const movedTo = move && styleIds.get(move.from) === styleId ? styleIds.get(move.to) : undefined;
+    if (move && movedTo !== undefined) {
+      styleId = movedTo;
+      movedStyleNames.push(`${otherName}（${move.from} → ${move.to}）`);
+    }
     statements.push(
       toStatement(
         sqlBuilder
           .insert(beerStyleOtherNames)
           .values({
             id: r.requiredInteger("id"),
-            styleId: r.requiredInteger("style_id"),
-            name: r.requiredText("name"),
+            styleId,
+            name: otherName,
             createdAt: r.date("created_at"),
           })
           .onConflictDoUpdate({ target: beerStyleOtherNames.id, set: excludedColumns(beerStyleOtherNames) }),
@@ -503,6 +570,12 @@ export function legacyImportStatements(data: unknown): LegacyImport {
   }
   if (correctedAddresses.length > 0) {
     notes.push(`公式サイトと違っていた住所を、公式のものにした: ${correctedAddresses.join("、")}`);
+  }
+  if (fixedStyles.size > 0) {
+    notes.push(`スタイルの文と空欄を直した: ${[...fixedStyles].join("、")}`);
+  }
+  if (movedStyleNames.length > 0) {
+    notes.push(`スタイルの別名の付け先を直した: ${movedStyleNames.join("、")}`);
   }
   if (clampedFlavors.length > 0) {
     notes.push(`スタイルの味の値が負の数だったものを、${STYLE_SCALE_MIN} にした: ${clampedFlavors.join("、")}`);

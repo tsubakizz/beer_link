@@ -1,7 +1,7 @@
 // 旧版のデータを入れる文を作る所（src/lib/db/legacy-import.ts）。D1 に流した結果は tests/worker/legacy-import.test.ts。
 
 import { describe, expect, it } from "vitest";
-import { CORRECTED_ADDRESSES, legacyImageKey, legacyImportStatements, MOVED_WEBSITES } from "#/lib/db/legacy-import.ts";
+import { CORRECTED_ADDRESSES, legacyImageKey, legacyImportStatements, MOVED_WEBSITES, STYLE_FILLS } from "#/lib/db/legacy-import.ts";
 import { legacyExport } from "#tests/fixtures/legacy-export.ts";
 
 describe("画像の URL をキーにする", () => {
@@ -117,6 +117,45 @@ describe("旧版のデータを入れる文", () => {
     expect(notes.join("\n")).not.toContain("sweetness");
     const style = statements.find(({ sql }) => sql.includes("beer_styles"));
     expect(style?.params).not.toContain(-1);
+  });
+
+  it("スタイルの文は、資料と逆だった所だけを替えて知らせる。旧版の側で直してあれば、触らない", () => {
+    const data = legacyExport();
+    Object.assign(data.beer_styles[1]!, { name: "ケンタッキーコモン", short_description: "歴史的ビール。やや色が濃く酸味があったとされる。" });
+    const fixed = legacyImportStatements(data);
+    expect(fixed.notes.join("\n")).toContain("スタイルの文と空欄を直した: ケンタッキーコモン");
+    expect(JSON.stringify(fixed.statements)).toContain("歴史的ビール。やや色が濃く、穏やかな味わい。");
+
+    Object.assign(data.beer_styles[1]!, { short_description: "直してある文" });
+    const kept = legacyImportStatements(data);
+    expect(kept.notes.join("\n")).not.toContain("スタイルの文と空欄を直した");
+    expect(JSON.stringify(kept.statements)).toContain("直してある文");
+  });
+
+  it("空のスタイルの項目は埋める。入っている値（0 も）は、そのまま入れる", () => {
+    const data = legacyExport();
+    Object.assign(data.beer_styles[1]!, { name: "ウエストコーストIPA", short_description: "旧版の説明", aroma: 0 });
+    const style = legacyImportStatements(data).statements.filter(({ sql }) => sql.includes("beer_styles"))[1];
+    const fill = STYLE_FILLS["ウエストコーストIPA"]!;
+    expect(style?.params).toContain("旧版の説明");
+    expect(style?.params).not.toContain(fill.shortDescription);
+    // 番号・名前・短い説明・長い説明のあとに、苦味・甘味・ボディ・香り・酸味が並ぶ
+    expect(style?.params.slice(3, 9)).toEqual([null, fill.bitterness, fill.sweetness, fill.body, 0, fill.sourness]);
+  });
+
+  it("付け先の違う別名は、正しいスタイルに移して知らせる。移してあれば、触らない", () => {
+    const data = legacyExport();
+    data.beer_styles[1]!.name = "ウエストコーストIPA";
+    data.beer_style_other_names = [{ ...data.beer_style_other_names[0]!, style_id: 4, name: "アメリカンIPA" }];
+    const aliasOf = (result: ReturnType<typeof legacyImportStatements>) => result.statements.find(({ sql }) => sql.includes("beer_style_other_names"))?.params.slice(0, 3);
+    const moved = legacyImportStatements(data);
+    expect(moved.notes.join("\n")).toContain("アメリカンIPA（ウエストコーストIPA → IPA）");
+    expect(aliasOf(moved)).toEqual([1, 1, "アメリカンIPA"]);
+
+    data.beer_style_other_names[0]!.style_id = 1;
+    const kept = legacyImportStatements(data);
+    expect(kept.notes.join("\n")).not.toContain("別名の付け先");
+    expect(aliasOf(kept)).toEqual([1, 1, "アメリカンIPA"]);
   });
 
   it("R2 のキーに直せない画像は、URL のまま入れて知らせる", () => {
