@@ -10,7 +10,7 @@
 - ログインは、Google が主、メールのコードが予備（2026-12-30、tsubaki さんの希望）。クライアント ID は `cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書いてある。帰り先の追加と、secret（`GOOGLE_CLIENT_SECRET`）を入れるのは tsubaki さん（シークレットは受け取らない）。本物の Google では、まだ確かめていない
 - 手元の D1：マイグレーション 0010 まで当ててある。旧版のデータ＋65 ブルワリー（ビール 328。ほかに旧版だけのものが 4）＋111 スタイルの解説が入っている
 - 空の D1 に `import-legacy` → `data import --overwrite-specs` の順で入れると、手元の D1 と同じ中身になる（2026-12-30 に、使い捨ての D1 で通して確かめた）
-- 検証用・本番には、段階 3 以降のものは出ていない（検証用は `/healthz` までの土台だけ）
+- **2026-12-30 に、本番（beer-link.com）を新しい版に切り替えた**（tsubaki さん）。外から見て確かめた：主なページと詳細、`www` の転送、`/admin` が Access で閉じていること、sitemap（705 件。ビール 332、ブルワリー 65、スタイル 111）、Google に登録した帰り先。残っているのは `docs/release-steps.md` の 5 の 4 の印のない所と、6（`main` に入れる）・7
 - 直す前と後の画面写真：`tmp/shots/before/`・`tmp/shots/after/`（git には入れていない）
 - `docs/todo.txt` は未追跡のメモ。触らない・コミットしない（段階 6 以降は、このメモを tsubaki さんの指示として進めた。プランの「6 の進み具合」）
 

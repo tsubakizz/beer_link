@@ -175,7 +175,9 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
 3. **コンテナ**：`npx cf deploy --mode production --secrets-file .secrets.production`
 4. `npx cf workers secrets list --mode production` で名前が並んだら、`.secrets.production` を消す
 
-## 5. 本番を切り替える
+## 5. 本番を切り替える（2026-12-30 に切り替えた）
+
+**残っている確かめ**：管理画面に入れること、Google とメールのコードでのログイン、お問い合わせのメール（どれも、本人のアカウントが要る）。下の 4 で印を付けた所は、外から見て確かめた。
 
 **付け替えのあいだ、サイトが数分開かなくなることがある。** 流入がほぼないので、いつやってもよい。
 
@@ -184,11 +186,13 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
    - 外さずに次へ進むと、「ほかの Worker に付いている」というエラー（409）になるはず
 3. **コンテナ**：`npm run deploy:production`
 4. 確かめる
-   - [ ] `https://beer-link.com/healthz` が `{"stage":"production","db":"ok","media":"ok"}`
-   - [ ] トップと、いくつかの詳細が開く。`https://www.beer-link.com` を開くと、`https://beer-link.com` に移る
-   - [ ] シークレットウィンドウで `/admin` と `/admin/beers` を開くと、Access のログインが出る。入ると管理画面が開く
+   - [x] `https://beer-link.com/healthz` が `{"stage":"production","db":"ok","media":"ok"}`
+   - [x] トップと、いくつかの詳細が開く。`https://www.beer-link.com` を開くと、`https://beer-link.com` に移る
+   - [x] シークレットウィンドウで `/admin` を開くと、Access のログインが出る
+   - [ ] そこから入ると、管理画面が開く
+   - [ ] お問い合わせを送ると、自分に知らせが届き、`/admin/contacts` に出る
    - [ ] 前からのメールアドレスで、Google でも、メールのコードでもログインできる
-   - [ ] ページのソースに `googletagmanager` がある
+   - [x] ページのソースに `googletagmanager` がある
 5. **戻すとき**：画面で `beer-link`（新しいほう）からドメイン 2 つを外し、`beer-link-production` に付け直す（Settings → Domains & Routes → Add → Custom Domain）
 
 ## 6. `main` に入れる
