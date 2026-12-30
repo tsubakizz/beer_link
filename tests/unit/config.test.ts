@@ -7,6 +7,7 @@ import {
   D1_IDS,
   D1_NAMES,
   DOMAINS,
+  GOOGLE_CLIENT_IDS,
   MEDIA_BASE_URL,
   MEDIA_ROUTE,
   mediaBaseUrlOf,
@@ -38,6 +39,14 @@ describe("検証用と本番", () => {
   it("手元の D1 の id は、検証用・本番のものと重ならない UUID", () => {
     expect(D1_IDS.local).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect([D1_IDS.staging, D1_IDS.production]).not.toContain(D1_IDS.local);
+  });
+
+  it("Google のクライアント ID は、検証用と本番で別のもの。手元には書かない（書くと、secret がなくて Google のボタンが動かない）", () => {
+    const shape = /^\d+-[0-9a-z]+\.apps\.googleusercontent\.com$/;
+    expect(GOOGLE_CLIENT_IDS.staging).toMatch(shape);
+    expect(GOOGLE_CLIENT_IDS.production).toMatch(shape);
+    expect(GOOGLE_CLIENT_IDS.staging).not.toBe(GOOGLE_CLIENT_IDS.production);
+    expect(GOOGLE_CLIENT_IDS.local).toBeUndefined();
   });
 
   it("検証用に付けるドメインは、本番のドメインそのものではない", () => {

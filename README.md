@@ -123,7 +123,7 @@ binding（Worker から使う資源）：
 | `MEDIA_BASE_URL` | 画像の URL の頭。本番は R2 の公開用のドメイン（`https://r2.beer-link.com`）、手元と検証用は Worker の `/media`。DB には R2 のキーだけを持ち、表示のときに組み合わせる |
 | `MEDIA_FALLBACK_URL` | 手元と検証用だけ。`/media` で、バケットにない画像（本番のデータを写してきたときの画像）を転送する先（本番の公開用のドメイン） |
 | `BETTER_AUTH_SECRET` | ログインのクッキーに署名する鍵。手元は決まった値。検証用・本番は secret（[ログイン](#ログイン)） |
-| `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | Google でログインするための OAuth のクライアント。ID を `cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書くまでは空で、Google のボタンは出ない。書いたら、秘密のほうは secret |
+| `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | Google でログインするための OAuth のクライアント。ID は `cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS`（検証用と本番で別）で、秘密のほうは secret。手元は空で、Google のボタンは出ない |
 | `RESEND_API_KEY` | メールを送る Resend の鍵。手元は空（送らない）。検証用・本番は secret（[メール](#メール)） |
 | `CONTACT_EMAIL` | お問い合わせの知らせを受け取るメールアドレス。手元は空（送らない）。検証用・本番は secret |
 | `ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` | サイト（検証用）と管理画面（本番）を閉じている Access。JWT を確かめるのに使う。書くまでは、閉じている所は開けない（403） |
@@ -220,7 +220,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 | 入り方 | 内容 |
 |---|---|
-| Google（主） | 画面のいちばん上のボタン。初めてなら、そのまま会員登録になる。同じメールアドレスの会員がいれば、その会員につながる（旧版の会員も）。OAuth のクライアントを設定するまで、ボタンは出ない（下の手順） |
+| Google（主） | 画面のいちばん上のボタン。初めてなら、そのまま会員登録になる。同じメールアドレスの会員がいれば、その会員につながる（旧版の会員も）。手元では、ボタンは出ない |
 | メールに届くコード（予備） | メールアドレスを入れると、6 桁のコードが届く（10 分のあいだ使える）。入れると、ログインする。初めてのメールアドレスなら、そのまま会員登録になる。メールは Resend から送る（[メール](#メール)） |
 
 - **手元では、メールを送らない。コードはいつも `000000`**（`LOCAL_OTP`。開発サーバーのログにも出る）
@@ -241,8 +241,8 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 Google でログインできるようにする（1 つずつの手順は `docs/release-steps.md` の 2-5 と 2-6）：
 
-1. Google Cloud のプロジェクトは、環境ごとに分かれている（旧版のときから）。それぞれの [Clients](https://console.developers.google.com/auth/clients) で、OAuth のクライアントの「承認済みのリダイレクト URI」に、検証用は `https://staging.beer-link.com/api/auth/callback/google`、本番は `https://beer-link.com/api/auth/callback/google` を足す（完全に一致していないと動かない）。シークレットは、作った直後にしか見られないので、控える
-2. クライアント ID を、`src/lib/cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書く（秘密ではない）
+1. OAuth のクライアントは、検証用と本番で別（旧版で使っていたもの）。それぞれの「承認済みのリダイレクト URI」に、検証用は `https://staging.beer-link.com/api/auth/callback/google`、本番は `https://beer-link.com/api/auth/callback/google` を足す（Google のコンソールの [Clients](https://console.developers.google.com/auth/clients)。完全に一致していないと動かない）。シークレットは、作った直後にしか見られないので、控える
+2. クライアント ID は、`src/lib/cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書いてある（秘密ではない）。クライアントを作り直したら、ここも直す
 3. クライアント シークレットを secret に入れる：`npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"`。ID を書いたら secret が要る（ないと、デプロイが通らない）
 4. 検証用は、サイト全体を Access で閉じているので、Google から帰ってくるときにも Access のログインが要る（同じブラウザなら、済んでいる）
 - **Google のログインは、まだ実物で確かめていない**（クライアントがないので、自動テストで、Google の応答をまねて確かめた：初めての会員、旧版の会員、2 回目、断ったとき）。設定したら、検証用で一度通して確かめる

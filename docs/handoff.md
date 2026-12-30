@@ -6,8 +6,8 @@
 
 - 作業ツリー：`beer_link-renewal/`（ブランチ `renewal`）。旧 `beer_link/` は触らない
 - 段階 2・3・6・7・8・9 を、手元で作ってコミット済み。**push はしていない**
-- 型の検査 0 errors／自動テスト 513 件／画面のテスト 188 件／検証用と本番のビルド、すべて通っている（2026-12-30）。画面のテストの全部は、ログインの画面を直す前に流したもの。**出す前に、もう一度流す**
-- ログインは、Google が主、メールのコードが予備（2026-12-30、tsubaki さんの希望）。クライアント ID を伝えてもらったら、`cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` の `staging` と `production` に書いてコミットする。シークレットは受け取らない
+- 型の検査 0 errors／自動テスト 514 件／画面のテスト 188 件／検証用と本番のビルド、すべて通っている（2026-12-30）
+- ログインは、Google が主、メールのコードが予備（2026-12-30、tsubaki さんの希望）。クライアント ID は `cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書いてある。帰り先の追加と、secret（`GOOGLE_CLIENT_SECRET`）を入れるのは tsubaki さん（シークレットは受け取らない）。本物の Google では、まだ確かめていない
 - 手元の D1：マイグレーション 0010 まで当ててある。旧版のデータ＋65 ブルワリー（ビール 328。ほかに旧版だけのものが 4）＋111 スタイルの解説が入っている
 - 空の D1 に `import-legacy` → `data import --overwrite-specs` の順で入れると、手元の D1 と同じ中身になる（2026-12-30 に、使い捨ての D1 で通して確かめた）
 - 検証用・本番には、段階 3 以降のものは出ていない（検証用は `/healthz` までの土台だけ）
@@ -65,7 +65,7 @@
 
 ### A4. デプロイの直前に
 
-`dip check`・`dip test`・`dip e2e`（全部）・`dip build`。束に `yaml` が入っていないこと（`.cloudflare/output` の `.mjs` に `parseDocument` がない）。2026-12-30 に全部通したが、そのあとログインの画面を変えたので、もう一度流す。
+`dip check`・`dip test`・`dip e2e`（全部）・`dip build`。束に `yaml` が入っていないこと（`.cloudflare/output` の `.mjs` に `parseDocument` がない）。2026-12-30 に全部通した（ログインで Google を主にしたあと）。このあと画面のコードを変えたら、もう一度。
 
 ### A5. 収益化
 

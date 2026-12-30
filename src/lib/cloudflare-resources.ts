@@ -115,12 +115,12 @@ export const ACCESS: Record<Stage, AccessSettings | undefined> = {
 
 /**
  * Google でログインするための OAuth のクライアント ID（秘密ではない。秘密のほうは secret の GOOGLE_CLIENT_SECRET）。
- * 書くまでは、Google のボタンを出さない（メールのコードだけで入る）。作り方は README の「ログイン」
+ * 書いていない環境では、Google のボタンを出さない（メールのコードだけで入る）。用意のしかたは README の「ログイン」
  */
 export const GOOGLE_CLIENT_IDS: Record<Stage, string | undefined> = {
   local: undefined,
-  staging: undefined,
-  production: undefined,
+  staging: "290581108765-ppgutdugd8v8u26q770guvdnjij3hras.apps.googleusercontent.com",
+  production: "290581108765-al78aaje6rntbepglmoe9i9d12co671i.apps.googleusercontent.com",
 };
 
 /** 手元でクッキーに署名する鍵。手元だけの値で、検証用・本番は secret（BETTER_AUTH_SECRET）で渡す */
