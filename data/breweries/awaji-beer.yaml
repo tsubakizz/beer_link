@@ -46,3 +46,11 @@ beers:
     name: 淡路ビール IPA
     style: IPA
     sources: [*products]
+  - key: pale-ale
+    name: 淡路ビール ペールエール
+    style: ペールエール
+    short_description: 複数のホップを使ったペールエール。公式は、トロピカルフルーツのような香りが特徴だと説明している。
+    supplement: |
+      合う料理：チーズ、ハンバーグ
+      受賞歴：第7回淡路島ビールフェス 人気投票1位
+    sources: [{url: "https://awajibrewery.com/", fetched: 2026-12-30, note: "名前、スタイル、香りの説明、ホップの使い方、合う料理、人気投票の結果"}]

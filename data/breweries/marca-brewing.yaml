@@ -65,3 +65,14 @@ beers:
     availability: 定番
     jan: "4580728351074"
     sources: [*catalog]
+  - key: taisho-gold
+    name: 大正ゴールド
+    style: フルーツビール # 公式のスタイルの記載はない。原材料のシークワーサーから
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    jan: "4580728351081"
+    short_description: シークワーサーを使ったビール。大阪市大正区の「リトル沖縄」を題材にしている。
+    supplement: |
+      原材料：麦芽（外国製造）、シークワーサー、ホップ／炭酸
+    sources: [{url: "https://beermarca.com/wp-content/uploads/2023/03/%E9%9B%BB%E5%AD%90%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B02023L_compressed.pdf", fetched: 2026-12-30, note: "2023 年のカタログ。名前、度数、IBU、通年商品の区分、JAN コード、原材料、題材の土地"}]

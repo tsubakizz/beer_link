@@ -61,3 +61,13 @@ beers:
     short_description: オレンジの皮とコリアンダーを加えた、小麦のビール。題材は、瀬戸内市の海と島。
     sources:
       - *products
+  - key: tsuyama-chocolate-stout
+    name: "#8 TSUYAMA CHOCOLATE STOUT"
+    style: スタウト
+    availability: 季節
+    short_description: チョコレートモルトの香りを出したスタウト。題材は、県北部の津山市。
+    sources:
+      - *products
+      - url: https://beer.ichikura.okayama.jp/
+        fetched: 2026-12-30
+        note: 季節限定の区分

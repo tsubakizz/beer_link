@@ -45,3 +45,18 @@ beers:
     style: フルーツビール
     short_description: 桃が原料の 1 割を占めるエール。
     sources: [*beer, *news]
+  - key: dunkel
+    name: デュンケル
+    style: デュンケル
+    short_description: ローストモルトとカラメルモルトを合わせた、色の濃いビール。
+    supplement: |
+      麦芽：ローストモルト、カラメルモルト
+      受賞歴：インターナショナルビアカップ2020 銅賞、ジャパン・グレートビア・アワーズ2021 銅賞
+    sources: [{url: "https://www.kixbeer.com/beer", fetched: 2026-12-30, note: "名前、麦芽、受賞歴"}]
+  - key: wheat-lager
+    name: ウィートラガー
+    custom_style: ウィートラガー
+    short_description: 小麦モルトを 50% 以上使ったラガー。
+    supplement: |
+      麦芽：小麦モルト（50%以上）
+    sources: [{url: "https://www.kixbeer.com/beer", fetched: 2026-12-30, note: "名前、スタイル、麦芽"}]
