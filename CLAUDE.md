@@ -152,6 +152,7 @@ migrations/                 # D1 のマイグレーション（定義から作�
 data/breweries/             # 集めたデータ（ブルワリーとビール）。1 ブルワリーが 1 ファイル（YAML）
 data/styles/                # スタイルの解説（ページの本文、分類、数値の幅）。1 スタイルが 1 ファイル（YAML）
 docs/renewal-plan.md        # 改修の計画と進み具合
+docs/release-steps.md       # 公開までの手順（検証用 → 本番の切り替え。tsubaki さんの作業）
 docs/data-guide.md          # データのファイルの書き方（集めてよいもの、項目、出典、紹介文、取り込みの決まり）
 docs/style-guide-list.md    # スタイルの解説を、どの資料で書くかの表（総称のもの、出典のないものの仕分けも）
 .claude/skills/             # データを集めて書く（collect-beer-data）、スタイルの解説を書く（write-style-guide）、出典と突き合わせて確かめる（verify-beer-data）
@@ -215,9 +216,9 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 |------|------|
 | `7fde81d3-c2be-4b41-8485-7ab75bf50055.webp` | ヘッダーロゴ |
 | `a15279c4-18a7-434c-a4cf-1d23945fdd9c.webp` | トップページKV |
-| `663adb8a-c867-47da-bea7-ace4f266ba75.webp` | 一覧機能アイコン |
-| `288284bf-c706-475f-98c5-c0fa26afd9cd.webp` | レビュー機能アイコン |
-| `0fd4da87-6a9b-4447-9b24-0707bd323abc.webp` | みんなで作るアイコン |
+| `663adb8a-c867-47da-bea7-ace4f266ba75.webp` | 一覧機能アイコン（新しいトップでは使っていない） |
+| `288284bf-c706-475f-98c5-c0fa26afd9cd.webp` | レビュー機能アイコン（新しいトップでは使っていない） |
+| `0fd4da87-6a9b-4447-9b24-0707bd323abc.webp` | みんなで作るアイコン（新しいトップでは使っていない） |
 | `4a9c3c2e-25f8-47c7-b1e7-d7b9f54e4466.webp` | 初心者ガイドアイコン |
 
 ## コーディング規約
