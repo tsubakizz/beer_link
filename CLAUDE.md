@@ -242,7 +242,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - 公開のページに出すのは、公開（`status` が `approved`）のものだけ。絞り込みは、DB を読む関数（`src/lib/db/*.ts`）の側でやる
 - パンくずは `Breadcrumb.astro`（構造化データも一緒に出る）。ほかの構造化データは `JsonLd.astro`。ブルワリーとビールの詳細の中身は、`src/lib/structured-data.ts` で組み立てる（ページに直接書かない。値のある項目だけを出す）
 - 出典と確かめた日は `Sources.astro`（どちらもなければ、枠ごと出ない）。名前の下の読みと英語名は `alternateNames()`、SNS のリンクは `snsLinks()`、住所は `fullAddress()`（`src/lib/detail-facts.ts`）。住所の列には、都道府県から書いたもの（`data/` のもの）と、市区町村から書いたもの（旧版のもの）があるので、都道府県の名前とじかにつながない
-- 詳細の本文の紹介は、長いほう（`description`）がなければ、短いほう（`shortDescription`）を出す。集めたビールは、短いほうしかないものがほとんど
+- 詳細の本文の紹介は、長いほう（`description`）がなければ、短いほう（`shortDescription`）を出す。集めたビールの半分ほどは、長いほうがない
 - ビールの詳細に出すスタイルの説明は `BeerStyleSection.astro`、下に並べる「ほかのビール」は `BeerRow.astro`（読むのは `getRelatedBeers()`）。スタイルの説明は、そのビールの味ではないので、注意書きを外さない
 - ビールの細かな情報（原材料、ホップの品種、合う料理、受賞歴など）は、列を分けず、補足情報（`beers.supplement`）の 1 列に「見出し：中身」の行でまとめる。書ける見出しと並びは `SUPPLEMENT_LABELS`（`src/lib/field-rules.ts`）、読むのは `parseSupplement()`。種類を増やすときは、列ではなく見出しを足す。絞り込みや並べ替えに使うもの（度数、苦味など）だけを、列にする。容量は載せない
 - 閉業したブルワリー・終売のビールは、印を付けて出す。購入先のリンクは、自動では隠さない（管理者が URL を外す）
