@@ -121,7 +121,7 @@ https://console.developers.google.com/auth/clients で、2 つのクライアン
 
 | # | すること | くわしく |
 |---|---|---|
-| 3-1 | プライバシーポリシーと利用規約を読む | 検証用の `/privacy` と `/terms`。直す所と、「最終更新日」に入れる日付を Claude に伝える（いまは 2025年12月15日 のまま） |
+| 3-1 | プライバシーポリシーと利用規約を読む | 検証用の `/privacy` と `/terms`。直す所があれば Claude に伝える。「最終更新日」は 2026年12月30日 にした（制定日は 2025年12月15日 のまま） |
 | 3-2 | Google のアプリを「公開」にする | https://console.developers.google.com/auth/audience の「対象（Audience）」で、公開の状態が「テスト中（Testing）」なら「本番環境（In production）」にする。テスト中のままだと、登録したテストユーザーしか入れないことがある。求めるのはメールアドレスと基本のプロフィールだけなので、審査を求められたら、画面の文を Claude に見せる |
 | 3-3 | 機械よけを入れるか決める | いまは、ログインのコードとお問い合わせのメールを、機械が大量に送らせることを止められない。**公開の前に、Cloudflare Turnstile を入れるのがおすすめ**。決めたら Claude が作る |
 | 3-4 | GitHub の secret を足す | GitHub の `beer_link` → Settings → Secrets and variables → Actions → New repository secret。名前 `CLOUDFLARE_ACCOUNT_ID`、値は Cloudflare のアカウント ID（`npx cf auth whoami` か、Cloudflare の画面で見られる）。`CLOUDFLARE_API_TOKEN` は、もうあるはず |
