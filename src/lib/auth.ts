@@ -1,4 +1,4 @@
-// 会員のログイン（Better Auth）。入り方は、メールに届くコードと、Google。パスワードは持たない。
+// 会員のログイン（Better Auth）。入り方は、Google と、メールに届くコード。パスワードは持たない。
 // 会員の表は users（名前は displayName）。ログインの状態などは sessions・accounts・verifications（src/lib/db/schema/auth.ts）。
 // 管理画面のログインは、これとは別（Cloudflare Access。src/lib/access.ts）。
 
@@ -41,8 +41,10 @@ function build(origin: string) {
     }),
     user: { fields: { name: "displayName" } },
     session: { expiresIn: SESSION_SECONDS, updateAge: 60 * 60 * 24 },
-    socialProviders: google ? { google } : {},
-    // 同じメールアドレスなら、同じ会員につなぐ（Google は、メールアドレスを確かめてから渡してくる）
+    // Google の名前（本名のことが多い）は、表示名に入れない。表示名は、レビューに出て、だれでも読める。会員が、マイページで自分で決める
+    socialProviders: google ? { google: { ...google, mapProfileToUser: () => ({ name: "" }) } } : {},
+    // 同じメールアドレスなら、同じ会員につなぐ（Google は、メールアドレスを確かめてから渡してくる）。
+    // つなぐのは、こちらの会員のメールアドレスも確かめてあるとき（emailVerified）だけ（Better Auth の既定）
     account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
     plugins: [
       emailOTP({

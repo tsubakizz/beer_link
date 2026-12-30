@@ -284,6 +284,8 @@ export function legacyImportStatements(data: unknown): LegacyImport {
           .values({
             id,
             email: r.requiredText("email"),
+            // 旧版は、会員登録のときに、メールアドレスを確かめている。false のままだと、同じメールアドレスの Google で入っても、この会員につながらない
+            emailVerified: true,
             displayName: r.text("display_name"),
             bio: r.text("bio"),
             profileImageKey: imageKey("users", id, r.text("profile_image_url")),

@@ -1,5 +1,7 @@
 ---
-// ログイン・会員登録の画面の中身。どちらも同じ進め方（メールアドレス → 届いたコード）。会員登録では、表示名も聞く。
+// ログイン・会員登録の画面の中身。Google のボタン（クライアントの設定があるときだけ）が上、メールのコードが下。
+// どちらの画面も同じ進め方（メールアドレス → 届いたコード）。会員登録では、表示名も聞く。
+import GoogleButton from "#/components/GoogleButton.astro";
 import type { LoginState } from "#/lib/login-flow.ts";
 import { DISPLAY_NAME_MAX, OTP_EXPIRES_SECONDS, OTP_LENGTH } from "#/lib/login.ts";
 
@@ -39,6 +41,16 @@ const nextQuery = `?next=${encodeURIComponent(state.next)}`;
         {
           state.step === "email" ? (
             <>
+              {state.google && (
+                <>
+                  <form method="post" action={action} class="mt-2">
+                    <input type="hidden" name="step" value="google" />
+                    <input type="hidden" name="next" value={state.next} />
+                    <GoogleButton label={`Google で${heading}`} />
+                  </form>
+                  <div class="divider text-sm">または</div>
+                </>
+              )}
               <p class="text-sm text-base-content/70 text-center mb-4">
                 メールアドレスに、ログイン用のコードを送ります。パスワードは要りません。
                 {register ? "はじめての方は、そのまま会員登録になります。" : ""}
@@ -78,23 +90,10 @@ const nextQuery = `?next=${encodeURIComponent(state.next)}`;
                     required
                   />
                 </div>
-                <button type="submit" class="btn btn-primary w-full">
+                <button type="submit" class:list={["btn w-full", state.google ? "btn-outline" : "btn-primary"]}>
                   コードを送る
                 </button>
               </form>
-
-              {state.google && (
-                <>
-                  <div class="divider text-sm">または</div>
-                  <form method="post" action={action}>
-                    <input type="hidden" name="step" value="google" />
-                    <input type="hidden" name="next" value={state.next} />
-                    <button type="submit" class="btn btn-outline w-full">
-                      Google で{heading}
-                    </button>
-                  </form>
-                </>
-              )}
 
               <p class="text-sm text-center mt-6">
                 {register ? (

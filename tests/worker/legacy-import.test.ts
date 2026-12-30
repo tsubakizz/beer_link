@@ -58,6 +58,11 @@ describe("旧版のデータを入れる", () => {
     expect(brewery?.imageKey).toBeNull();
   });
 
+  it("会員のメールアドレスは、確かめてあるものとして入る（同じメールアドレスの Google で、同じ会員につながるように）", async () => {
+    const [user] = await db.select().from(users);
+    expect(user).toMatchObject({ id: LEGACY_USER_ID, emailVerified: true });
+  });
+
   it("文字列で来た数（numeric）は、数で入る", async () => {
     const [style] = await db.select({ abvMax: beerStyles.abvMax }).from(beerStyles).where(eq(beerStyles.id, 1));
     expect(style?.abvMax).toBe(7.5);

@@ -2,7 +2,7 @@
 
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LOCAL_OTP, sessionUser } from "#/lib/auth.ts";
 import { createDb } from "#/lib/db/client.ts";
 import { reserveCodeSend } from "#/lib/db/login-codes.ts";
@@ -235,6 +235,81 @@ describe("Google でのログイン", () => {
   it("Google からうまくいかずに戻ってきたら、その旨を出す", async () => {
     const page = await runLogin(new Request(`${ORIGIN}/login?next=/beers&error=access_denied`), db);
     expect(page).toMatchObject({ kind: "render", status: 200, state: { next: "/beers", error: "Google でログインできませんでした。もう一度お試しください" } });
+  });
+});
+
+describe("Google でのログイン（クライアントの設定があるとき。Google の応答は、作りもの）", () => {
+  // ログインの入り口は、サイトの URL ごとに持ち回しているので、設定のないテストとは別の URL にする
+  const SITE = "https://google-login.example.com";
+  const settings = env as unknown as Record<string, string>;
+
+  afterEach(() => {
+    settings.GOOGLE_CLIENT_ID = "";
+    settings.GOOGLE_CLIENT_SECRET = "";
+    vi.unstubAllGlobals();
+  });
+
+  /** ボタンを押して Google へ進み、許可して帰ってくるまで */
+  async function signInWithGoogle(profile: { sub: string; email: string; name: string; email_verified: boolean }): Promise<Response> {
+    settings.GOOGLE_CLIENT_ID = "test-client";
+    settings.GOOGLE_CLIENT_SECRET = "test-secret";
+    const encode = (value: unknown) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const idToken = [encode({ alg: "RS256" }), encode({ iss: "https://accounts.google.com", aud: "test-client", ...profile }), "signature"].join(".");
+    const fetchMock = vi.fn(async () => Response.json({ access_token: "access", id_token: idToken, token_type: "Bearer", expires_in: 3600, scope: "openid email profile" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const started = await runLogin(new Request(`${SITE}/login`, { method: "POST", body: new URLSearchParams({ step: "google", next: "/beers/1" }) }), db);
+    if (started.kind !== "redirect") {
+      throw new Error(`Google へ進めなかった：${started.state.error}`);
+    }
+    const google = new URL(started.response.headers.get("Location") ?? "");
+    expect(google.origin).toBe("https://accounts.google.com");
+    expect(google.searchParams.get("redirect_uri")).toBe(`${SITE}/api/auth/callback/google`);
+
+    const request = new Request(`${SITE}/api/auth/callback/google?code=code&state=${google.searchParams.get("state")}`, { headers: { cookie: cookieOf(started.response) } });
+    const response = await callback({ params: { provider: "google" }, request } as unknown as APIContext);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    return response;
+  }
+
+  it("設定があれば、ボタンを出す", async () => {
+    settings.GOOGLE_CLIENT_ID = "test-client";
+    settings.GOOGLE_CLIENT_SECRET = "test-secret";
+    expect(await runLogin(new Request(`${SITE}/login`), db)).toMatchObject({ kind: "render", state: { google: true } });
+  });
+
+  it("初めてなら、会員を作って、行き先へ進む。Google の名前は、表示名に入れない（レビューに出るため）", async () => {
+    const response = await signInWithGoogle({ sub: "g-new", email: "google-new@example.com", name: "本名 太郎", email_verified: true });
+    expect(new URL(response.headers.get("Location") ?? "", SITE).pathname).toBe("/beers/1");
+    const [user] = await db.select().from(users).where(eq(users.email, "google-new@example.com"));
+    expect(user).toMatchObject({ emailVerified: true });
+    expect(user?.displayName || null).toBeNull();
+    expect(await sessionUser(new Request(`${SITE}/mypage`, { headers: { cookie: cookieOf(response) } }))).toMatchObject({ id: user?.id, email: "google-new@example.com" });
+  });
+
+  it("旧版から移した会員は、同じメールアドレスの Google で、同じ会員のまま入る。表示名も role も変わらない。2 回目も入れる", async () => {
+    await db.insert(users).values({ id: "legacy-google", email: "legacy-google@example.com", emailVerified: true, displayName: "むかしの名前", role: "admin" });
+    const profile = { sub: "g-legacy", email: "legacy-google@example.com", name: "本名 花子", email_verified: true };
+    for (const _ of [1, 2]) {
+      const response = await signInWithGoogle(profile);
+      expect(await sessionUser(new Request(`${SITE}/mypage`, { headers: { cookie: cookieOf(response) } }))).toEqual({
+        id: "legacy-google",
+        email: "legacy-google@example.com",
+        displayName: "むかしの名前",
+      });
+    }
+    expect(await db.select().from(accounts).where(eq(accounts.userId, "legacy-google"))).toHaveLength(1);
+    const [user] = await db.select().from(users).where(eq(users.id, "legacy-google"));
+    expect(user?.role).toBe("admin");
+  });
+
+  it("メールアドレスを確かめていない会員には、つながない。ログインの画面へ戻す", async () => {
+    await db.insert(users).values({ id: "unverified", email: "unverified@example.com", emailVerified: false });
+    const response = await signInWithGoogle({ sub: "g-unverified", email: "unverified@example.com", name: "だれか", email_verified: true });
+    const location = new URL(response.headers.get("Location") ?? "", SITE);
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.has("error")).toBe(true);
+    expect(await db.select().from(accounts).where(eq(accounts.userId, "unverified"))).toEqual([]);
   });
 });
 
