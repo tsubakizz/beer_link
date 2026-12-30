@@ -35,7 +35,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@cloudflare/vitest-plugin": "^1.13.2",
-    "@fontsource-variable/geist": "^6.0.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "cf": "^1.4.0",
