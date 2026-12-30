@@ -26,10 +26,16 @@ beers:
     style: ピルスナー
     official_url: https://www.dsbtokyo.shop/product-page/dandelion-fluff-pilsner-330ml-6
     short_description: チェコ産の Saaz と、ドイツ産のホップを使ったピルスナー。
+    description: |
+      ホップを、役割で使い分けるピルスナー。香りにはチェコ産の Saaz、苦味にはドイツ産を使う。
+
+      名前の Dandelion Fluff は、タンポポの綿毛のこと。公式は、黄色い花と綿毛を引いて、色と軽さを説明している。飲んだあとには、ホップの苦味が残るという。
+    supplement: |
+      ホップ：saaz（チェコ産、アロマホップ）、ドイツ産のビタリングホップ
     sources:
       - url: https://www.dsbtokyo.shop/product-page/dandelion-fluff-pilsner-330ml-6
-        fetched: 2026-12-29
-        note: 名前、スタイル、ホップ
+        fetched: 2026-12-30
+        note: 名前、スタイル、ホップ、香りと味の説明、色
   - key: rebooorn-dsb-ipa
     name: Rebooorn!! DSB IPA
     style: IPA
@@ -37,10 +43,16 @@ beers:
     ibu: 65
     official_url: https://www.dsbtokyo.shop/product-page/rebooorn-dsb-ipa-ver-4-american-ipa-330ml-6
     short_description: Cascade、Chinook、Idaho7 など、5 種類のホップを使ったアメリカンIPA。
+    description: |
+      Cascade、Chinook、Idaho7 など、5 種類のホップで造るアメリカンIPA。度数は 7.5%。
+
+      公式は、苦味はほどよく、香りは柑橘系だと説明している。
+    supplement: |
+      ホップ：Equinot、Cascade、Centennal、Chinook、Idaho7
     sources:
       - url: https://www.dsbtokyo.shop/product-page/rebooorn-dsb-ipa-ver-4-american-ipa-330ml-6
-        fetched: 2026-12-29
-        note: 名前、スタイル（American IPA）、度数、ホップ
+        fetched: 2026-12-30
+        note: 名前、スタイル（American IPA）、度数、ホップ、香りと味の説明
       - &shop
         url: https://www.dsbtokyo.shop/shop/all
         fetched: 2026-12-29
@@ -49,28 +61,45 @@ beers:
     name: Juice 竜巻
     style: ヘイジーIPA
     official_url: https://www.dsbtokyo.shop/product-page/juice-%E7%AB%9C%E5%B7%BB-hazy-ipa-330ml-6
+    short_description: ホップを 3 種使い、苦味を控えめにしたヘイジーIPA。
+    description: |
+      苦味を控えめにしたヘイジーIPA。以前にも出していたビールを、再び造った。
+
+      ホップは 3 種を使い、モルトの配合にも気を配ったという。公式は、飲み始めからジューシーだと説明している。
     sources:
       - url: https://www.dsbtokyo.shop/product-page/juice-%E7%AB%9C%E5%B7%BB-hazy-ipa-330ml-6
-        fetched: 2026-12-29
-        note: 名前、スタイル
+        fetched: 2026-12-30
+        note: 名前、スタイル、ホップの数、味の説明、再び出したこと
       - *shop
   - key: five-oclock-ale
     name: Five o'clock Ale
     style: アンバーエール
     official_url: https://www.dsbtokyo.shop/product-page/five-o-clock-ale-amber-ale-330ml-6
+    short_description: アールグレイの香りがする、苦味を控えめにしたアンバーエール。
+    description: |
+      夕方の 5 時に飲むことを思い描いて造ったアンバーエール。名前は、イギリスで夕食の前に飲む紅茶「Five o'clock Tea」にちなむ。
+
+      公式の説明では、モルトの風味があり、苦みは控えめ。紅茶のアールグレイの、ベルガモットの香りがするという。
+    supplement: |
+      名前の由来：イギリスで夕方 5 時頃に飲む紅茶「Five o'clock Tea」
     sources:
       - url: https://www.dsbtokyo.shop/product-page/five-o-clock-ale-amber-ale-330ml-6
-        fetched: 2026-12-29
-        note: 名前、スタイル
+        fetched: 2026-12-30
+        note: 名前、スタイル、香りと味の説明、名前の由来
       - *shop
   - key: barn-cat
     name: Barn Cat
     style: アメリカン・ブラウンエール
     official_url: https://www.dsbtokyo.shop/product-page/barn-cat-brown-ale-330ml-x6
+    short_description: チョコレートやコーヒーの香りがする、アメリカンスタイルのブラウンエール。
+    description: |
+      醸造の担当者がアメリカの中西部でよく飲んでいた、ローストの強いブラウンエールを、自分たちで造ったもの。
+
+      公式は、ボディがしっかりしていて、コーヒーやチョコレートの香りがあると説明している。Barn は牛小屋のこと。ラベルには、牛小屋で保護され、のちに担当者の飼い猫になった猫を描いている。
     sources:
       - url: https://www.dsbtokyo.shop/product-page/barn-cat-brown-ale-330ml-x6
         fetched: 2026-12-30
-        note: 名前、スタイル
+        note: 名前、スタイル、造ったきっかけ、香りと味の説明、ラベルの絵
       - *shop
   - key: saku-no-yo
     name: 朔ノ夜
@@ -78,7 +107,30 @@ beers:
     style: インペリアルスタウト
     official_url: https://www.dsbtokyo.shop/product-page/%E6%9C%94%E3%83%8E%E5%A4%9C-saku-no-yo-imperial-stout-330ml-6
     short_description: 黒糖を使ったインペリアルスタウト。
+    description: |
+      モルトをたっぷり使い、黒糖も加えたインペリアルスタウト。名前の「朔」は、新月のことを指す。
+
+      公式によれば、アルコールは高めで、ボディはしっかりしている。苦みと、コーヒーのような香りは、モルトから来るという。色は黒く、公式は新月の夜空にたとえている。
+    supplement: |
+      原材料：モルト、黒糖
     sources:
       - url: https://www.dsbtokyo.shop/product-page/%E6%9C%94%E3%83%8E%E5%A4%9C-saku-no-yo-imperial-stout-330ml-6
-        fetched: 2026-12-29
-        note: 名前と読み、スタイル、原料
+        fetched: 2026-12-30
+        note: 名前と読み、スタイル、原料、香りと味の説明、「朔」の意味
+  - key: aldebaran
+    name: Aldebaran
+    name_kana: あるでばらん
+    style: イングリッシュ・ペールエール
+    official_url: https://www.dsbtokyo.shop/product-page/aldebaran-english-pale-ale-330ml-6
+    short_description: UK 産のホップを使った、濃い褐色のイングリッシュペールエール。
+    description: |
+      茜色の星、アルデバランの名前を付けたイングリッシュペールエール。濃い褐色をしていて、その色が名前の由来になった。
+
+      モルトは、香りを大切にして配合を決めた。UK 産のホップの香りは控えめ。公式は、飲むと苦味があり、スパイスやスモークチップの風味もわずかに感じられると説明している。
+    supplement: |
+      ホップ：UK産
+      名前の由来：夜空に輝く茜色の星「アルデバラン」。ビールの濃い褐色から
+    sources:
+      - url: https://www.dsbtokyo.shop/product-page/aldebaran-english-pale-ale-330ml-6
+        fetched: 2026-12-30
+        note: 名前と読み、スタイル、ホップの産地、色、香りと味の説明、名前の由来
