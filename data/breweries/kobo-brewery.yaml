@@ -25,56 +25,80 @@ beers:
     abv: 5.0
     ibu: 41
     official_url: https://www.kobobrewery.jp/our-beer/premiant-pilsner
+    short_description: プレミアントホップの香りを特徴にするピルスナー。
+    description: |
+      ホップに、名前と同じプレミアントを使うピルスナー。公式は、このホップの香りが、飲んだあとにも余韻として残ると説明している。苦みは程よいという。
+    supplement: |
+      ホップ：プレミアント
     sources:
       - url: https://www.kobobrewery.jp/our-beer/premiant-pilsner
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、IBU
+        note: 名前、スタイル、度数、IBU、ホップ、香りと味の説明
   - key: 3a-lager
     name: 3A ラガー
     style: ラガー
     abv: 5.0
     ibu: 38
     official_url: https://www.kobobrewery.jp/our-beer/3a-lager
+    short_description: アマリロホップの香りを特徴にするラガー。
+    description: |
+      ホップにアマリロを使うラガー。公式は、これをアンバーラガーと呼び、アマリロの香りがあって、苦みは程よいと説明している。
+    supplement: |
+      ホップ：アマリロ
     sources:
       - url: https://www.kobobrewery.jp/our-beer/3a-lager
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、IBU
+        note: 名前、スタイル、度数、IBU、ホップ、香りと味の説明
   - key: dark-lager
     name: ダークラガー
     style: ラガー
     abv: 5.0
     ibu: 33
     official_url: https://www.kobobrewery.jp/our-beer/dark-lager
+    short_description: 6 種の麦芽で造るダークラガー。
+    description: |
+      6 種の麦芽を使って改良した、ダークラガー。公式の説明では、香りはチョコレートモルトのもので、余韻が長く続く。
+    supplement: |
+      麦芽：6種（チョコレートモルトなど）
     sources:
       - url: https://www.kobobrewery.jp/our-beer/dark-lager
         fetched: 2026-12-30
-        note: 名前、スタイル（Lager）、度数、IBU
+        note: 名前、スタイル（Lager）、度数、IBU、麦芽、香りの説明
   - key: pale-ale
     name: ペールエール
     style: ペールエール
     abv: 5.0
     ibu: 46
     official_url: https://www.kobobrewery.jp/our-beer/pale-ale
+    short_description: ホップの柑橘系の香りを特徴にするペールエール。
+    description: |
+      IBU が 46 のペールエール。公式は、ホップから来る柑橘系の香りと、しっかりとした苦みのあるビールだと説明している。
     sources:
       - url: https://www.kobobrewery.jp/our-beer/pale-ale
         fetched: 2026-12-30
-        note: 名前、スタイル（名前にあるもの）、度数、IBU
+        note: 名前、スタイル（名前にあるもの）、度数、IBU、香りと味の説明
   - key: weizen
     name: ヴァイツェン
     abv: 5.0
     ibu: 22
     official_url: https://www.kobobrewery.jp/our-beer/weizen
+    short_description: フルーティな香りを特徴にするヴァイツェン。
+    description: |
+      度数 5% のヴァイツェン。公式の説明によると、飲んだあとの香りはフルーティで、口にしたときにはスパイシーさを感じる。
     sources:
       - url: https://www.kobobrewery.jp/our-beer/weizen
         fetched: 2026-12-30
-        note: 名前、度数、IBU
+        note: 名前、度数、IBU、香りと味の説明
   - key: ipa
     name: IPA
     style: IPA
     abv: 7.5
     ibu: 76
     official_url: https://www.kobobrewery.jp/our-beer/ipa
+    short_description: 4 種のホップを使った、度数 7.5% の IPA。
+    description: |
+      4 種のホップで香りを付けた、度数 7.5% の IPA。IBU は 76 で、公式は、苦みを「ずっしりとした」と表している。
     sources:
       - url: https://www.kobobrewery.jp/our-beer/ipa
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、IBU
+        note: 名前、スタイル、度数、IBU、ホップの種類の数、香りと味の説明

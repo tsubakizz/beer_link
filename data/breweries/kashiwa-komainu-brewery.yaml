@@ -31,7 +31,13 @@ beers:
     ibu: 19
     availability: 定番
     official_url: https://kashiwa.beer/komainu/
+    short_description: 麦の風味を特徴にするゴールデンエール。
+    description: |
+      定番のゴールデンエール。公式は、麦の風味が繊細で、飲み口は軽いビールだと説明している。
     sources:
+      - url: https://kashiwa.beer/komainu/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、味の説明
       - &list {url: "https://kashiwa.beer/beer-list/", fetched: 2026-12-30, note: "名前、スタイル、定番の区分、商品のページ"}
       - &store {url: "https://store.kashiwa.beer/", fetched: 2026-12-30, note: "度数、IBU"}
   - key: kashiwani-ale
@@ -41,7 +47,15 @@ beers:
     ibu: 25
     availability: 定番
     official_url: https://kashiwa.beer/kashiwani/
-    sources: [*list, *store]
+    short_description: ホップのフルーティーさを特徴にするペールエール。
+    description: |
+      定番のペールエール。公式は、ホップの感じがフルーティーで、適度に軽いビールだと説明している。
+    sources:
+      - url: https://kashiwa.beer/kashiwani/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、味の説明
+      - *list
+      - *store
   - key: kashiwa-taiyo
     name: 柏太陽
     style: ヘイジーIPA
@@ -49,7 +63,15 @@ beers:
     ibu: 24
     availability: 定番
     official_url: https://kashiwa.beer/kashiwataiyou/
-    sources: [*list, *store]
+    short_description: ホップのジューシーさを特徴にするヘイジーIPA。
+    description: |
+      ホップのジューシーさを打ち出した、定番のヘイジーIPA。フルーティーで、トロピカルなビールだというのが、公式の説明である。
+    sources:
+      - url: https://kashiwa.beer/kashiwataiyou/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、味の説明
+      - *list
+      - *store
   - key: hajime
     name: はじめ
     style: IPA
@@ -57,7 +79,15 @@ beers:
     ibu: 62
     availability: 定番
     official_url: https://kashiwa.beer/hajime/
-    sources: [*list, *store]
+    short_description: 度数 6.5%、IBU 62 の IPA。
+    description: |
+      IBU が 62 の、定番の IPA。公式によれば、クラシカルで芳醇なビールで、苦味、香り、コクの 3 つを備えている。
+    sources:
+      - url: https://kashiwa.beer/hajime/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、香りと味の説明
+      - *list
+      - *store
   - key: tega-black
     name: 手賀・黒
     style: ポーター
@@ -65,18 +95,29 @@ beers:
     ibu: 26
     availability: 定番
     official_url: https://kashiwa.beer/tega-black/
-    sources: [*list, *store]
+    short_description: 香りにロースト感のあるポーター。
+    sources:
+      - url: https://kashiwa.beer/tega-black/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、香りの説明
+      - *list
+      - *store
   - key: tega-white
     name: 手賀 [白]
     name_en: TEGA WHITE
     style: 白ビール
+    abv: 4.5
+    ibu: 8
     availability: 定番
     official_url: https://kashiwa.beer/tega-white/
+    short_description: 柑橘の香りのあるベルジャンホワイトエール。
+    description: |
+      度数が 4.5% のベルジャンホワイトエール。公式は、小麦の味わいが柔らかく、柑橘の香りが鮮やかだと説明している。
     sources:
       - *list
       - url: https://kashiwa.beer/tega-white/
         fetched: 2026-12-30
-        note: 名前、英語名
+        note: 名前、英語名、スタイル（Belgian White Ale）、度数、IBU、香りと味の説明
   - key: masakado-beer
     name: 將門麦酒
     name_en: masakado beer
@@ -85,11 +126,14 @@ beers:
     ibu: 24
     availability: 定番
     official_url: https://kashiwa.beer/masakadobeer/
+    short_description: 度数 7.5% の、ベルジャン系のストロングエール。
+    description: |
+      公式は、スタイルを「BELGIAN DARK」と書き、ベルジャン系のストロングエールだと説明している。度数は 7.5%。飲み応えがあり、コクは力強いという。
     sources:
       - *list
       - url: https://kashiwa.beer/masakadobeer/
         fetched: 2026-12-30
-        note: 名前、英語名、スタイル、度数、IBU
+        note: 名前、英語名、スタイル、度数、IBU、味の説明
   - key: homura
     name: ほむら
     style: バーレイワイン
@@ -97,4 +141,12 @@ beers:
     ibu: 44
     availability: 定番
     official_url: https://kashiwa.beer/homura/
-    sources: [*list, *store]
+    short_description: 熟成による香りを特徴にする、度数 10% のバーレイワイン。
+    description: |
+      度数 10% のバーレイワイン。公式は、余韻が深く、熟成によって香りが芳醇になっていると説明している。
+    sources:
+      - url: https://kashiwa.beer/homura/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、熟成、香りと味の説明
+      - *list
+      - *store
