@@ -1,0 +1,154 @@
+name: 田沢湖ビール
+prefecture: 秋田県
+address: 秋田県仙北市田沢湖卒田字早稲田430番地
+founded_year: 1997
+website: https://beer.warabi.or.jp/
+x: https://twitter.com/tazawakobeer
+facebook: https://www.facebook.com/tazawakobeer/
+official_shop: https://tazawakobeer.theshop.jp/
+short_description: 秋田県仙北市で、1997 年から続くブルワリー。ドイツ系の 4 種類と、ブナや桜の酵母で造る 2 種類が定番。
+description: |
+  はじめに造ったのは、アルト、ケルシュ、バイツェン、ダークラガー。翌年にピルスナーが加わった。
+
+  2022 年に事業が引き継がれ、いまは株式会社あきた芸術村が運営している。直営のボトルショップもある。
+verified: 2026-12-30
+sources:
+  - url: https://beer.warabi.or.jp/?page_id=551
+    fetched: 2026-12-30
+    note: 始まった年月（1997 年 9 月）、はじめに造ったビール、運営の会社
+  - url: https://beer.warabi.or.jp/?page_id=401
+    fetched: 2026-12-30
+    note: 連絡先の所在地（秋田県仙北市）、直営のボトルショップ、公式の SNS、オンラインショップ
+  # 運営会社の「株式会社あきた芸術村 酒類製造部」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
+beers:
+  - key: alt
+    name: アルト
+    name_en: Alt
+    style: アルトビア
+    abv: 5.0
+    ibu: 29
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=alt
+    short_description: 発酵と熟成に三週間以上かける、赤褐色のアルト。
+    description: |
+      田沢湖ビールがフラッグシップと呼ぶ、赤褐色のアルト。発酵はやや高めの温度、熟成は 0〜8 度くらいで行い、三週間以上をかける。
+
+      食事に合わせるビールという位置づけで、公式は肉料理を勧めている。味については、麦芽の風味があって口当たりは滑らか、ホップの苦みはさわやかだと説明している。2011 年と 2012 年には、ワールド・ビア・アワードのアルト部門で世界一になった。
+    supplement: |
+      酵母：上面酵母
+      造り方：上面発酵。発酵はやや高めの温度、熟成は0度～8度くらいで、三週間以上かける
+      合う料理：肉料理
+      受賞歴：ワールド・ビア・アワード 2011・2012 ワールドベストアルトビール、ヨーロピアン・ビア・スター 2013・2016・2017・2019 デュッセルドルフスタイルアルトビール 金賞、アジア・ビアカップ 2006・2013・2015 デュッセルドルフスタイル・アルトビール 金賞、インターナショナル・ビア・コンペティション 2007 ジャーマンアルトビール 金賞
+      名前の由来：ドイツ語で「古い」を意味する言葉
+    sources:
+      - &regular {url: "https://beer.warabi.or.jp/?product=pilsner", fetched: 2026-12-30, note: "関連商品の欄：名前、英語名、定番の区分、商品のページ"}
+      - url: https://beer.warabi.or.jp/?product=alt
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分、造り方、色、香りと味の説明、合う料理、受賞歴、名前の由来
+  - key: pilsner
+    name: ピルスナー
+    name_en: Pilsner
+    style: ドルトムンダー・エクスポート
+    abv: 5.0
+    ibu: 22
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=pilsner
+    short_description: チェコ産のザーツホップとピルスナーモルトを使う、下面発酵のビール。
+    description: |
+      使うのは麦芽とホップと水だけ。麦芽はピルスナーモルト、ホップはチェコ産のザーツで、下面発酵で造る。
+
+      名前はピルスナーだが、公式の「スタイル」の欄にはドルトムンダーとある。ワールド・ビア・アワードでも、ドルトムンダー部門の世界一に 4 回選ばれている。公式は、クラフトビールを初めて飲む人に、まずこのビールを勧める。色は黄金色で、喉ごしが爽快なうえに、モルトの味も楽しめるという説明だ。
+    supplement: |
+      ホップ：ザーツ・ザーツ（チェコ産）
+      麦芽：ピルスナーモルト
+      造り方：下面発酵。麦芽とホップと水以外は使わない
+      受賞歴：ワールド・ビア・アワード 2014・2017・2018・2019 ワールドベスト・ドルトムンダー、インターナショナル・ビア・コンペティション 2006・2011・2012 ドルトムンダー部門 金賞
+    sources:
+      - url: https://beer.warabi.or.jp/?product=pilsner
+        fetched: 2026-12-30
+        note: 名前、スタイル（ドルトムンダー）、度数、IBU、定番の区分、麦芽、ホップ、造り方、色、味の説明、受賞歴
+  - key: kolsch
+    name: ケルシュ
+    name_en: Kölsch
+    style: ケルシュ
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=kolsch
+    short_description: ドイツで飲み比べたケルシュを手本にした、少し濁りのある明るい黄金色のビール。
+    description: |
+      手本は、醸造所のスタッフがドイツで飲み比べたケルシュ。いくつものメーカーのものを飲み、うまいと思った味を目指して造った。
+
+      上面発酵で、オリが混じるため、明るい黄金色の液は少し濁る。発泡性はあまり強くない。公式は、喉ごしよりもビールの味そのものをゆっくり楽しむものだとしていて、味は優しく、果実の香りがほのかにすると説明している。2013 年に、ワールド・ビア・アワードのケルシュ部門で世界一になった。
+    supplement: |
+      造り方：上面発酵
+      受賞歴：ワールド・ビア・アワード 2013 ワールドベストケルシュ、インターナショナル・ビア・コンペティション 2006・2007・2010 ジャーマンケルシュ部門 金賞、インターナショナル・ビア・コンペティション 2008・2009・2011・2012 ジャーマンケルシュ部門 銀賞
+    sources:
+      - *regular
+      - url: https://beer.warabi.or.jp/?product=kolsch
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分、手本にした味、発酵の方法、色、香りと味の説明、受賞歴
+  - key: weizen
+    name: バイツェン
+    name_en: Weizen
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=weizen
+    short_description: 小麦麦芽を多く使う、上面発酵の濁ったビール。
+    description: |
+      小麦麦芽を多く使い、上面発酵で造る。名前の「バイツェン」は、ドイツ語で小麦のこと。
+
+      公式の説明によると、バナナに似た香りは、発酵に使う酵母から生まれる。液は濁っていて、泡はクリーミー。口当たりは、粘り気を感じるほどなめらかだという。公式は、日本人が思うビールの味からは大きく外れた、個性の強いビールだとも書いている。2012 年に、インターナショナル・ビア・コンペティションのヘーフェヴァイスビア部門で金賞を受けた。
+    supplement: |
+      麦芽：小麦麦芽
+      造り方：上面発酵
+      受賞歴：インターナショナル・ビア・コンペティション 2012 へーフェヴァイスビア部門 金賞、ジャパン・アジア・ビアカップ 2011 ヴァイスビール部門 金賞、ジャパン・アジア・ビアカップ 2013 ヴァイスビール部門 銅賞
+      名前の由来：ドイツ語で「小麦」
+    sources:
+      - *regular
+      - url: https://beer.warabi.or.jp/?product=weizen
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、定番の区分、麦芽、発酵の方法、色、香りと味の説明、受賞歴、名前の由来
+  - key: bunanomori
+    name: ブナの森
+    name_en: Bunanomori
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=bunanomori
+    short_description: 秋田県内のブナの樹液から採った酵母で造る、上面発酵のビール。
+    description: |
+      秋田県内のブナの樹液から見つかった「796 酵母」で造る、上面発酵のビール。酵母の名前は、796 番目に見つかったことから付いた。
+
+      きっかけは、水だけでなく酵母も秋田のものにしたい、という声だった。秋田県麦酒醸造技術研究会ができ、県内の樹液や土から酵母を集めて、醸造を試した。この酵母は、発酵にふつうの 2〜3 倍の期間がかかる。酵母が見つかったあとも、ホップの量や糖度の研究を続けた。公式は、甘味はあるが後に残らず、香りの優しいビールだと説明している。
+    supplement: |
+      酵母：796（ナナキュウロク）酵母（秋田県内のぶなの樹液から採った天然酵母）
+      造り方：上面発酵。通常の酵母の2～3倍の期間をかけて発酵させる
+    sources:
+      - url: https://beer.warabi.or.jp/?product=bunanomori
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、酵母、酵母を見つけた経緯、発酵の方法と期間、香りと味の説明、定番の区分
+  - key: sakura-komachi
+    name: 桜こまち
+    name_en: Sakura Komachi
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://beer.warabi.or.jp/?product=sakurakomachi
+    short_description: 秋田県内の桜から採った酵母を、醸造に向く酵母と掛け合わせて使う、上面発酵のビール。
+    description: |
+      酵母は、桜から採った「秋田美桜酵母」。ブナの酵母を見つけた秋田県麦酒醸造技術研究会が、県内の桜の名所で花や樹液を 300 点集め、その中から香りの高いものを選んだ。
+
+      ただ、選んだ酵母は、アルコールを造る力が弱かった。そこで、醸造に向いた別の酵母と交配し、仕込めるようにした。発酵は上面発酵。色は、桜に合わせた淡い紅色をしている。公式の説明では、香りは華やかで、味にはキレがある。
+    supplement: |
+      酵母：秋田美桜酵母（桜の天然酵母）
+      造り方：上面発酵
+    sources:
+      - url: https://beer.warabi.or.jp/?product=sakurakomachi
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、酵母、酵母を選んだ経緯、発酵の方法、色、香りと味の説明、定番の区分

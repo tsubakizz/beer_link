@@ -1,0 +1,128 @@
+name: 湖畔の杜ビール
+prefecture: 秋田県
+address: 秋田県仙北市田沢湖田沢字春山37-5
+website: https://www.orae.net/beer/
+x: https://twitter.com/kohannomori
+facebook: https://www.facebook.com/kohannomori.beer
+official_shop: https://www.shop-orae.net/
+short_description: 秋田県仙北市の田沢湖畔にある醸造所。レストラン ORAE と同じ場所にあり、米のあきたこまちを使ったラガーも造る。
+verified: 2026-12-30
+sources:
+  - url: https://www.orae.net/beer/
+    fetched: 2026-12-30
+    note: 所在地、レストラン、米を使うラガー、Facebook、通販
+  - url: https://www.shop-orae.net/?pid=195479924
+    fetched: 2026-12-30
+    note: 製造者の所在地、X
+  - url: https://www.shop-orae.net/?pid=195470261
+    fetched: 2026-12-30
+    note: あきたこまちを使うラガー
+beers:
+  - key: akitakomachi-lager
+    name: あきたこまちラガー
+    style: ラガー
+    short_description: この醸造所の看板のビール。米を糖化するための専用の釜を使って仕込む。
+    sources:
+      - url: https://www.orae.net/beer/
+        fetched: 2026-12-30
+        note: 名前、看板のビールであること、仕込みの釜
+  - key: ajiwai-tenku
+    name: 味わい天空
+    name_kana: てんくう
+    style: ピルスナー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=70110902
+    short_description: ドイツとカナダの麦芽を使う、オールモルトのピルスナー。
+    description: |
+      麦芽とホップだけで造る、オールモルトのピルスナー。麦芽はドイツとカナダ、ホップはアメリカやドイツなどのもの。
+
+      名前は、澄んだ空のイメージから来ている。公式が特徴に挙げるのは、コクと爽快さのバランスと、しっかりした泡立ち。2020 年春季の全国酒類コンクールで、第 1 位特賞を受けた。
+    supplement: |
+      原材料：麦芽（ドイツ、カナダ）、ホップ（アメリカ、ドイツ、その他）
+      受賞歴：全国酒類コンクール 2020年春季 第1位特賞
+      名前の由来：澄み渡る爽快な宙（そら）のイメージ
+    sources:
+      - url: https://www.shop-orae.net/?pid=70110902
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、味の説明、受賞歴、名前の由来
+      - &ten {url: "https://www.shop-orae.net/?pid=195479924", fetched: 2026-12-30, note: "名前、読み、スタイル、度数"}
+  - key: ajiwai-tenya
+    name: 味わい天涯
+    name_kana: てんや
+    style: デュンケル
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=70109396
+    short_description: 麦芽の使用率を自社比で約 4 割高め、長く発酵させるデュンケル。
+    description: |
+      麦芽の使用率を、自社のふつうのビールより約 4 割高くした、オールモルトのデュンケル。時間をかけて発酵させる。
+
+      もとは、醸造者が造りたいものを造ったビールで、飲んだ人に「忘れられない」と言われて商品になった。名前は、中国で永遠を指すという言葉「天涯（テンヤ）」から付けた。公式の説明では、ローストした麦芽が香ばしく、苦味はほのか。コクがあり、キレもほどよい。温度を高めにすると、コクと香りがさらに分かるという。
+    supplement: |
+      原材料：麦芽（ドイツ、カナダ、その他）、ホップ（アメリカ、ドイツ、その他）
+      造り方：モルトの使用率を約40％高め（自社比）、長期発酵で仕上げる
+      飲みごろの温度：高め
+      受賞歴：全国酒類コンクール 2017年秋季 第一位特賞、全国酒類コンクール 2009年秋季 総合第1位
+      名前の由来：中国で永遠を指す「天涯（テンヤ）」
+    sources:
+      - url: https://www.shop-orae.net/?pid=70109396
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、造り方、商品になった経緯、香りと味の説明、飲みごろの温度、受賞歴、名前の由来
+      - *ten
+  - key: ajiwai-tenkei
+    name: 味わい天恵
+    name_kana: てんけい
+    style: ラガー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=146925956
+    short_description: 秋田県産のあきたこまちを原料に使うラガー。
+    description: |
+      秋田県産の米、あきたこまちを原料に使うラガー。この醸造所は、米どころの風土を表すものとして、開業のときから米をビールに使ってきた。米は、独自の設備で処理してから仕込む。
+
+      「天恵」は、太陽や雨、水、米、酵母などを、天の恵みと見て付けた名前。公式は、味はふくよかで、のど越しも重視したと説明している。2019 年秋季の全国酒類コンクールで、第 1 位になった。
+    supplement: |
+      原材料：麦芽（外国製造）、米（あきたこまち）、ホップ
+      造り方：あきたこまち米をオリジナル設備で処理する
+      受賞歴：全国酒類コンクール 2019年秋季 第1位
+      名前の由来：天の恵みである太陽、雨、霧、月、水、米、酵母
+    sources:
+      - url: https://www.shop-orae.net/?pid=146925956
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、造り方、味の説明、受賞歴、名前の由来
+      - *ten
+  - key: akitainu-beer
+    name: 秋田犬ビール
+    style: ラガー
+    abv: 5.5
+    official_url: https://www.shop-orae.net/?pid=136265457
+    short_description: 原料にあきたこまちを加えた、淡い色のラガー。
+    description: |
+      あきたこまちを原料に使う、淡い色のラガー。米は、専用の設備で糖化させる。
+
+      秋田の産物で造ったビールに、同じ土地で人と暮らしてきた秋田犬の名前を付けた。公式の説明では、苦味は軽くて舌に残らず、味はスッキリしている。香りは、ファインアロマの華やかなものだという。
+    supplement: |
+      造り方：あきたこまち米を、専用の設備で糖化させる
+      名前の由来：秋田の風土を伝える秋田犬
+    sources:
+      - url: https://www.shop-orae.net/?pid=136265457
+        fetched: 2026-12-30
+        note: 度数、原料の米、造り方、色、香りと味の説明、名前の由来
+      - url: https://www.shop-orae.net/?pid=195470261
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料
+  - key: budo-lager
+    name: 横手大沢葡萄ラガー
+    style: フルーツビール
+    abv: 3.5
+    official_url: https://www.shop-orae.net/?pid=87071338
+    short_description: 秋田県横手市大沢地区のぶどう（スチューベン）の果汁を使った発泡酒。原料には、あきたこまちも入る。
+    description: |
+      秋田県横手市大沢地区のぶどう、スチューベンの果汁を使った発泡酒。ぶどうは、樹の上で完熟させたもの。麦と、あきたこまちも原料に入る。
+
+      度数は 3.5% と低めで、炭酸はとても弱い。色はぶどう色。公式は、ぶどうの香りがあり、甘さは適度で、コクがあると説明している。つまみにはチーズやナッツを挙げ、果物を浮かべてフルーツポンチのように飲む方法も紹介している。
+    supplement: |
+      原材料：麦、秋田こまち米、葡萄果汁（スチューベン）
+      合う料理：チーズ、ナッツ
+    sources:
+      - url: https://www.shop-orae.net/?pid=87071338
+        fetched: 2026-12-30
+        note: 名前、フルーツビールの区分、度数、原料、香りと味の説明、合う料理、飲み方

@@ -1,0 +1,126 @@
+name: つくばブルワリー
+prefecture: 茨城県
+address: 茨城県つくば市筑波2980-1
+website: http://pebbles-tsukuba.com/
+x: https://twitter.com/tsukuba_brewery
+instagram: https://www.instagram.com/tsukubabrewery
+facebook: https://www.facebook.com/TsukubaBrewery
+official_shop: https://tsukubrewery.shopselect.net/
+short_description: 茨城県つくば市の醸造所。2020 年に洞峰公園前で開き、2024 年に筑波山のふもとへ移った。仕込みには山の自然水を使う。
+verified: 2026-12-30
+sources:
+  - url: https://tsukubrewery.shopselect.net/about
+    fetched: 2026-12-30
+    note: 所在地、2020 年の開店、2024 年の移転、仕込みの水、公式の SNS、通販
+beers:
+  - key: tsukuba-sunrise-lager
+    name: つくばサンライズラガー
+    style: ラガー
+    official_url: https://tsukubrewery.shopselect.net/items/161869693
+    short_description: 茨城県産の麦芽を使った、琥珀色のラガー。
+    description: |
+      筑波山を照らす朝日を思い描いて造ったラガー。色は琥珀色で、茨城県産の麦芽を使う。原材料には、キヌアも入る。
+
+      公式は、すっきりした飲み口で、ホップの苦味は軽いと説明している。麦芽は香ばしく、穀物やパンの風味もあるという。
+    supplement: |
+      原材料：麦芽（外国製造、国内製造）、ホップ、酵母、キヌア
+      麦芽：茨城県産モルト
+    sources:
+      - url: https://tsukubrewery.shopselect.net/items/161869693
+        fetched: 2026-12-30
+        note: 名前、スタイル、原料、色、原材料、香りと味の説明、造ったときのイメージ
+  - key: konjikihime-ipa
+    name: 金色姫IPA
+    name_en: KONJIKIHIME IPA
+    style: IPA
+    abv: 6.0
+    official_url: https://tsukubrewery.shopselect.net/items/93027117
+    short_description: 茨城県産の麦芽を使った IPA。名前は、蚕影神社にまつわる伝説から取っている。
+    description: |
+      筑波山麓の天然水と、茨城県産の麦芽などで仕込む IPA。名前の金色姫は、つくば市の蚕影（こかげ）神社に伝わる話の主人公。流れ着いた丸木舟から現れ、のちに蚕になったとされる。神社は、養蚕の神を祀っている。
+
+      色は金色。公式は、コクが豊かで、マンゴーや桃を思わせる香りがほのかにあると説明している。最初に感じるのは、グレープフルーツだという。
+    supplement: |
+      原材料：麦芽（外国製造、国内製造）、ホップ、酵母、キヌア
+      麦芽：茨城県産麦芽
+      造り方：筑波山麓の天然水を使用
+      名前の由来：蚕影神社にまつわる金色姫の伝説
+    sources:
+      - url: https://tsukubrewery.shopselect.net/items/93027117
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料、名前の由来、仕込みの水、香りと味の説明
+  - key: hitachi-no-fushichou-rice-saison
+    name: 常陸の不死鳥ライスセゾン
+    name_en: HITACHI NO FUSHICHOU Rice Saison
+    style: セゾン
+    abv: 5.0
+    official_url: https://tsukubrewery.shopselect.net/items/93028134
+    short_description: 筑波山のふもとで育てた米「常陸小田米」を原料に加えたセゾン。
+    description: |
+      つくば市の特産の米「常陸小田米」を使うセゾン。米は、筑波山のふもとで育てられたもの。
+
+      「常陸の不死鳥」は、戦国時代の武将、小田氏治の愛称から取った。居城の小田城は、いまのつくば市にあった。何度も落城したことで知られる。公式は、爽やかな飲み口で、苦味があり、米の甘みと香りも感じられると説明している。
+    supplement: |
+      原材料：麦芽（外国製造又は国内製造）、ホップ、米、酵母、キヌア
+      名前の由来：「常陸の不死鳥」と評された武将、小田氏治の愛称
+    sources:
+      - url: https://tsukubrewery.shopselect.net/items/93028134
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料、原材料、香りと味の説明、名前の由来
+  - key: benkei-nanamodori-red-ipa
+    name: 弁慶七戻りRED IPA
+    name_en: BENKEI NANAMODORI RED IPA
+    style: レッドIPA
+    abv: 7.0
+    official_url: https://tsukubrewery.shopselect.net/items/93032639
+    short_description: MOSAIC と Barbe Rouge のホップを使ったレッド IPA。名前は、筑波山にある岩の伝説から取っている。
+    description: |
+      MOSAIC と Barbe Rouge の、2 つのホップを使うレッドIPA。名前は、筑波山の奇岩にまつわる伝説から取った。頭上の岩が落ちてきそうに見え、弁慶が七戻りしたという。
+
+      公式によれば、飲み口にはモルトのコクがあり、香りは柑橘とベリー。温度が上がると、香りがさらに豊かになるという。色は深い赤。
+    supplement: |
+      原材料：麦芽（外国製造、国内製造）、ホップ、酵母、糖類、キヌア
+      ホップ：MOSAIC、Barbe Rouge
+      名前の由来：筑波山の奇岩で、弁慶が七戻りしたという伝説
+    sources:
+      - url: https://tsukubrewery.shopselect.net/items/93032639
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、名前の由来、原材料、香りと味の説明
+  - key: hazy-ipa
+    name: 月水石HAZY IPA
+    style: ヘイジーIPA
+    official_url: https://tsukubrewery.shopselect.net/items/99522445
+    short_description: オーツ麦と、茨城県産のユメシホウ小麦を使うヘイジーIPA。
+    description: |
+      オーツ麦と、茨城県産の小麦「ユメシホウ」を使うヘイジーIPA。INTERNATIONAL BEERCUP 2026 の、ヘイジーIPA の部門で金賞を受けた。
+
+      公式は、香味の華やかさを、ホップを多く使っているためだと説明している。飲み口はフルーティでジューシー、味は爽やかだという。
+    supplement: |
+      原材料：麦芽（外国製造、国内製造）、ホップ、糖類、キヌア
+      受賞歴：INTERNATIONAL BEERCUP 2026 HAZYIPA部門 金賞
+    sources:
+      - &shop {url: "https://tsukubrewery.shopselect.net/", fetched: 2026-12-30, note: "名前、スタイル"}
+      - url: https://tsukubrewery.shopselect.net/items/99522445
+        fetched: 2026-12-30
+        note: 名前、スタイル、原材料、小麦とオーツ麦、香りと味の説明、受賞歴
+  - key: mizuhanome-no-shizuku
+    name: ミヅハノメの雫
+    style: ベルジャン・ブロンドエール
+    abv: 6.0
+    official_url: https://tsukubrewery.shopselect.net/items/93028718
+    short_description: 筑波山麓の自然水と、茨城県産の麦芽で仕込むベルジャンブロンド。
+    description: |
+      水の神、ミヅハノメの名前を付けたベルジャンブロンド。仕込みには、筑波山麓の自然水と、茨城県産の麦芽を使う。
+
+      酵母はベルジャン酵母。公式は、ほんのりした甘みと、バナナ、ハチミツ、白ワインのようなフルーティさがあると説明している。ボディは中くらいで、色は黄金色。
+    supplement: |
+      原材料：麦芽（外国製造、国内製造）、ホップ、酵母、キヌア
+      麦芽：茨城産モルト
+      酵母：ベルジャン酵母
+      造り方：筑波山麓の自然水を使用
+      名前の由来：水の神様「ミヅハノメ」
+    sources:
+      - *shop
+      - url: https://tsukubrewery.shopselect.net/items/93028718
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、仕込みの水、酵母、香りと味の説明、名前の由来

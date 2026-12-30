@@ -1,0 +1,174 @@
+name: SOUTH HORIZON BREWING
+prefecture: 高知県
+address: 高知県高知市仁井田4712番地5
+website: https://south-horizon.jp/
+x: https://twitter.com/_SouthHorizon
+instagram: https://www.instagram.com/south.horizon.brewing/
+short_description: 高知県高知市のブルワリー。ウエストコーストIPA、柚子のゴーゼ、カリフォルニア・コモンなどを造っている。
+verified: 2026-12-30
+sources:
+  - &top
+    url: https://south-horizon.jp/
+    fetched: 2026-12-30
+    note: 所在地、公式の SNS、ビールの名前とスタイル、定番の区分、商品のページ
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r05/01/r05.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和5年分）
+beers:
+  - key: all-aboard
+    name: All Aboard
+    name_kana: おーるあぼーど
+    style: ウエストコーストIPA
+    abv: 7.0
+    ibu: 55
+    availability: 定番
+    official_url: https://south-horizon.jp/products/all-aboard
+    short_description: 5 種類のホップと白麹を使う、醸造所のフラッグシップの IPA。
+    description: |
+      SOUTH HORIZON BREWING が、フラッグシップに据える IPA。名前は、航海の「出発進行」を意味する言葉から取った。ホップは 5 種類で、白麹も使う。
+
+      力強さがあり、飲み飽きないことを目指して造ったという。公式は、余韻が長く、苦味は強いが、飲み口はクリアだと説明している。香りについては、ハーバルなものと、柑橘、松を挙げる。
+    supplement: |
+      原材料：麦芽（外国製造）、糖類、ホップ、白麹、炭酸ガス
+      ホップ：Ekuanot Cryo、Citra、Azacca、Nelson Sauvin、El Dorado
+      麦芽：Low Colour Maris Otter、Munich Malt
+      酵母：BRY-97
+      合う料理：スパイシーなチキン、グリルドサーモン、シーザーサラダ、スパイシーサラダ、ピリ辛のタコス
+      受賞歴：Japan Great Beer Awards 2026 アメリカンスタイル・インディア・ペールエール部門 銅賞、Japan Great Beer Awards 2024 アメリカンスタイル・インディア・ペールエール部門 銅賞
+      名前の由来：航海の「出発進行」を意味する言葉
+    sources:
+      - url: https://south-horizon.jp/products/all-aboard
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、原材料、ホップ、麦芽、酵母、香りと味の説明、造り手の狙い、合う料理、受賞歴、名前の由来
+      - *top
+  - key: nap-on-deck
+    name: Nap on Deck
+    name_kana: なっぷおんでっき
+    style: ペールエール
+    abv: 5.5
+    ibu: 35
+    availability: 定番
+    official_url: https://south-horizon.jp/products/nap-on-deck
+    short_description: 船のデッキでの昼寝をイメージした、アメリカンペールエール。
+    description: |
+      船のデッキでの昼寝をイメージした、アメリカンペールエール。造り手が表そうとしたのは、麦芽のボディと、ホップのジューシーさの調和だという。
+
+      麦芽とホップを 2 種類ずつ使い、白麹も加える。公式の説明では、味わいは軽快で、バランスが取れている。香りは、トロピカルフルーツや柑橘系を思わせるもので、シトラとアイダホ7 の 2 つのホップの組み合わせから出している。
+    supplement: |
+      原材料：麦芽（外国製造）、ホップ、白麹、炭酸ガス
+      ホップ：シトラ、アイダホ7
+      麦芽：Vienna、Extra Pale Ale Malt
+      酵母：VERDANT IPA
+      合う料理：バッファローウィング、ハンバーガー、フィッシュ＆チップス、グリルソーセージ、ピザ（マルゲリータやペパロニ）
+      受賞歴：Japan Great Beer Awards 2026 アメリカンスタイル・ペールエール部門 銀賞、Korea International Beer Awards 2026 American-Style Pale Ale部門 銅賞
+      名前の由来：船のデッキでの穏やかな昼寝のイメージ
+    sources:
+      - url: https://south-horizon.jp/products/nap-on-deck
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル（American Pale Ale）、度数、IBU、原材料、ホップ、麦芽、酵母、香りと味の説明、造り手の狙い、合う料理、受賞歴、名前の由来
+      - *top
+  - key: fun-guy-fungi
+    name: Fun guy Fungi
+    name_kana: ふぁんがいふぁんがい
+    style: セゾン
+    abv: 8.0
+    ibu: 15
+    availability: 定番
+    official_url: https://south-horizon.jp/products/fun-guy-fungi
+    short_description: 椎茸の出汁と白麹を使った、度数 8% のセゾン。
+    description: |
+      椎茸の出汁と白麹を使ったセゾン。公式が掲げるテーマは「疑似熟成」。副原料を選んだ狙いは、長期の熟成をしなくても、香りと味を複雑にすることにあるという。
+
+      公式の説明では、旨味は椎茸から、酸味は白麹のクエン酸から来ている。飲み口はドライで、口当たりは麹によってまろやかになる。香りは、セゾン酵母のスパイシーなものと、ホップの Nelson Sauvin の、白ブドウを思わせるもの。
+
+      名前は、酵母・麹・キノコを指す「FUNGI」と、楽しげな人を指す「FUN GUY」を掛けている。
+    supplement: |
+      原材料：麦芽（外国製造）、白麹、干し椎茸、ホップ、炭酸ガス
+      ホップ：Citra、El Dorado、Nelson Sauvin
+      麦芽：Extra Pale Ale Malt、Wheat Malt
+      酵母：Bell Saison
+      合う料理：フレッシュなサラダ、シーフード、軽めのチーズ、農場の風の料理
+      受賞歴：Korea International Beer Awards 2026 Experimental Beer部門 金賞、Japan Great Beer Awards 2025 フリースタイル・ハイアルコール・ライトエール部門 金賞、Japan Great Beer Awards 2026 フリースタイル・ハイアルコール・ライトエール部門 銀賞、Asia Beer Championship 2025 Experimental Beer部門 銀賞、International Beer Cup 2024 Free-Style High-Alcohol Light Ale部門 銀賞
+      名前の由来：酵母と麹、キノコを意味する「FUNGI」と、楽しげな人を意味する「FUN GUY」を掛けたもの
+    sources:
+      - url: https://south-horizon.jp/products/fun-guy-fungi
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、原材料、ホップ、麦芽、酵母、香りと味の説明、造り手の狙い、合う料理、受賞歴、名前の由来
+      - *top
+  - key: junos-pandemic
+    name: Junos Pandemic
+    name_kana: じゅのすぱんでみっく
+    style: ゴーゼ
+    abv: 3.5
+    ibu: 15
+    availability: 定番
+    official_url: https://south-horizon.jp/products/junos-pandemic
+    short_description: 高知県産の柚子と天日塩を使った、度数 3.5% のゴーゼ。
+    description: |
+      ビールが苦手な人にも向けた、度数の低いゴーゼ。柚子は、高知県産の素材で造るビールの案として、最初に挙がったものだという。名前も、柚子の学名「Citrus Junos」から来ている。
+
+      公式によると、塩は高知県産の完全天日塩で、塩味が目立ちすぎないように選んだ。柚子は、地元で無農薬で育てたもの。味については、苦味は控えめで、柚子の酸味が爽やかだと説明している。白麹も使っている。
+    supplement: |
+      原材料：麦芽（外国製造）、柚子ピューレ、ホップ、食塩、白麹、炭酸ガス
+      ホップ：Citra
+      麦芽：Extra Pale Ale Malt、Wheat Malt
+      酵母：Philly sour
+      合う料理：鰹のタタキ、魚介類の刺身、シーフードサラダ、和食料理、シーズンのサラダ、柚子風味のデザート
+      受賞歴：Japan Great Beer Awards 2026 柚子ビール部門 金賞、Japan Great Beer Awards 2025 柚子ビール部門 金賞、Japan Great Beer Awards 2024 柚子ビール部門 銅賞
+      名前の由来：柚子の学名 Citrus Junos
+    sources:
+      - url: https://south-horizon.jp/products/junos-pandemic
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル（Yuzu Gose）、度数、IBU、原材料、柚子と塩の産地、ホップ、麦芽、酵母、味の説明、造った理由、合う料理、受賞歴、名前の由来
+      - *top
+  - key: pacifica-common
+    name: Pacifica Common
+    name_kana: ぱしふぃかこもん
+    style: カリフォルニア・コモン
+    abv: 5.5
+    ibu: 35
+    availability: 定番
+    official_url: https://south-horizon.jp/products/pacifica-common
+    short_description: ニュージーランド産のホップ「パシフィカ」を使う、カリフォルニアコモン。
+    description: |
+      ラガー酵母を高温で発酵させる、カリフォルニアコモン。麦芽は 3 種類。ドリンカビリティを残したまま、大手のラガーよりコクが出るように組み合わせたという。
+
+      ホップには、ニュージーランド産の「パシフィカ」と、Nelson Sauvin を使う。酵母は、アンカー・ブリューイング社の流れをくむものだという。公式の説明では、苦味はしっかりしていて、色合いには深みがある。
+    supplement: |
+      原材料：麦芽（外国製造）、ホップ、白麹、炭酸ガス
+      ホップ：Pacifica、Nelson Sauvin
+      麦芽：Extra Pale Ale Malt、Premium English Caramalt、Munich Malt
+      酵母：Nova Lager
+      造り方：ラガー酵母を高温で発酵させる
+      合う料理：グリルドチキンサンドイッチ、BBQリブ、チーズバーガー、フィッシュ＆チップス、ハニーマスタードチキン
+      受賞歴：World Beer Cup 2024 銅賞、Japan Great Beer Awards 2025 銅賞、International Beer Cup 2024 銅賞
+    sources:
+      - url: https://south-horizon.jp/products/pacifica-common
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、原材料、ホップと産地、麦芽、酵母、発酵の温度、色と味の説明、造り手の狙い、合う料理、受賞歴
+      - *top
+  - key: blank-log-book
+    name: Blank Log Book
+    name_kana: ぶらんくろぐぶっく
+    style: ミルクスタウト
+    abv: 10.5
+    ibu: 55
+    availability: 定番
+    official_url: https://south-horizon.jp/products/blank-log-book
+    short_description: バニラ、黒糖、ラクトースを使った、度数 10.5% のミルクスタウト。
+    description: |
+      度数 10.5% のインペリアルミルクスタウト。ビールだけで、デザートのように楽しめることを狙っている。バニラエキスは香りのため、黒糖とラクトースは、ボディに甘みを持たせるために使っている。
+
+      着想のもとは、船乗りの酔いと、航海の記憶だという。公式は、風味が濃厚で、甘さは深いと説明している。飲み方として、アイスクリームにかけることも挙げている。
+    supplement: |
+      原材料：麦芽（外国製造）、糖類、ラクトース、ホップ、バニラエクストラクト、白麹、炭酸ガス
+      ホップ：Citra
+      麦芽：Best Pale Ale、Crystal Extra Dark、DRC、Dextrin Malt、Oats
+      酵母：VERDANT IPA
+      合う料理：チョコレートデザート、焼き菓子、ソフトチーズ、焼肉、アイスクリーム
+      受賞歴：International Beer Cup 2025 Free-Style High-Alcohol Dark Ale部門 金賞、Japan Great Beer Awards 2024 フリースタイル・ハイアルコール・ダークエール部門 金賞、Japan Great Beer Awards 2026 フリースタイル・ハイアルコール・ダークエール部門 銀賞、Japan Great Beer Awards 2025 フリースタイル・ハイアルコール・ダークエール部門 銀賞、International Beer Cup 2024 Free-Style High-Alcohol Dark Ale部門 銀賞
+    sources:
+      - url: https://south-horizon.jp/products/blank-log-book
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル（Imperial Milk Stout）、度数、IBU、原材料、ホップ、麦芽、酵母、香りと味の説明、造り手の狙い、飲み方、合う料理、受賞歴
+      - *top

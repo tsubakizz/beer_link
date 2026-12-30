@@ -1,0 +1,50 @@
+name: 道後ビール
+prefecture: 愛媛県
+founded_year: 1895
+website: https://minakuchi-shuzo.jp/
+instagram: https://www.instagram.com/minakuchishuzo/
+facebook: https://www.facebook.com/minakuchishuzo/
+official_shop: https://minakuchi-shuzo.jp/collections
+short_description: 愛媛県松山市の道後にある酒蔵、水口酒造のビール。1996 年に醸造を始めた。
+description: |
+  水口酒造は、1895 年創業の酒蔵。清酒「仁喜多津」のほか、焼酎やジンの製造免許も持つ。
+
+  同じ道後にある店「道後一会」で、ビール工場の見学を受け付けている。
+verified: 2026-12-30
+sources:
+  - url: https://minakuchi-shuzo.jp/pages/company
+    fetched: 2026-12-30
+    note: 会社の所在地（愛媛県松山市道後喜多町）、創業の年、ビールの醸造を始めた年、製造免許
+  - url: https://minakuchi-shuzo.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS、オンラインショップ
+  - url: https://dogo-ichie.jp/
+    fetched: 2026-12-30
+    note: 店の所在地、ビール工場の見学
+beers:
+  - key: kolsch
+    name: 道後ビール ケルシュ（坊っちゃんビール）
+    style: ケルシュ
+    availability: 定番
+    short_description: 淡色の麦芽で造るケルシュ。
+    sources: [&ichie {url: "https://dogo-ichie.jp/", fetched: 2026-12-30, note: "名前、スタイル、レギュラーメニューの区分、原料"}]
+  - key: alt
+    name: 道後ビール アルト（マドンナビール）
+    style: アルトビア
+    availability: 定番
+    short_description: カラメル麦芽を使ったアルト。
+    sources: [*ichie]
+  - key: stout
+    name: 道後ビール スタウト（漱石ビール）
+    style: スタウト
+    availability: 定番
+    sources: [*ichie]
+  - key: weizen
+    name: 道後ビール ヴァイツェン（のぼさんビール）
+    style: ヴァイツェン
+    availability: 定番
+    sources: [*ichie]
+  - key: yuagari-ipa
+    name: 道後ビール 湯あがりＩＰＡ
+    style: セッションIPA
+    sources: [*ichie]

@@ -1,0 +1,44 @@
+---
+// 苦味（IBU）の段階ごとのビールの一覧。IBU の小さい順（旧版と同じ）。ビールがなければ 404。
+import BeerListPage from "#/components/BeerListPage.astro";
+import { NO_BEER_CONDITIONS, BITTERNESS_LEVELS, findLevel } from "#/lib/beer-filters.ts";
+import { listBeerFilterOptions, listBeers } from "#/lib/db/beers.ts";
+import { paginate } from "#/lib/pagination.ts";
+import { pageNumber, pageOnlyRedirect } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+
+const database = db();
+const level = findLevel(BITTERNESS_LEVELS, Astro.params.level);
+if (!level) {
+  return Astro.rewrite("/404");
+}
+const basePath = `/beers/bitterness/${level.value}`;
+const condition = { bitterness: level.value };
+
+const destination = pageOnlyRedirect(basePath, Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = { ...NO_BEER_CONDITIONS, ...condition, page: pageNumber(Astro.url.searchParams.get("page")) };
+const { beers, totalCount } = await listBeers(database, filters, "ibu");
+if (totalCount === 0 || filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const options = await listBeerFilterOptions(database);
+---
+
+<BeerListPage
+  heading={`苦味${level.label}のビール一覧`}
+  lead={`${level.description}の苦味を持つクラフトビールを探索しよう。`}
+  description={`苦味${level.label}（${level.description}）のクラフトビールを探索。苦味で選ぶビール探し。`}
+  crumb={`苦味${level.label}`}
+  filterNote="苦味で絞り込み中"
+  basePath={basePath}
+  structured
+  filters={filters}
+  beers={beers}
+  totalCount={totalCount}
+  options={options}
+/>

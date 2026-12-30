@@ -1,0 +1,140 @@
+---
+// お問い合わせ。ふつうのフォーム（POST）。保存してから、知らせのメールを送る（メールが送れなくても、受け付けは済む）。
+import { env } from "cloudflare:workers";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { CONTACT_LIMITS, CONTACT_TRAP_FIELD, contactAdminMail, contactReceiptMail, parseContactForm, type ContactInput } from "#/lib/contact.ts";
+import { createContact } from "#/lib/db/contacts.ts";
+import { sendMail } from "#/lib/mail.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+const COMPLETE_PATH = "/contact/complete";
+
+let error: string | null = null;
+let values: ContactInput = { name: "", email: "", subject: "", message: "" };
+
+if (Astro.request.method === "POST") {
+  const result = parseContactForm(await Astro.request.formData());
+  if (result.ok) {
+    await createContact(db(), result.input);
+    // 知らせのメール。送れなくても、お問い合わせは保存してあるので、先へ進む
+    const mails = [env.CONTACT_EMAIL ? contactAdminMail(env.CONTACT_EMAIL) : null, contactReceiptMail(result.input)];
+    for (const mail of mails) {
+      if (mail) {
+        try {
+          await sendMail(env.RESEND_API_KEY, mail);
+        } catch (cause) {
+          console.error("お問い合わせの知らせのメールを送れなかった", cause);
+        }
+      }
+    }
+    return Astro.redirect(COMPLETE_PATH, 303);
+  }
+  if ("trapped" in result) {
+    return Astro.redirect(COMPLETE_PATH, 303);
+  }
+  error = result.error;
+  values = result.values;
+  Astro.response.status = 400;
+}
+---
+
+<BaseLayout title={pageTitle("お問い合わせ")} description="Beer Linkへのお問い合わせはこちらから" canonicalPath="/contact">
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-md mx-auto">
+      <Breadcrumb items={[{ label: "お問い合わせ" }]} />
+
+      <h1 class="text-3xl font-bold mb-2">お問い合わせ</h1>
+      <p class="text-base-content/70 mb-8">ご質問・ご要望などお気軽にお問い合わせください。</p>
+
+      <div class="card bg-base-100 border border-base-300">
+        <div class="card-body">
+          <form method="post" action="/contact" class="space-y-6">
+            {
+              error && (
+                <div class="alert alert-error" role="alert">
+                  <span>{error}</span>
+                </div>
+              )
+            }
+
+            <div class="form-control">
+              <label class="label" for="contact-name">
+                <span class="label-text">お名前 *</span>
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                name="name"
+                class="input input-bordered w-full"
+                placeholder="山田 太郎"
+                autocomplete="name"
+                maxlength={CONTACT_LIMITS.name}
+                value={values.name}
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label" for="contact-email">
+                <span class="label-text">メールアドレス *</span>
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                name="email"
+                class="input input-bordered w-full"
+                placeholder="example@email.com"
+                autocomplete="email"
+                maxlength={CONTACT_LIMITS.email}
+                value={values.email}
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label" for="contact-subject">
+                <span class="label-text">件名 *</span>
+              </label>
+              <input
+                id="contact-subject"
+                type="text"
+                name="subject"
+                class="input input-bordered w-full"
+                placeholder="お問い合わせの件名"
+                maxlength={CONTACT_LIMITS.subject}
+                value={values.subject}
+                required
+              />
+            </div>
+
+            <div class="form-control">
+              <label class="label" for="contact-message">
+                <span class="label-text">お問い合わせ内容 *</span>
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                class="textarea textarea-bordered w-full h-32"
+                placeholder="お問い合わせ内容をご記入ください"
+                maxlength={CONTACT_LIMITS.message}
+                required>{values.message}</textarea
+              >
+            </div>
+
+            {/* 人には見えない欄。機械が埋めてきたら、保存しない */}
+            <div class="hidden" aria-hidden="true">
+              <label>
+                Web サイト（入力しないでください）
+                <input type="text" name={CONTACT_TRAP_FIELD} tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full">送信する</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

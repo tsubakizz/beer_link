@@ -1,0 +1,67 @@
+---
+// ビールのカード（一覧と、スタイル・ブルワリーの詳細に並べる）。
+import BeerPlaceholder from "#/components/BeerPlaceholder.astro";
+import { formatAbv, srmColor, srmTextColor } from "#/lib/beer-format.ts";
+import { OTHER_STYLE_NAME, type BeerSummary } from "#/lib/db/beers.ts";
+import { AVAILABILITY_LABELS } from "#/lib/labels.ts";
+import { imageUrl } from "#/lib/runtime.ts";
+
+type Props = {
+  beer: BeerSummary;
+};
+
+const { beer } = Astro.props;
+const description = beer.shortDescription || beer.description;
+// 「定番」は、カードには出さない（ふつうのことなので）。いつもは買えないもの（季節・限定・終売）だけ、印を出す
+const styleLabel = beer.style ? (beer.style.name === OTHER_STYLE_NAME ? beer.customStyleText || "その他" : beer.style.name) : null;
+const availability = beer.availability && beer.availability !== "regular" ? beer.availability : null;
+---
+
+<a href={`/beers/${beer.id}`}>
+  <div class="tile">
+    <figure>
+      {
+        beer.imageKey ? (
+          <img
+            src={imageUrl(beer.imageKey)}
+            alt={beer.name}
+            width="200"
+            height="200"
+            loading="lazy"
+            class="h-48 w-full object-contain bg-base-200"
+          />
+        ) : (
+          <BeerPlaceholder styleName={styleLabel} srmMin={beer.style?.srmMin} srmMax={beer.style?.srmMax} />
+        )
+      }
+    </figure>
+    <div class="flex flex-col flex-1 gap-2 p-5">
+      <div>
+        <h3 class="text-lg font-bold leading-snug">{beer.name}</h3>
+        <p class="text-sm text-base-content/70 mt-1">{beer.brewery.name}</p>
+      </div>
+
+      {description && <p class="text-sm text-base-content/80 leading-relaxed line-clamp-2">{description}</p>}
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-auto pt-2 font-display text-sm font-bold tabular-nums">
+        {
+          styleLabel && (
+            <span
+              class="badge badge-sm h-auto py-0.5 border-0 font-bold"
+              style={`background-color:${srmColor(beer.style?.srmMin ?? null, beer.style?.srmMax ?? null)};color:${srmTextColor(beer.style?.srmMin ?? null, beer.style?.srmMax ?? null)}`}
+            >
+              {styleLabel}
+            </span>
+          )
+        }
+        {beer.abv && <span>ABV: {formatAbv(beer.abv)}%</span>}
+        {beer.ibu && <span>IBU: {beer.ibu}</span>}
+        {
+          availability && (
+            <span class:list={["badge badge-sm", availability === "discontinued" ? "badge-neutral" : "badge-outline"]}>{AVAILABILITY_LABELS[availability]}</span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</a>

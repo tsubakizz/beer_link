@@ -1,0 +1,25 @@
+---
+// 管理画面のフォームの下のボタン：キャンセルと、作成・保存。
+// 未確認のものを直しているときは、「保存して確認済みにする」も出す（直すのと、公開にするのを、1 回で済ませる）。
+type Props = {
+  /** キャンセルで戻る一覧 */
+  cancelHref: string;
+  submitLabel: "作成" | "保存";
+  /** いま保存されている状態が、未確認か */
+  pending?: boolean;
+};
+
+const { cancelHref, submitLabel, pending = false } = Astro.props;
+---
+
+<div class="flex flex-wrap gap-4 justify-end">
+  <a href={cancelHref} class="btn btn-ghost">キャンセル</a>
+  <button type="submit" class="btn btn-primary">{submitLabel}</button>
+  {
+    pending && (
+      <button type="submit" name="approve" value="1" class="btn btn-success">
+        保存して確認済みにする
+      </button>
+    )
+  }
+</div>

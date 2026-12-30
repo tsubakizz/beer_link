@@ -1,54 +1,70 @@
-version: '7.6'
+# dip（https://github.com/bibendi/dip）から、compose.yaml のコンテナを操作する。
+#   dip provision   初回：イメージを作り、依存を入れる
+#   dip up          開発サーバー（http://localhost:4331）。止めるのは dip down
+#   dip ls          使えるコマンドの一覧
+# どれも `docker compose run --rm app …` を呼ぶだけ。中身は README の「コマンド」と同じ。
+version: "7.6"
 
 environment:
-  COMPOSE_PROJECT_NAME: beer_link
+  # どのディレクトリから呼んでも、同じボリューム（beer_link_renewal_node_modules など）を使う。
+  # 旧 Next.js 版（beer_link/ の beer_link_node_modules など）とは別にする（あちらは Alpine 用の依存が入っている）
+  COMPOSE_PROJECT_NAME: beer_link_renewal
 
 compose:
   files:
-    - docker-compose.yml
+    - compose.yaml
 
 interaction:
-  # Supabase CLI
-  supabase:
-    description: Run Supabase CLI
-    command: supabase
-
-  # Database
-  db-push:
-    description: Push schema to database
+  bash:
+    description: app コンテナのシェル（Cloudflare へのログインとデプロイなど、続けて操作するとき）
     service: app
-    command: npx drizzle-kit push
+    command: bash
 
-  db-studio:
-    description: Open Drizzle Studio
-    command: npx drizzle-kit studio
-
-  # npm
   npm:
-    description: Run npm commands
+    description: npm を実行する（例：dip npm install）
     service: app
     command: npm
 
-  # メール確認
-  mail:
-    description: Open Mailpit UI
-    command: open http://localhost:8027
+  cf:
+    description: Cloudflare の CLI（cf）を実行する（例：dip cf d1 list）
+    service: app
+    command: npx cf
 
-  inbucket:
-    description: Open Inbucket UI (Supabase Auth)
-    command: open http://localhost:54324
+  check:
+    description: binding の型を作り直してから、型の検査（astro check）
+    service: app
+    command: sh -c "npx cf workers types && npm run check"
 
-  studio:
-    description: Open Supabase Studio
-    command: open http://localhost:54323
+  build:
+    description: 本番向けのビルド（検証用は dip build --mode staging）
+    service: app
+    command: npx cf build
+
+  test:
+    description: 自動テスト（vitest。DB を読む関数と、通信しない関数）
+    service: app
+    command: npm test
+
+  e2e:
+    description: 画面のテスト（Playwright。マスターデータと見本データを入れ直してから、開発サーバーを立てて Chromium で開く）
+    service: e2e
+    command: npm run test:e2e
+
+  db:
+    description: D1 の準備（dip db generate / dip db migrate / dip db seed / dip db import-legacy）
+    service: app
+    command: node scripts/db.ts
+
+  data:
+    description: 集めたデータ（data/breweries/*.yaml）を確かめて、D1 に取り込む（dip data check / dip data undecided / dip data import --dry-run / dip data import）
+    service: app
+    command: node scripts/data.ts
+
+  og-image:
+    description: SNS で共有したときに出る、サイトの画像（public/og-image.png）を作り直す
+    service: e2e
+    command: node scripts/og-image.ts
 
 provision:
-  - supabase start
   - dip compose build
-  - dip compose up -d
-  - dip db-push
-  - echo "=== Ready ==="
-  - echo "App        -> http://localhost:3000"
-  - echo "Mailpit    -> http://localhost:8027"
-  - echo "Inbucket   -> http://localhost:54324"
-  - echo "Studio     -> http://localhost:54323"
+  - dip npm install

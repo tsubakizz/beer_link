@@ -1,18 +1,26 @@
-import { pgTable, serial, uuid, text, timestamp } from "drizzle-orm/pg-core";
-import { users } from "./users";
+import { check, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { createdAt, oneOf, serialId, updatedAt } from "#/lib/db/schema/columns.ts";
+import { users } from "#/lib/db/schema/users.ts";
 
-export const contacts = pgTable("contacts", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  subject: text("subject").notNull(),
-  message: text("message").notNull(),
-  status: text("status").default("pending").notNull(), // 'pending' | 'read' | 'replied' | 'closed'
-  submittedBy: uuid("submitted_by").references(() => users.id), // nullable（未ログインユーザーも可）
-  adminNote: text("admin_note"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+/** お問い合わせの状態：未読・既読・返信済み・完了 */
+export const CONTACT_STATUSES = ["pending", "read", "replied", "closed"] as const;
+
+/** お問い合わせ。ログインしていない人からも受ける */
+export const contacts = sqliteTable(
+  "contacts",
+  {
+    id: serialId(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    status: text("status", { enum: CONTACT_STATUSES }).notNull().default("pending"),
+    submittedBy: text("submitted_by").references(() => users.id),
+    adminNote: text("admin_note"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [check("contacts_status_check", oneOf(table.status, CONTACT_STATUSES))],
+);
 
 export type Contact = typeof contacts.$inferSelect;
-export type NewContact = typeof contacts.$inferInsert;

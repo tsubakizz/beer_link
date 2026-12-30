@@ -1,0 +1,46 @@
+---
+// ブルワリーのカード（一覧に並べる）。
+import BreweryPlaceholder from "#/components/BreweryPlaceholder.astro";
+import type { BrewerySummary } from "#/lib/db/breweries.ts";
+import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
+import { imageUrl } from "#/lib/runtime.ts";
+
+type Props = {
+  brewery: BrewerySummary;
+};
+
+const { brewery } = Astro.props;
+const description = brewery.shortDescription || brewery.description;
+---
+
+<a href={`/breweries/${brewery.id}`}>
+  <div class="tile">
+    <figure>
+      {
+        brewery.imageKey ? (
+          <img
+            src={imageUrl(brewery.imageKey)}
+            alt={brewery.name}
+            width="200"
+            height="200"
+            loading="lazy"
+            class="h-48 w-full object-contain bg-base-200"
+          />
+        ) : (
+          <BreweryPlaceholder id={brewery.id} name={brewery.name} prefecture={brewery.prefecture?.name} />
+        )
+      }
+    </figure>
+    <div class="flex flex-col flex-1 gap-2 p-5">
+      <h3 class="text-lg font-bold leading-snug">{brewery.name}</h3>
+
+      {description && <p class="text-sm text-base-content/80 leading-relaxed line-clamp-2">{description}</p>}
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-auto pt-2 text-sm text-base-content/80">
+        {brewery.prefecture && <span>{brewery.prefecture.name}</span>}
+        {brewery.beerCount > 0 && <span class="font-display font-bold text-secondary">{brewery.beerCount} ビール</span>}
+        {brewery.operatingStatus === "closed" && <span class="badge badge-neutral badge-sm">{OPERATING_STATUS_LABELS.closed}</span>}
+      </div>
+    </div>
+  </div>
+</a>

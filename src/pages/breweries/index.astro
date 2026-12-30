@@ -1,0 +1,57 @@
+---
+// ブルワリーの一覧。絞り込み（キーワード、都道府県）とページ送り。
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import BreweryList from "#/components/BreweryList.astro";
+import PageHeading from "#/components/PageHeading.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { breweryFilterParams, breweryListRedirect, parseBreweryFilters } from "#/lib/brewery-filters.ts";
+import { listBreweries, listBreweryPrefectures } from "#/lib/db/breweries.ts";
+import { pageUrl, paginate } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+const BASE_PATH = "/breweries";
+
+// 空の欄の付いた URL は整えた URL へ。都道府県だけの絞り込みは、都道府県ごとの一覧へ
+const destination = breweryListRedirect(Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = parseBreweryFilters(Astro.url.searchParams);
+const database = db();
+const { breweries, totalCount } = await listBreweries(database, filters);
+
+// ないページ番号は 404（1 ページ目は、0 件でも出す）
+if (filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const prefectures = await listBreweryPrefectures(database);
+const hasFilters = !!filters.q || filters.prefectureId !== null;
+const heading = "ブルワリー一覧";
+const params = breweryFilterParams(filters);
+---
+
+<BaseLayout
+  title={pageTitle(filters.page > 1 ? `${heading}（${filters.page}ページ目）` : heading)}
+  description="日本全国のクラフトビール醸造所を探索。各ブルワリーの特徴やビールラインナップをチェック。"
+  canonicalPath={pageUrl(BASE_PATH, params, filters.page)}
+  noindex={hasFilters}
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ブルワリー" }]} />
+
+    <PageHeading heading={heading} lead="日本全国のクラフトビール醸造所を紹介。各ブルワリーの特徴や製造しているビールを探索してみましょう。" />
+
+    <BreweryList
+      breweries={breweries}
+      totalCount={totalCount}
+      filters={filters}
+      prefectures={prefectures}
+      filterNote={hasFilters ? "フィルター適用中" : undefined}
+      basePath={BASE_PATH}
+      params={params}
+    />
+  </div>
+</BaseLayout>

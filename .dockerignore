@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.astro
+.cloudflare
+.wrangler
+.dev.vars*
+.env*
+.secrets*
+legacy
+tmp
+test-results
+playwright-report

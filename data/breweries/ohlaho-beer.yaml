@@ -1,0 +1,129 @@
+name: オラホビール
+name_en: OH!LA!HO BEER
+prefecture: 長野県
+address: 長野県東御市和3875番地2
+founded_year: 1996
+website: https://ohlahobeer.com/
+x: https://twitter.com/ohlahobeer
+facebook: https://www.facebook.com/ohlahobeer/
+short_description: 長野県東御市の醸造所。ホップの自社栽培もしている。
+description: |
+  信州東御市振興公社が運営し、1996 年に始まった。ホップの栽培は 2010 年から続けている。2020 年 4 月に、新しい設備を加えた。麦芽の粉砕から仕込み、発酵、缶詰めまでを醸造所の中で行う。
+verified: 2026-12-30
+sources:
+  - url: https://ohlahobeer.com/about/
+    fetched: 2026-12-30
+    note: 始まった年と場所、ホップの自社栽培
+  - url: https://ohlahobeer.com/factory/
+    fetched: 2026-12-30
+    note: 2020 年の設備の更新、醸造所の設備
+  - url: https://ohlahobeer.com/company/
+    fetched: 2026-12-30
+    note: 運営している会社
+  - url: https://ohlahobeer.com/
+    fetched: 2026-12-30
+    note: 英語の表記、公式の SNS
+  # 「株式会社信州東御市振興公社ビール工場」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r01/10/r01.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和元年分）
+beers:
+  - key: golden-ale
+    name: ゴールデンエール
+    style: ゴールデンエール
+    abv: 5.0
+    ibu: 35
+    official_url: https://ohlahobeer.com/goldenale/
+    short_description: 柑橘系のホップの香りを特徴にする、黄金色のエール。
+    description: |
+      創業のときから造り続けてきたエール。醸造所は、長く守ってきた味を変えることを選び、レシピを新しく作り直した。
+
+      新しいレシピでは、ホップを重ね合わせて香りを出している。色は黄金色。公式は、モルトとホップの釣り合いに気を配ったと説明している。味わいはきりりとしていて、ホップの香りは柑橘系だという。インターナショナル・ビアカップ 2020 で銅賞を受けた。
+    supplement: |
+      合う料理：カプレーゼ、バーニャカウダ、メカジキのソテー
+      受賞歴：インターナショナル・ビアカップ 2020 銅賞
+    sources:
+      - url: https://ohlahobeer.com/goldenale/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、レシピの作り直し、香りと味の説明、合う料理、受賞歴
+      - &lineup {url: "https://ohlahobeer.com/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、商品のページ"}
+  - key: amber-ale
+    name: アンバーエール
+    style: アンバーエール
+    abv: 5.0
+    ibu: 45
+    official_url: https://ohlahobeer.com/amberale/
+    short_description: ロースト麦芽を 2 種類使った、琥珀色のエール。
+    description: |
+      ロースト麦芽を 2 種類使う、琥珀色のエール。ゴールデンエールとともに創業のときからあり、24 年間造り続けたあとで、レシピを改めた。
+
+      公式によると、新しいレシピでは、アロマをふくよかにし、ロースト麦芽で複雑な味わいを出している。爽やかなほろ苦さもあるという。料理は、赤身肉や、コクのあるソースを使ったものを勧め、ローストビーフやビーフシチューを挙げている。インターナショナル・ビアカップ 2020 で銀賞を受けた。
+    supplement: |
+      麦芽：ロースト麦芽（2種類）
+      合う料理：ローストビーフ、煮込みハンバーグ、ビーフシチュー
+      受賞歴：インターナショナル・ビアカップ 2020 銀賞
+    sources:
+      - url: https://ohlahobeer.com/amberale/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、麦芽、レシピの作り直し、香りと味の説明、合う料理、受賞歴
+      - *lineup
+  - key: nouvelle-saison
+    name: ヌーベルセゾン
+    style: セゾン
+    abv: 5.0
+    ibu: 11
+    official_url: https://ohlahobeer.com/nouvellesaison/
+    short_description: 酵母の香りを前に出した、ベルジャンスタイルのセゾン。
+    description: |
+      試験醸造を計画するなかで出会った酵母の、香りを生かそうと造ったベルジャンスタイルのセゾン。それまではホップを多く使うビールを造りすぎていたといい、ほかにできることを探して、このスタイルに目を付けた。
+
+      公式の説明では、味わいはクラシックで、酵母の香りはエレガント。ホップはノーブルホップで、一部は自社で栽培している。白ワインのような感覚で、イタリアンやフレンチに合わせることを勧める。「ヌーベル」は「新しい」という意味で、造りたいセゾンを考えるなかで出てきた言葉だという。
+    supplement: |
+      ホップ：ノーブルホップ（一部自社栽培）
+      合う料理：ムール貝の白ワイン蒸し、生ハム、パテ・ド・カンパーニュ
+      名前の由来：「ヌーベル」は「新しい」の意味。「セゾン」は、もとはフランス語で「季節」のこと
+    sources:
+      - url: https://ohlahobeer.com/nouvellesaison/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、ホップ、造ったきっかけ、香りと味の説明、合う料理、名前の由来
+      - *lineup
+  - key: captain-crow
+    name: キャプテンクロウ エクストラペールエール
+    name_en: CAPTAIN CROW EXTRA PALE ALE
+    style: ペールエール
+    abv: 5.0
+    ibu: 57
+    official_url: https://ohlahobeer.com/captaincrow/
+    short_description: アロマホップを、自社の通常の 2 倍以上使うペールエール。
+    description: |
+      アロマホップを、自社の通常の 2 倍以上使うペールエール。2024 年に、発売から 10 周年を迎えた。
+
+      開発のきっかけは、プラトンの言葉だという「海に向かって旅立つ者」。山に囲まれた醸造所から、広い海へ出ていくビールとして造った。ラベルには、太陽の使いといわれるカラスを描いている。公式の説明では、味わいはビターで、フレーバーは柑橘系。香りは鮮やかだという。ワールドビアアワード 2017 では、Bitter 4%–5% 部門の世界一に選ばれた。
+    supplement: |
+      造り方：アロマホップを通常の2倍以上（自社比）使用
+      合う料理：キーマカレー、唐揚げ、ハンバーガー
+      受賞歴：ジャパン・グレートビアアワード 2019 アメリカンスタイルペールエール部門 銀賞、ワールドビアアワード 2017 Bitter 4% – 5%部門 世界一
+    sources:
+      - url: https://ohlahobeer.com/captaincrow/
+        fetched: 2026-12-30
+        note: 名前、英語名、スタイル、度数、IBU、ホップの量、発売の時期、開発のきっかけ、香りと味の説明、合う料理、受賞歴
+  - key: raiden-kannuki-ipa
+    name: 雷電カンヌキIPA
+    style: IPA
+    abv: 6.0
+    ibu: 63
+    official_url: https://ohlahobeer.com/raidenipa/
+    short_description: 東御市出身の力士、雷電爲右エ門の禁じ手を名前にしたIPA。
+    description: |
+      力士の雷電爲右エ門にちなむIPA。雷電は、醸造所のある東御市の出身。強すぎたために 4 つの手を禁じられたと伝わり、その一つの「閂（カンヌキ）」を、ビールの名前にした。
+
+      開発のテーマは「過去と未来の融合」で、缶のデザインはサイバーパンクをモチーフにしている。公式は、口当たりがライトで、苦味はホップの香りのあとから来ると説明している。その香りはトロピカルだという。ジャパン・グレートビア・アワード 2019 の、アメリカンスタイル・IPA部門で銅賞を受けた。
+    supplement: |
+      合う料理：エビとアボカドの生春巻、スペアリブ、ガパオライス
+      受賞歴：ジャパン・グレートビア・アワード 2019 アメリカンスタイル・IPA部門 銅賞
+      名前の由来：東御市出身の力士、雷電爲右エ門の禁じ手の一つ「閂（カンヌキ）」
+    sources:
+      - url: https://ohlahobeer.com/raidenipa/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、開発のテーマ、香りと味の説明、合う料理、受賞歴、名前の由来
+      - *lineup

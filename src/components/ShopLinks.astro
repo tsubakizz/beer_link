@@ -1,0 +1,79 @@
+---
+// 購入先へのボタン（ブルワリーとビールの詳細の下）。リンクが 1 つもなければ、枠ごと出さない。購入先のリンクは、ここだけで出す。
+// - アフィリエイトのリンク（isAffiliateUrl）には「PR」の印を付け、枠の下に、広告であることを書く（景品表示法のステルスマーケティングの規制）。
+//   rel にも sponsored を付ける（検索エンジンに、広告のリンクだと伝える）
+// - 押されたら、計測（GTM）に shop_click を送る。数えるのは、どの店か・広告か・どのページか・行き先のドメインだけ（誰が押したかは送らない）。
+//   GTM を読み込むのは本番だけなので、手元と検証用では、どこにも送られない
+import type { ShopLink } from "#/lib/external-url.ts";
+
+type Props = {
+  heading: string;
+  links: Array<ShopLink>;
+};
+
+const { heading, links } = Astro.props;
+const hasAffiliate = links.some((link) => link.affiliate);
+---
+
+{
+  links.length > 0 && (
+    <div class="mt-12 pt-8 border-t border-base-300" data-testid="shop-links">
+      <h2 class="text-xl font-bold mb-4">{heading}</h2>
+      <div class="flex flex-wrap gap-3">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel={link.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+            class="btn btn-outline gap-2"
+            data-shop-kind={link.kind}
+            data-shop-affiliate={link.affiliate ? "true" : "false"}
+          >
+            <span>{link.label}</span>
+            {link.affiliate && (
+              <span class="badge badge-sm badge-neutral" data-testid="shop-pr">
+                PR
+              </span>
+            )}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              />
+            </svg>
+          </a>
+        ))}
+      </div>
+      {hasAffiliate && (
+        <p class="text-sm text-base-content/70 mt-3" data-testid="shop-ad-note">
+          「PR」の付いたリンクは、アフィリエイト広告です。リンク先で購入されると、当サイトが報酬を受け取ることがあります（
+          <a href="/privacy#affiliate" class="link">
+            詳しく
+          </a>
+          ）。
+        </p>
+      )}
+    </div>
+  )
+}
+
+<script>
+  // 購入先のリンクが押されたことを、計測（GTM）に知らせる。GTM がなければ、並びに積まれるだけで、どこにも送られない
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest("a[data-shop-kind]") : null;
+    if (!(link instanceof HTMLAnchorElement)) {
+      return;
+    }
+    const target = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
+    target.dataLayer ??= [];
+    target.dataLayer.push({
+      event: "shop_click",
+      shop_kind: link.dataset.shopKind,
+      shop_affiliate: link.dataset.shopAffiliate === "true",
+      shop_host: link.hostname,
+      shop_page: window.location.pathname,
+    });
+  });
+</script>

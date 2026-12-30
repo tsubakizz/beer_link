@@ -1,0 +1,57 @@
+name: ウッドミルブルワリー・京都
+name_en: WOODMILL BREWERY.KYOTO
+prefecture: 京都府
+address: 京都府京都市上京区上立売通小川東入上る挽木町528番地
+website: https://woodmill-brewery.kyoto/
+x: https://twitter.com/woodmillbrewery
+instagram: https://www.instagram.com/woodmillbrewery.kyoto/
+facebook: https://www.facebook.com/WoodmillBreweryKyoto/
+official_shop: https://woodmillbrewery.shop-pro.jp/
+short_description: 京都市上京区の小さな醸造所。卸売りが中心で、日を決めてタップルームも開く。定番には、八朔を使ったホワイトビールがある。
+verified: 2026-12-30
+sources:
+  - url: https://woodmill-brewery.kyoto/
+    fetched: 2026-12-30
+    note: 所在地、卸売りが中心であること、タップルーム、公式の SNS、オンラインショップ
+  - url: https://woodmill-brewery.kyoto/beerkunnishitsumon/index.html
+    fetched: 2026-12-30
+    note: 所在地、英語名
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h30/12/h30.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、平成30年分）
+beers:
+  - key: hassaku-white
+    name: はっさくホワイト
+    name_en: Hassaku White
+    style: 白ビール
+    abv: 5.0
+    ibu: 10
+    availability: 定番
+    short_description: 八朔を丸ごと使った、小麦のホワイトビール。
+    sources: [&regular {url: "https://woodmill-brewery.kyoto/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分、原料"}]
+  - key: pale-ale
+    name: ペールエール
+    name_en: Pale Ale
+    style: ペールエール
+    abv: 5.0
+    ibu: 27
+    availability: 定番
+    short_description: イギリス産の麦芽、マリスオッターを使ったペールエール。
+    sources: [*regular]
+  - key: golden-ale
+    name: ゴールデンエール
+    name_en: Golden Ale
+    style: ゴールデンエール
+    abv: 5.0
+    ibu: 20
+    availability: 定番
+    short_description: ふつうより低い温度で発酵・熟成させたゴールデンエール。
+    sources: [*regular]
+  - key: yawaragi-ipa
+    name: 和らぎIPA
+    name_en: Yawaragi IPA
+    style: IPA
+    abv: 5.0
+    ibu: 55
+    availability: 定番
+    sources: [*regular]

@@ -1,0 +1,63 @@
+name: ブルーウッドブリュワリー
+name_en: BLUEWOOD BREWERY
+prefecture: 和歌山県
+address: 和歌山県有田郡有田川町天満67
+founded_year: 2017
+website: https://www.bluewood.beer/
+instagram: https://www.instagram.com/bluewoodbeer/
+facebook: https://www.facebook.com/bluewoodbeer/
+official_shop: https://bluewoodbeer.base.shop/
+short_description: 和歌山県有田川町の醸造所。酒屋の「青木屋酒店」が営み、みかんや山椒を使ったビールを造る。
+description: |
+  始まりは 2017 年。工場には直売所もある。
+
+  定番は 5 種。有田みかん、ぶどう山椒、紀州備長炭、八朔など、和歌山にゆかりのある材料を使ったものが多い。季節のビールには、キウイやすいか、梅を使ったものがある。
+verified: 2026-12-30
+sources:
+  - url: https://www.bluewood.beer/
+    fetched: 2026-12-30
+    note: 工場と直売所の所在地、英語名、定番と季節のビール、公式の SNS、オンラインショップ
+  - url: https://bluewoodbeer.base.shop/
+    fetched: 2026-12-30
+    note: 始めた年、始めた酒屋
+beers:
+  - key: pale-ale
+    name: ペールエール
+    style: ペールエール
+    abv: 5.5
+    ibu: 29
+    availability: 定番
+    short_description: 和歌山の柑橘の皮を加えたペールエール。ホップは 2 種とも米国産。
+    sources: [&top {url: "https://www.bluewood.beer/", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分、原料"}]
+  - key: arida-mikan-ale
+    name: 有田みかんエール
+    style: フルーツビール
+    abv: 4.5
+    ibu: 20
+    availability: 定番
+    short_description: 有田みかんの果汁を使い、甘みを多めに残したエール。
+    sources: [*top]
+  - key: binchotan-stout
+    name: 備長炭スタウト
+    style: スタウト
+    abv: 6.0
+    ibu: 40
+    availability: 定番
+    short_description: 食用の紀州備長炭を加えたスタウト。
+    sources: [*top]
+  - key: arida-sansho-ale
+    name: 有田山椒エール
+    style: スパイス・ハーブビール
+    abv: 5.0
+    ibu: 18
+    availability: 定番
+    short_description: 発酵の段階で、砕いたぶどう山椒を加えるエール。
+    sources: [*top]
+  - key: session-ipa
+    name: セッションIPA
+    style: セッションIPA
+    abv: 4.5
+    ibu: 65
+    availability: 定番
+    short_description: 八朔の皮と、米国産のホップ 3 種を使うセッションIPA。
+    sources: [*top]

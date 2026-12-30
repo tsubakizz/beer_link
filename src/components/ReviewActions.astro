@@ -1,0 +1,20 @@
+---
+// 自分のレビューの「編集」「削除」。
+type Props = {
+  beerId: number;
+  reviewId: number;
+  /** 消したあとに戻る所 */
+  back?: "beer" | "mypage";
+};
+
+const { beerId, reviewId, back = "beer" } = Astro.props;
+const base = `/beers/${beerId}/review/${reviewId}`;
+---
+
+<div class="flex justify-end gap-2 mt-2">
+  <a href={`${base}/edit`} class="btn btn-ghost btn-xs">編集</a>
+  <form method="post" action={`${base}/delete`} data-confirm="このレビューを削除しますか？">
+    <input type="hidden" name="back" value={back} />
+    <button type="submit" class="btn btn-ghost btn-xs text-error">削除</button>
+  </form>
+</div>

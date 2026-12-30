@@ -1,0 +1,52 @@
+name: サワーIPA
+register:
+  short_description: サワーエールの酸味に、IPAのホップの香りを合わせたビール。苦味よりも、果実のようなホップの香りを生かす。
+  history: 専門誌 Brew Your Own は、酸味とホップの香りを組み合わせたアメリカのビールのうち、広く出回った最初のものとして、New Belgium の「Le Terroir」を挙げています。2016 年には、専門誌 All About Beer が、IPAにわずかな酸味を加えた「タートIPA」を、次に流行るビールとして取り上げました。
+  bitterness: 2
+  sweetness: 2
+  body: 3
+  aroma: 4
+  sourness: 3
+summary: サワーIPAとは、サワーエールの酸味と、IPAのホップの香りを組み合わせたビールです。苦味を抑え、果実のようなホップの香りを酸味で引き立てる造り手がいます。酸味の強さは、造り手によって違います。
+aroma: 香りの中心はホップです。アメリカの醸造所 Hudson Valley は、苦味ではなく、ホップの花や果実のような香味を際立たせる造り方だと説明しています。Sapwood Cellars の造り手も、果実のような香りのホップが合い、とくに南半球の品種がよいと考えています。
+taste: 酸味の出し方には、幅があります。Hudson Valley は、サワーエールの酸っぱさを持つビールとしています。一方、専門誌 All About Beer が 2016 年に紹介した「タートIPA」では、酸味はわずかで、飲んで真っ先に気づくものではありません。果物を思わせるホップの味わいを、後ろから引き立てます。New Belgium のサワーIPAは、果実味を主役にしながら、酸味も感じさせ、後味をドライに仕上げたものです。
+mouthfeel: 造り方によって変わります。Hudson Valley のものは、果物や乳糖の糖分が残ることで、なめらかでコクのある口あたりになるそうです。
+ingredients: 酸味の付け方は、1 つではありません。専門誌 Brew Your Own の記事で、Sapwood Cellars の造り手は、麦汁を煮沸してから乳酸菌で酸っぱくし、加熱して菌を止めたあとにホップを加える方法を紹介しています。発酵のあとには、ドライホップをします。Hudson Valley は、独自に組み合わせた酵母と細菌（乳酸菌を含む）を、早い段階で加えます。New Belgium は、濁りのあるIPAに、大きな木の樽で熟成させた酸っぱいビールを 25% 混ぜています。
+differences:
+  - style: IPA
+    text: IPAにはホップの苦味が付きものです。Brew Your Own の記事で Sapwood Cellars の造り手が紹介するサワーIPAの造り方では、その苦味の代わりに酸味を使います。
+  - style: サワーエール
+    text: Brew Your Own の別の記事によると、BJCP の 2015 年版が挙げる伝統的なサワーのスタイルは、ホップの香りや風味がないか、ほとんどありません。サワーIPAでは、そのホップの香りが大きな持ち味になります。
+examples:
+  - name: New Belgium Sour IPA
+  - name: Hudson Valley Amulet
+  - name: Sapwood Cellars Nu Zulund
+faqs:
+  - q: サワーIPAの度数と苦味は、どのくらいですか？
+    a: 決まった幅は見当たりません。個々のビールでは、New Belgium の Sour IPA が度数 7.0% です。Brew Your Own に載っている Sapwood Cellars の Nu Zulund のレシピは、度数 6.3% で、苦味の単位（IBU）は計算上 0 です。どちらも、スタイル全体の幅を示すものではありません。
+  - q: 酸っぱくて、しかも苦いのですか？
+    a: 苦味は抑えることが多いようです。Brew Your Own は、ホップのきいたサワービール全般について、強い苦味と酸味はぶつかり合うので、苦味をあまり付けずにホップの香りを出すものだと説明しています。
+  - q: ドライホップしたサワービールとは、違うのですか？
+    a: はっきりした線引きは見当たりません。All About Beer は、ドライホップしたサワーは鋭い酸味が前に出るもので、「タートIPA」は酸味が目立たないものだと区別しています。ただし、Hudson Valley のように、サワーエールの酸っぱさを持つものをサワーIPAと呼ぶ醸造所もあります。
+  - q: 決まったスタイルとして、認められているのですか？
+    a: BJCP 2021 のスタイルの一覧に、サワーIPAの名前はありません。
+verified: 2026-12-30
+sources:
+  - url: https://hudsonvalleybrewery.com/blog/2024/1/4/what-is-a-sour-ipa
+    fetched: 2026-12-30
+    note: 醸造所の説明。サワーIPAとは何か、酸味の付け方、ホップの香り、口あたり、銘柄
+  - url: https://byo.com/articles/the-evolution-of-ipa/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。Sapwood Cellars の造り手による造り方、向いているホップ、Nu Zulund の数値
+  - url: https://byo.com/articles/hoppy-sour-beers/
+    fetched: 2026-12-30
+    note: ホップのきいたサワービール全般の解説。苦味と酸味の関係、伝統的なサワーのスタイルとの違い、Le Terroir
+  - url: https://allaboutbeer.com/tart-ipas/
+    fetched: 2026-12-30
+    note: 2016 年の記事。わずかな酸味を加えた「タートIPA」、ドライホップしたサワーとの違い
+  - url: https://www.newbelgium.com/beer/sour-ipa/
+    fetched: 2026-12-30
+    note: 醸造所の説明。Sour IPA の度数、味、造り方
+  - url: https://www.bjcp.org/beer-styles/beer-style-guidelines/
+    fetched: 2026-12-30
+    note: BJCP 2021 のスタイルの一覧に、サワーIPAの名前がないこと

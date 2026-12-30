@@ -1,0 +1,43 @@
+name: スワンレイクビール
+name_en: Swan Lake Beer
+prefecture: 新潟県
+address: 新潟県阿賀野市金屋345-1
+website: https://www.swanlake.co.jp/main/beer/
+short_description: 新潟県阿賀野市の醸造所。ヴァイツェンや IPA のほか、バーレイワインや樽で熟成させたビールも造っている。
+verified: 2026-12-29
+sources:
+  - &beer
+    url: https://www.swanlake.co.jp/main/beer/
+    fetched: 2026-12-29
+    note: 所在地、ビールの名前・スタイル・度数・IBU
+beers:
+  - key: golden-swan-lake-ale
+    name: ゴールデンスワンレイクエール
+    style: ゴールデンエール
+    abv: 5.0
+    ibu: 25
+    sources: [*beer]
+  - key: white-swan-weizen
+    name: ホワイトスワンヴァイツェン
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 10
+    sources: [*beer]
+  - key: amber-swan-ale
+    name: アンバースワンエール
+    style: アンバーエール
+    abv: 5.0
+    ibu: 45
+    sources: [*beer]
+  - key: porter
+    name: ポーター
+    style: アメリカンポーター
+    abv: 6.0
+    ibu: 30
+    sources: [*beer]
+  - key: swan-lake-ipa
+    name: スワンレイクIPA
+    style: IPA
+    abv: 7.0
+    ibu: 55
+    sources: [*beer]

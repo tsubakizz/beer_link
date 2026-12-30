@@ -1,0 +1,63 @@
+name: 希望の丘醸造所
+prefecture: 宮城県
+address: 宮城県岩沼市吹上二丁目2番31号
+website: https://corp.rikyu-gyutan.co.jp/craftbeer/
+instagram: https://www.instagram.com/kibounooka_brewery/
+short_description: 宮城県岩沼市の醸造所。牛たん店「利久」の会社が営み、2022 年に本格的に動き始めた。
+description: |
+  名前は、岩沼市にある「千年希望の丘」にちなむ。
+
+  原料には、宮城県内の果物も使う。セゾンの「Culotte」には柚子、期間と数を限ったビールには、ポポー（岩沼市）、ブルーベリーとブドウ（仙台市荒浜地区）を使っている。
+
+  2026 年 4 月に、仙台市のエスパル仙台に「希望の丘醸造所 HOP＆SPICE」を開いた。
+verified: 2026-12-30
+sources:
+  - &craftbeer
+    url: https://corp.rikyu-gyutan.co.jp/craftbeer/
+    fetched: 2026-12-29
+    note: 醸造所のある市、本格稼働の年、名前の由来、原料、ビールの名前とスタイル
+  - url: https://corp.rikyu-gyutan.co.jp/information/20251107_2332/
+    fetched: 2026-12-29
+    note: 公式の Instagram のユーザーネーム
+  - url: https://corp.rikyu-gyutan.co.jp/message/history/
+    fetched: 2026-12-29
+    note: HOP＆SPICE の開店の年月
+  - url: https://corp.rikyu-gyutan.co.jp/shop/hop-spice/2440/
+    fetched: 2026-12-29
+    note: HOP＆SPICE の場所
+  # 「希望の丘醸造所」の行。ほかに角田市の仙南工場がある
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
+beers:
+  - key: knuckle-167a
+    name: KNUCKLE 167A
+    style: ペールエール
+    sources: [*craftbeer]
+  - key: the-spencer
+    name: THE SPENCER
+    name_kana: ざすぺんさー
+    style: ウエストコーストIPA
+    sources: [*craftbeer]
+  - key: culotte
+    name: Culotte
+    name_kana: くーれっと
+    style: セゾン
+    short_description: 宮城県産の柚子を使ったセゾン。
+    sources: [*craftbeer]
+  - key: hind-shank
+    name: HIND SHANK
+    name_kana: はいんどしゃんく
+    style: ヘイジーIPA
+    sources: [*craftbeer]
+  - key: liver-liver-liver
+    name: LIVER LIVER LIVER
+    name_kana: ればーればーればー
+    style: ポーター
+    short_description: 5 種類の麦芽を使ったポーター。
+    sources: [*craftbeer]
+  - key: sweet-bread
+    name: Sweet Bread
+    style: ヴァイツェン
+    short_description: 麦芽の半分以上に小麦麦芽を使ったヴァイツェン。
+    sources: [*craftbeer]

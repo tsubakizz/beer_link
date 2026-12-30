@@ -1,0 +1,68 @@
+name: 和歌山ブルワリー
+name_en: Wakayama Brewery
+prefecture: 和歌山県
+address: 和歌山県和歌山市十一番丁54-54 NTT京橋別館
+founded_year: 2016
+website: https://wakayama-brewery.com/
+instagram: https://www.instagram.com/agaracraft/
+facebook: https://www.facebook.com/k.sandaime/
+official_shop: https://wbrewery.theshop.jp/
+short_description: 和歌山市の醸造所。2016 年にビールを造り始めた。和歌山城のふもとと加太の 2 か所で、「AGARA CRAFT」などを造る。
+description: |
+  和歌山城のふもとの醸造所は「和歌山麦酒醸造所 三代目」といい、飲食店を兼ねる。加太の工場は 2022 年 11 月にでき、主に海外向けのビールや、量の多い仕込みを受け持つ。
+
+  2018 年からは、高野山でホップを育てている。ほかの店や会社から頼まれたビールの醸造も引き受ける。
+verified: 2026-12-30
+sources:
+  - url: https://wakayama-brewery.com/about/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、英語名、製造を始めた年、加太工場ができた年、ホップの栽培
+  - url: https://wakayama-brewery.com/factory/
+    fetched: 2026-12-30
+    note: 2 か所の醸造所と、造っているもの
+  - url: https://wakayama-brewery.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販、委託醸造
+beers:
+  - key: weizen
+    name: AGARA CRAFT WEIZEN
+    style: ヴァイツェン
+    abv: 5.5
+    availability: 定番
+    official_url: https://wakayama-brewery.com/agara-brand-products/agara-craft-weizen/
+    short_description: 小麦麦芽を 50% 使ったヴァイツェン。
+    description: |
+      使う麦芽の半分が小麦麦芽のヴァイツェン。ホップの香りは、できるだけ抑えている。公式は、酵母から出る、バナナに似たフルーティーな香りを生かすためだと説明している。口当たりは柔らかいという。
+    supplement: |
+      麦芽：小麦麦芽50％
+    sources:
+      - url: https://wakayama-brewery.com/agara-brand-products/agara-craft-weizen/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、小麦麦芽の割合、香りと口当たりの説明、通年の商品であること
+  - key: ipa
+    name: AGARA CRAFT IPA
+    style: IPA
+    official_url: https://wakayama-brewery.com/agara-brand-products/%ef%bd%89%ef%bd%90%ef%bd%81/
+    short_description: モザイクを中心に、4 種類のホップを使った IPA。
+    description: |
+      ディップホップ製法で仕込む IPA。公式は、香りをマンゴーやパッションフルーツにたとえている。ホップは 4 種類を合わせていて、中心は MOSAIC。
+    supplement: |
+      ホップ：MOSAICを中心に4種類
+      造り方：ディップホップ製法
+    sources:
+      - url: https://wakayama-brewery.com/agara-brand-products/%ef%bd%89%ef%bd%90%ef%bd%81/
+        fetched: 2026-12-30
+        note: 名前、ホップ、造り方、香りの説明
+      - &products {url: "https://wakayama-brewery.com/agara-brand-products/", fetched: 2026-12-30, note: "名前、商品のページ"}
+      - &lineup {url: "https://wakayama-brewery.com/our-beer/", fetched: 2026-12-30, note: "スタイル"}
+  - key: pale-ale
+    name: AGARA CRAFT PALE ALE
+    style: ペールエール
+    abv: 5.5
+    official_url: https://wakayama-brewery.com/agara-brand-products/agara-craft-pale-ale/
+    sources:
+      - url: https://wakayama-brewery.com/agara-brand-products/agara-craft-pale-ale/
+        fetched: 2026-12-30
+        note: 名前、度数
+      - *products
+      - *lineup

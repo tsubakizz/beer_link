@@ -1,70 +1,57 @@
-name: Deploy to Cloudflare Workers
+# 確かめて、デプロイする。
+# - main に push → 本番（beer-link）、staging に push → 検証用（beer-link-staging）
+# - プルリクエストと、ほかのブランチ（renewal など）への push は、確かめるだけ（出さない）
+# - 型の検査と unit・worker のテストが通ったときだけ出す。画面のテスト（e2e）は重いので、ここでは流さない（出す前に手元で dip e2e）
+# - D1 のマイグレーションは、ここでは当てない。表を変えるときは、出す前に手で当てる（README の「デプロイ」）
+# 書き方は cf の文書の CI の例に合わせた：https://developers.cloudflare.com/cf/ci/
+name: deploy
 
 on:
   push:
-    branches:
-      - main
-      - staging
   pull_request:
-    branches:
-      - main
+
+permissions:
+  contents: read
+
+# 同じブランチのデプロイは 1 つずつ（途中で止めない）
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
-  NODE_VERSION: "20"
+  CF_SEND_TELEMETRY: "false"
 
 jobs:
-  deploy-staging:
-    name: Deploy to Staging
+  check:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/staging' || (github.event_name == 'pull_request' && github.base_ref == 'main')
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
+          # Docker（Dockerfile）と同じ版
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx cf workers types
+      - run: npm run check
+      - run: npm test
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Worker
-        run: npm run build:worker
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
-
-      - name: Deploy to Staging
-        run: npx wrangler deploy
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'staging')
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx cf build --mode "$MODE"
+      # トークンを渡すのは、この手順だけ
+      - run: npx cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
-  deploy-production:
-    name: Deploy to Production
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Worker
-        run: npm run build:worker
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.PRODUCTION_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PRODUCTION_SUPABASE_ANON_KEY }}
-
-      - name: Deploy to Production
-        run: npx wrangler deploy --env production
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

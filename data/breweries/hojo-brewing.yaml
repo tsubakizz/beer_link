@@ -1,0 +1,51 @@
+name: HOJO Brewing
+prefecture: 愛媛県
+address: 愛媛県松山市下難波甲32番70
+website: https://hojobrewingandstays.com/
+instagram: https://www.instagram.com/hojobrewingandstays/
+facebook: https://www.facebook.com/people/HOJO-Brewing-Stays/100083207925165/
+official_shop: https://hojobrewingandstays.myshopify.com/collections/all
+short_description: 愛媛県松山市北条で、海の見える一棟貸しの宿に併設された醸造所。宿の建物の 1 階にタップルームがある。
+verified: 2026-12-30
+sources:
+  - url: https://hojobrewingandstays.com/
+    fetched: 2026-12-30
+    note: 宿に醸造所を併設していること、公式の SNS、オンラインストア
+  - url: https://hojobrewingandstays.com/?page_id=7
+    fetched: 2026-12-30
+    note: 所在地
+  - url: https://hojobrewingandstays.com/?page_id=42
+    fetched: 2026-12-30
+    note: 所在地、タップルーム
+beers:
+  - key: ipa
+    name: IPA
+    style: IPA
+    availability: 定番
+    sources: [&taproom {url: "https://hojobrewingandstays.com/?page_id=42", fetched: 2026-12-30, note: "名前、スタイル、度数と IBU（書いてあるものだけ）、定番の区分"}]
+  - key: saison
+    name: Saison
+    style: セゾン
+    availability: 定番
+    sources: [*taproom]
+  - key: bitter
+    name: Bitter
+    name_kana: びたー
+    custom_style: イングリッシュ ビター
+    abv: 5.0
+    ibu: 14
+    sources: [*taproom]
+  - key: laurel-saison
+    name: LAUREL Saison
+    name_kana: ろーりえせぞん
+    style: セゾン
+    abv: 5.5
+    short_description: Saison をもとに造る、ローリエ入りのビール。
+    sources: [*taproom]
+  - key: dry-hopped-citrus-sour-saison
+    name: Dry Hopped Citrus Sour Saison
+    name_kana: どらいほっぷどしとらすさわーせぞん
+    style: セゾン
+    abv: 5.5
+    short_description: 伊予柑とレモンを使ったサワーのセゾン。
+    sources: [*taproom]

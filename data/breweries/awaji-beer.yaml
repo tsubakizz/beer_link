@@ -1,0 +1,56 @@
+name: あわぢびーる
+name_en: AWAJI BEER
+prefecture: 兵庫県
+address: 兵庫県淡路市浦1022-2
+website: https://awajibrewery.com/
+x: https://twitter.com/awajibrewer
+instagram: https://www.instagram.com/awajibrewery/
+facebook: https://www.facebook.com/awajibrewery
+short_description: 兵庫県淡路市の醸造所。1998 年 4 月に、ケルシュとアルトの 2 種類で発売を始めた。
+description: |
+  いまはピルスナー、ヴァイツェン、アルトなど 7 種類を造る。2010 年には、淡路の米を使ったピルスナーも出した。醸造所では、持ち帰り用の容器（グラウラー）にビールを詰めてもらえる日がある。
+verified: 2026-12-30
+sources:
+  - url: https://awajibrewery.com/
+    fetched: 2026-12-30
+    note: 沿革、ビールの種類、醸造所の住所、公式の SNS
+  - url: https://awajibrewery.com/awajibeer.php
+    fetched: 2026-12-30
+    note: 醸造所の住所、グラウラー、ビールの種類の数
+beers:
+  - key: pilsner
+    name: 淡路ビール ピルスナー
+    style: ピルスナー
+    sources: [&products {url: "https://awajibrewery.com/", fetched: 2026-12-30, note: "名前、スタイル"}]
+  - key: weizen
+    name: 淡路ビール ヴァイツェン
+    style: ヴァイツェン
+    sources: [*products]
+  - key: alt
+    name: 淡路ビール アルト
+    style: アルトビア
+    sources: [*products]
+  - key: red-ale
+    name: 淡路ビール レッドエール
+    custom_style: レッドエール
+    sources: [*products]
+  - key: shima-lemon
+    name: 淡路ビール 島レモン
+    style: ヴァイツェン
+    short_description: ヴァイツェンをもとにしたビール。2016 年 8 月に発売した。
+    sources:
+      - url: https://awajibrewery.com/
+        fetched: 2026-12-30
+        note: 名前、スタイル、もとにしたビール、発売の年月
+  - key: ipa
+    name: 淡路ビール IPA
+    style: IPA
+    sources: [*products]
+  - key: pale-ale
+    name: 淡路ビール ペールエール
+    style: ペールエール
+    short_description: 複数のホップを使ったペールエール。公式は、トロピカルフルーツのような香りが特徴だと説明している。
+    supplement: |
+      合う料理：チーズ、ハンバーグ
+      受賞歴：第7回淡路島ビールフェス 人気投票1位
+    sources: [{url: "https://awajibrewery.com/", fetched: 2026-12-30, note: "名前、スタイル、香りの説明、ホップの使い方、合う料理、人気投票の結果"}]

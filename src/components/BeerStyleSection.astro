@@ -1,0 +1,109 @@
+---
+// ビールの詳細に出す、そのビールのスタイルの説明：ひとことで、香りと味わい、目安の幅との比べ、典型的な味わいの図。
+// 文は、スタイルの解説（data/styles/）のもの。そのビールを飲んだ感想ではないので、そのことを必ず添える。
+import FlavorRadar from "#/components/FlavorRadar.astro";
+import { formatAbv, rangePosition, type RangePosition } from "#/lib/beer-format.ts";
+import type { BeerStyle } from "#/lib/db/schema/index.ts";
+import { readStyleGuide } from "#/lib/style-guide.ts";
+
+type Props = {
+  style: BeerStyle;
+  /** このビールの度数と IBU。分からなければ null */
+  abv: number | null;
+  ibu: number | null;
+};
+
+const POSITION_LABELS = {
+  below: "目安より低め",
+  within: "目安の範囲内",
+  above: "目安より高め",
+} as const satisfies Record<RangePosition, string>;
+
+const { style, abv, ibu } = Astro.props;
+const guide = readStyleGuide(style.guide);
+const summary = guide?.summary ?? style.shortDescription ?? style.description;
+
+const traits = [
+  { title: "香り", text: guide?.aroma },
+  { title: "味わい", text: guide?.taste },
+  { title: "合う料理", text: guide?.pairing },
+].filter((trait) => !!trait.text);
+
+const compare = (title: string, value: number | null, min: number | null, max: number | null, format: (value: number) => string) => {
+  const position = rangePosition(value, min, max);
+  return value === null || min === null || max === null || position === null
+    ? []
+    : [{ title, value: format(value), range: `${format(min)}〜${format(max)}`, position: POSITION_LABELS[position] }];
+};
+// 度数と IBU のうち、このビールの数字と、スタイルの目安の両方があるもの
+const comparisons = [
+  ...compare("度数", abv, style.abvMin, style.abvMax, (value) => `${formatAbv(value)}%`),
+  ...compare("IBU（苦味）", ibu, style.ibuMin, style.ibuMax, String),
+];
+---
+
+<section class="mb-12" data-testid="beer-style">
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <h2 class="text-2xl md:text-3xl font-bold">{style.name}というスタイル</h2>
+    <a href={`/styles/${style.id}`} class="more shrink-0">詳しく見る →</a>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-6">
+      {summary && <p class="text-lg leading-relaxed">{summary}</p>}
+
+      {
+        comparisons.length > 0 && (
+          <div class="overflow-x-auto">
+            <table class="table bg-base-100 border border-base-300" data-testid="style-range">
+              <thead>
+                <tr>
+                  <th />
+                  <th>このビール</th>
+                  <th>{style.name}の目安</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisons.map((row) => (
+                  <tr>
+                    <th>{row.title}</th>
+                    <td class="font-display font-bold tabular-nums">{row.value}</td>
+                    <td>
+                      <span class="tabular-nums">{row.range}</span>
+                      <span class="inline-block text-sm text-base-content/70">（{row.position}）</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+
+      {
+        traits.length > 0 && (
+          <dl class="space-y-4">
+            {traits.map((trait) => (
+              <div>
+                <dt class="font-bold">{trait.title}</dt>
+                <dd class="text-base-content/80 leading-relaxed whitespace-pre-wrap">{trait.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+
+      {
+        (summary || traits.length > 0) && (
+          <p class="text-sm text-base-content/70">{style.name}に多い特徴の説明です。このビールの香りや味は、これと違うことがあります。</p>
+        )
+      }
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 self-start">
+      <div class="card-body items-center">
+        <h3 class="card-title">{style.name}の典型的な味わい</h3>
+        <FlavorRadar values={style} />
+      </div>
+    </div>
+  </div>
+</section>

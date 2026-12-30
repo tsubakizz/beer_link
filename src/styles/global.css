@@ -1,0 +1,230 @@
+/*
+ * Tailwind（v4）と DaisyUI（v5）。もとは、旧版の src/app/globals.css。違いは 3 つ：
+ * - クラスを探す範囲を src/ だけにした（legacy/ にある旧版のコードを読みに行かないように）
+ * - 書体は、旧版のもの（Geist。本番では効いていなかった）をやめて、選び直した（下の「書体」）
+ * - DaisyUI のテーマを、明るいもの 1 つだけにした（色は、下の daisyui/theme で、ビールの色に置き換えてある）。旧版は既定のまま（端末がダークモードだと暗いテーマに切り替わる）で、
+ *   ページの地と文字の色は明るいまま固定なので、カードと入力欄だけが黒くなって文字が読めなかった（プランの §2 の 18）
+ */
+@import "tailwindcss" source("..");
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+/*
+ * 色のテーマ（DaisyUI 5 の書き方。明るいテーマの色を、ビールの色に置き換える）。
+ * - primary は、深い琥珀色。ボタンの地（文字は白）にも、リンクの文字（地は白）にも使うので、どちらでも読める濃さにしてある
+ *   （白との比は 5.0。金色 #eab308 を primary にすると、リンクの文字が 1.9 になって読めない）
+ * - secondary は、ホップの緑。数や印を、琥珀色と見分けるための色
+ * - accent は、濃い茶色（ヘッダーとフッターの文字と同じ）
+ * - base は、ページの地（--background）になじむ、少し暖かい灰色
+ * 色を変えるときは、文字と地の比（4.5 以上）を測る
+ */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  --color-primary: #b45309;
+  --color-primary-content: #ffffff;
+  --color-secondary: #3f6212;
+  --color-secondary-content: #ffffff;
+  --color-accent: #78350f;
+  --color-accent-content: #fffbeb;
+  --color-neutral: #2b1608;
+  --color-neutral-content: #fff6df;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f3ea;
+  --color-base-300: #e8e2d4;
+  --color-base-content: #2a1f18;
+  --radius-box: 1rem;
+  --radius-field: 0.5rem;
+  /* 部品は平らに（ボタンの厚みと、ざらつきを付けない） */
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  /*
+   * 書体。3 つを使い分ける。ファイルは npm のパッケージ（@fontsource）から取り、自分のサイトから配る（外の配信は使わない）。
+   * - font-sans：本文。端末の書体（日本語の本文まで配ると、初めて開くときに重い）。どの端末でも、濃さのそろったゴシックを先に選ぶ
+   * - font-display：見出し・ボタン・メニュー・印。英数字は Bricolage Grotesque、日本語は LINE Seed JP（太さは 700 だけ）
+   * - font-label：ブルワリーのラベルだけ（Dela Gothic One。BreweryPlaceholder.astro が読み込む）
+   * 日本語の書体は、字の範囲ごとに 120 ほどのファイルに分かれていて、ページに出ている字の分だけ（1 つ 10KB ほど）読み込まれる
+   */
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-display: "Bricolage Grotesque Variable", "LINE Seed JP", var(--font-sans);
+  --font-label: "Dela Gothic One", var(--font-display);
+
+  /* 面の色：ラガー（ヘッダーと帯）、スタウト（フッターと、金色の上の文字）、泡（スタウトの上の文字） */
+  --color-lager: #ffc72e;
+  --color-stout: #2b1608;
+  --color-foam: #fff6df;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Pilsner golden colors */
+  --color-gold-50: #fffef7;
+  --color-gold-100: #fefce8;
+  --color-gold-200: #fef9c3;
+  --color-gold-300: #fef08a;
+  --color-gold-400: #fde047;
+  --color-gold-500: #eab308;
+  --color-gold-600: #ca8a04;
+  --color-gold-700: #a16207;
+  --color-gold-800: #854d0e;
+  --color-gold-900: #713f12;
+
+  /* Amber colors for accents */
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+}
+
+:root {
+  --background: #fffdf7;
+  --foreground: #2a1f18;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  .btn,
+  .badge {
+    font-family: var(--font-display);
+  }
+
+  .badge {
+    font-weight: 700;
+  }
+
+  /* 見出し：かなの間を詰めて、語の途中で折り返さない（auto-phrase が分からないブラウザでは、ふつうに折り返す） */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-feature-settings: "palt";
+    letter-spacing: 0.01em;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* 一覧のカード（リンク）。影ではなく線で区切り、載せると浮く */
+  .tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  a:hover > .tile,
+  a:focus-visible > .tile {
+    transform: translateY(-4px);
+    border-color: var(--color-stout);
+  }
+
+  /* 「すべて見る →」のような、続きへのリンク */
+  .more {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    padding-bottom: 2px;
+    border-bottom: 3px solid var(--color-lager);
+    transition: border-color 0.18s ease;
+  }
+
+  .more:hover {
+    border-color: var(--color-stout);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile {
+      transition: none;
+    }
+
+    a:hover > .tile,
+    a:focus-visible > .tile {
+      transform: none;
+    }
+  }
+}
+
+/* 泡のアニメーション用スタイル */
+.bubbles-header {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.bubbles-footer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.bubble {
+  position: absolute;
+  left: var(--position);
+  bottom: 0;
+  width: var(--size);
+  height: var(--size);
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  animation: rise var(--time) ease-in infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+
+@keyframes rise {
+  0% {
+    bottom: 0;
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  95% {
+    opacity: 0.1;
+  }
+  100% {
+    bottom: calc(100% - var(--size));
+    opacity: 0;
+  }
+}
+
+/* 動きを減らす設定の端末では、泡を上げない（止まった泡は、見えない） */
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+  }
+}

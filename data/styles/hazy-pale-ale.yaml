@@ -1,0 +1,63 @@
+name: ヘイジーペールエール
+register:
+  short_description: ヘイジーIPAの濁りと果汁のようなホップの香りを、より軽い仕込みで楽しむ、苦味の控えめなペールエール。
+  bitterness: 3
+  sweetness: 2
+  body: 3
+  aroma: 4
+  sourness: 1
+summary: ヘイジーペールエールとは、濁った見た目と豊かなホップの香りを持つ、苦味の控えめなビールです。醸造の専門誌 Brew Your Own は、「ニューイングランド・ペールエール」を、ヘイジーIPAより低い麦汁濃度で造ったものと説明しています。
+appearance: 名前のとおり、濁っているのが特徴です。イギリスの醸造所 Pressure Drop は、自社の Parachute を、金色で濁ったビールだと説明しています。
+aroma: ホップの香りが中心です。Brew Your Own は、もとになるヘイジーIPAを、果汁を思わせる「ジューシー」なスタイルと表現しています。Pressure Drop の造り手は、Parachute にはホップの豊かな香りがあると話しています。
+taste: 苦味は控えめで、ホップの風味が前に出ます。Pressure Drop の造り手にとって、苦味を弱くすることは、Parachute を造るうえでの要でした。アメリカの Sapwood Cellars の造り手も、自社のヘイジーペールエールについて、ホップの風味と香りがとても強く、苦味は抑えめだとしています。
+mouthfeel: やわらかさを大切にする造り手がいます。Pressure Drop は、仕込み水の成分を調整し、オーツ麦と小麦を加えて、やわらかな口あたりを目指しました。Sapwood Cellars の造り手は、自社のものについて、度数が 5% に満たないわりに飲みごたえが重いとし、オーツ麦と、糖分を多めに残す発酵を理由に挙げています。
+ingredients: Brew Your Own に載っている 2 つのレシピは、どちらも淡色の麦芽に、オーツ麦と小麦の麦芽を加えています。そのうち Cupitt's Estate の Eclipse は、ホップの大半を煮沸のあとに使い、ドライホップを 3 回に分けて行います。同誌の別の記事には、大量のドライホップに、ホップの油分を変化させるとされる酵母を組み合わせた造り手が出てきます。
+differences:
+  - style: ヘイジーIPA
+    text: Brew Your Own は、ニューイングランド・ペールエールを、ニューイングランドIPA（ヘイジーIPAの別名）より低い麦汁濃度で造ったものと説明しています。BJCP が示すヘイジーIPAの度数は 6〜9% です。
+  - style: ペールエール
+    text: BJCP によると、アメリカン・ペールエールは、たいていよく澄んでいます。ヘイジーペールエールは、濁っているところが違います。
+examples:
+  - name: Pressure Drop Parachute
+  - name: Two Flints Never End
+  - name: Two Flints Half Life
+  - name: Cupitt's Estate Eclipse Hazy Pale Ale
+faqs:
+  - q: ヘイジーペールエールの度数と苦味は、どのくらいですか？
+    a: 決まった幅は見当たりません。個々のビールの度数を見ると、Two Flints の Never End が 4.8%、Half Life が 5.5%、Pressure Drop の Parachute が 5.5% です。Brew Your Own のレシピでは、Cupitt's Estate の Eclipse が、度数 5%、苦味の単位（IBU）30 です。一方、同じ雑誌には、7% のヘイジーペールエールのレシピもあります。
+  - q: ヘイジーIPAとの境目は、はっきりしていますか？
+    a: 重なる所があります。Brew Your Own は、ニューイングランドIPAのうち標準的な強さのものが、ニューイングランド・ペールエールの名前で売られることもあるとしています。
+  - q: 決まったスタイルとして、認められているのですか？
+    a: Brew Your Own の記事は、ニューイングランド・ペールエールを、BJCP のガイドラインにはない、発展の途中のスタイルとして紹介しています。BJCP 2021 のスタイルの一覧にも、ヘイジーペールエールの名前はありません。
+verified: 2026-12-30
+sources:
+  - url: https://byo.com/articles/award-winning-american-pale-ale/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。ニューイングランド・ペールエールの位置づけ、苦味・濁り・ジューシーさ、酵母とドライホップ、BJCP にないこと
+  - url: https://byo.com/articles/neipa-style-profile/
+    fetched: 2026-12-30
+    note: 標準的な強さのニューイングランドIPAが、ペールエールの名前で売られることがあること
+  - url: https://www.brewersjournal.info/time-to-shine-the-story-of-pressure-drop-brewing/
+    fetched: 2026-12-30
+    note: 醸造所 Pressure Drop の造り手の説明。Parachute の色、香り、苦味、口あたり、原料、度数
+  - url: https://www.themadfermentationist.com/2018/10/rings-of-light-hazy-pale-ale.html
+    fetched: 2026-12-30
+    note: Sapwood Cellars の造り手の説明。度数が 5% に満たないヘイジーペールエールの香り、苦味、飲みごたえ
+  - url: https://byo.com/recipes/cupitts-estates-eclipse-hazy-pale-ale-clone/
+    fetched: 2026-12-30
+    note: Eclipse のレシピ。麦芽、ホップの加え方、度数、苦味
+  - url: https://byo.com/recipes/dry-mopped-hazy-pale-ale/
+    fetched: 2026-12-30
+    note: 度数 7% のレシピの例
+  - url: https://www.brewersjournal.info/the-bold-and-the-beautiful-the-story-of-two-flints/
+    fetched: 2026-12-30
+    note: 醸造所 Two Flints の銘柄と度数
+  - url: https://www.bjcp.org/style/2021/21/21C/hazy-ipa/
+    fetched: 2026-12-30
+    note: ヘイジーIPAの度数の幅、別名がニューイングランドIPAであること
+  - url: https://www.bjcp.org/style/2021/18/18B/american-pale-ale/
+    fetched: 2026-12-30
+    note: アメリカン・ペールエールの澄み具合
+  - url: https://www.bjcp.org/beer-styles/beer-style-guidelines/
+    fetched: 2026-12-30
+    note: BJCP 2021 のスタイルの一覧に、ヘイジーペールエールの名前がないこと

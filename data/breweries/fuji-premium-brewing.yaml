@@ -1,0 +1,127 @@
+name: FUJI PREMIUM BREWING
+name_kana: ふじぷれみあむぶるーいんぐ
+prefecture: 静岡県
+website: https://fujipremiumbrewing.jp/
+x: https://twitter.com/FPB_BEER
+instagram: https://instagram.com/fuji_premium_brewing
+official_shop: https://fujipremium-bw.shop-pro.jp/
+verified: 2026-12-30
+sources:
+  - url: https://fujipremiumbrewing.jp/
+    fetched: 2026-12-29
+    note: 読み、所在地、公式の通販
+  - url: https://fujipremium-bw.shop-pro.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS
+  # 登録済みの住所と同じ所。ほかに新潟県胎内市の「胎内ブルワリー」がある
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r07/01/r01.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和7年分）
+beers:
+  - key: lager
+    name: ラガービール
+    style: ラガー
+    abv: 5.0
+    ibu: 20
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190039618
+    short_description: 富士の伏流水だけで仕込むラガー。
+    description: |
+      仕込みの水に、富士の伏流水だけを使うラガー。公式は、この仕込み水が、麦の旨味を引き立てるとしている。ホップの香りは、爽快だと説明している。
+
+      2016 年に、アジア・ビアカップで金賞を受けた。2023 年 9 月には、ジャパンフードセレクションのグランプリにも選ばれている。
+    supplement: |
+      造り方：富士の伏流水100％で仕込む
+      受賞歴：ジャパンフードセレクション 2023年9月 グランプリ、アジア・ビアカップ 2016 ライトラガ部門 金賞
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190039618
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、仕込みの水、香りと味の説明、受賞歴
+  - key: golden-meister
+    name: ゴールデンマイスター
+    style: ピルスナー
+    abv: 5.0
+    ibu: 20
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190039899
+    short_description: 濾過をしていない、ピルスナータイプのビール。
+    description: |
+      ピルスナータイプのビールで、濾過をしていない。公式は、酵母と麦芽の旨味を味わえるビールだと説明している。
+
+      ジャパン・グレートビア・アワーズ 2019 では、ジャーマンスタイル・未濾過ラガー部門で銀賞を受けた。その後、2023 年 9 月に、ジャパンフードセレクションのグランプリも受けている。
+    supplement: |
+      造り方：無濾過
+      受賞歴：ジャパンフードセレクション 2023年9月 グランプリ、ジャパン・グレートビア・アワーズ 2019 ジャーマンスタイル・未濾過ラガー部門 銀賞
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190039899
+        fetched: 2026-12-30
+        note: 名前、スタイル（ピルスナータイプの無濾過ビール）、度数、IBU、造り方、味の説明、受賞歴
+  - key: premium-rich-ale
+    name: プレミアムリッチエール
+    abv: 6.0
+    ibu: 40
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190041083
+    short_description: アロマホップの香りとコクを特徴にするエール。
+    description: |
+      ホップを選び、多く使って造るエール。公式によると、コクと、アロマホップの香りとの釣り合いに気を配っている。香りは、豊かで華やかだという。
+
+      2019 年には、JGBA のアメリカンスタイル・エクストラスペシャルビター部門で銀賞を受けた。
+    supplement: |
+      受賞歴：JGBA 2019 アメリカンスタイル・エクストラスペシャルビター部門 銀賞
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190041083
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、ホップの使い方、香りと味の説明、受賞歴
+  - key: belgian-white
+    name: ベルジャンホワイト
+    style: 白ビール
+    abv: 5.0
+    ibu: 10
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190040032
+    short_description: オレンジピールとコリアンダーを使った、無濾過の白ビール。
+    description: |
+      ベルギーに伝わる白ビールで、濾過はしていない。公式は、味わいが爽やかで、香りはフルーティだと説明している。この香りは、コリアンダーとオレンジピールから来ている。
+
+      2019 年のジャパン・グレートビア・アワーズで、ベルジャンスタイル・ヴィットビール部門の金賞を受けた。
+    supplement: |
+      原材料：オレンジピール、コリアンダーを使用
+      造り方：無濾過
+      受賞歴：ジャパン・グレートビア・アワーズ 2019 ベルジャンスタイル・ヴィットビール部門 金賞
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190040032
+        fetched: 2026-12-30
+        note: 名前、スタイル（ベルギー伝統の白ビール）、度数、IBU、原材料の一部、造り方、香りと味の説明、受賞歴
+  - key: weizen
+    name: ヴァイツェン
+    style: ヴァイツェン
+    abv: 5.5
+    ibu: 10
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190040229
+    short_description: バナナのようなアロマのある、無濾過の小麦ビール。
+    description: |
+      小麦を使い、濾過をせずに仕上げるヴァイツェン。バナナのようなアロマがある、と公式は説明している。旨味は、酵母から来るフルーティなもので、濾過をしないために豊かだという。ほかに、舌ざわりの繊細さと、泡のきめ細かさも挙げている。
+
+      ジャパン・グレートビア・アワーズ 2022 の、南ドイツスタイル・ヘーフェヴァイツェン部門で銀賞を受けた。
+    supplement: |
+      原材料：小麦を使用
+      造り方：無濾過
+      受賞歴：ジャパン・グレートビア・アワーズ 2022 南ドイツスタイル・ヘーフェヴァイツェン部門 銀賞
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190040229
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原材料の一部、造り方、香りと味の説明、受賞歴
+  - key: twilight-hazy-ipa
+    name: FPBトワイライトHAZY IPA
+    style: ヘイジーIPA
+    abv: 6.0
+    ibu: 25
+    official_url: https://fujipremium-bw.shop-pro.jp/?pid=190042004
+    short_description: シールド乳酸菌を加えたヘイジーIPA。
+    description: |
+      シールド乳酸菌を 100 億個配合したヘイジーIPA。表示は発泡酒。
+
+      公式によれば、乳酸菌を加えても、ヘイジーIPAとしての味わいは変えていない。苦みとホップの旨味の釣り合いを保ち、アロマは芳醇だと説明している。
+    supplement: |
+      原材料：シールド乳酸菌®を100億個配合
+    sources:
+      - url: https://fujipremium-bw.shop-pro.jp/?pid=190042004
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、乳酸菌の配合、発泡酒の表示、香りと味の説明

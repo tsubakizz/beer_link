@@ -1,0 +1,18 @@
+name: Brewlab.108
+name_kana: ぶりゅーらぼとうはち
+prefecture: 山形県
+founded_year: 2019
+website: https://brewlab108.com/
+official_shop: https://brewlab108.com/pages/product
+verified: 2026-12-30
+sources:
+  - url: https://brewlab108.com/pages/about
+    fetched: 2026-12-29
+    note: 名前の読み（ブリューラボ、トウハチ）、創業の年、所在地（山形県天童市）
+  - url: https://brewlab108.com/
+    fetched: 2026-12-29
+    note: オンラインストアの場所
+  # 登録済みの住所と同じ所
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r01/10/r01.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和元年分）

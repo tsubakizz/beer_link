@@ -1,0 +1,28 @@
+---
+// 管理画面：ビアスタイルを新しく作る。管理画面から足すものは、はじめから確認済み（公開）。
+import StyleForm from "#/components/admin/StyleForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { EMPTY_STYLE_FORM, parseStyleForm, readStyleFormValues } from "#/lib/admin-forms.ts";
+import { createAdminStyle } from "#/lib/db/admin-styles.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/styles";
+let values = EMPTY_STYLE_FORM;
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  values = readStyleFormValues(await Astro.request.formData());
+  const parsed = parseStyleForm(values);
+  const result = parsed.ok ? await createAdminStyle(db(), parsed.input) : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+---
+
+<AdminLayout title="スタイルを新規作成" trail={[{ label: "スタイル管理", href: LIST }, { label: "新規作成" }]}>
+  <h1 class="text-3xl font-bold mb-8">スタイルを新規作成</h1>
+  <StyleForm action={`${LIST}/new`} values={values} error={error} submitLabel="作成" />
+</AdminLayout>

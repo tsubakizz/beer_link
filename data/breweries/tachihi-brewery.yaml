@@ -1,0 +1,90 @@
+name: 立飛麦酒醸造所
+name_en: TACHIHI BREWERY
+prefecture: 東京都
+founded_year: 2021
+website: https://www.tachihibrewery.com/
+instagram: https://www.instagram.com/tachihi_beer/
+official_shop: https://www.tachihibrewery.com/view/category/all_items
+verified: 2026-12-30
+sources:
+  - url: https://www.tachihibrewery.com/view/page/about
+    fetched: 2026-12-29
+    note: 所在地
+  - url: https://www.tachihi.co.jp/2021/11/19/brewery/
+    fetched: 2026-12-29
+    note: 醸造所の設立（2021 年 8 月）、製造免許の取得（同 10 月）。親会社の発表
+  - url: https://www.tachihibrewery.com/
+    fetched: 2026-12-29
+    note: 英語名、公式の SNS、オンラインストア
+  # 登録済みの住所と同じ所。「立飛麦酒醸造所」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r03/01/r03.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和3年分）
+beers:
+  - key: pale-ale
+    name: 立飛ペールエール
+    name_en: Tachihi PALE ALE
+    style: ヘイジーペールエール
+    abv: 5.5
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000039
+    short_description: ヘイジーのペールエール。Mosaic、Galaxy などのホップと、小麦の麦芽を使っている。
+    description: |
+      アメリカンペールエールを土台にした、ヘイジーのペールエール。ブルワリーは、フラッグシップの 1 つに位置づけている。
+
+      ドライホップには、モザイクとシムコーをたっぷり使う。そこへ、ドイツとオーストラリアのホップを足している。口当たりを優しくしているのは、小麦麦芽だという。公式は、香りの例に、トロピカルフルーツと爽やかな柑橘を挙げている。2022 年から 2025 年にかけて、審査会で 3 回入賞した。
+    supplement: |
+      ホップ：HHE、Mosaic、Galaxy、Cryomosaic、Cryosimcoe
+      麦芽：Pilsen、Pale、Munich1、Wheat、Sour
+      造り方：モザイクとシムコーをドライホップ
+      受賞歴：Japan Great Beer Awards 2025 アメリカンスタイル・ペールエール部門 銅賞、Japan Great Beer Awards 2024 アメリカンスタイル・ペールエール部門 銀賞、World Beer Awards 2022 アメリカンスタイル・ペールエール部門 銀賞
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000039
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、麦芽、造り方、香りと口当たりの説明、受賞歴
+      - &regular
+        url: https://www.tachihibrewery.com/view/category/regular
+        fetched: 2026-12-29
+        note: レギュラーの区分
+  - key: pilsner
+    name: 立飛ピルスナー
+    name_en: Tachihi PILSNER
+    style: ジャーマン・ピルスナー
+    abv: 5.0
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000041
+    short_description: Saaz などのホップを使ったジャーマンピルスナー。
+    description: |
+      「ジャパンピルスナー」を造ることを目標にしたビール。スタイルはジャーマンピルスナーで、モルトとホップはドイツ産のものを使う。
+
+      公式の説明では、花のような香りがあり、麦芽のコクも残っている。2023 年に、イギリスの審査会 World Beer Awards で金賞を受けた。その後も、International Beer Cup 2024 の金賞など、入賞を重ねている。
+    supplement: |
+      ホップ：HHE、Saaz
+      麦芽：Pilsen、Vienna、Wheat、Sour
+      受賞歴：World Beer Awards 2023 World’s Best Czechs Style Pilsner、World Beer Awards 2023 ラガー部門 カントリー・ウィナー（Japan Gold）、International Beer Cup 2024 ジャーマンスタイル・ピルスナー部門 金賞、Japan Brewers Cup 2025 淡色ラガー部門 第2位、Japan Great Beer Awards 2024 ジャーマンスタイル・ピルスナー部門 銀賞
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000041
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、麦芽、造る目標、香りと味の説明、受賞歴
+      - *regular
+  - key: weizen
+    name: 立飛ヴァイツェン
+    name_en: Tachihi WEIZEN
+    style: ヴァイツェン
+    abv: 5.0
+    availability: 定番
+    official_url: https://www.tachihibrewery.com/view/item/000000000040
+    short_description: Pilsen、小麦、Vienna の 3 種の麦芽を使ったヴァイツェン。
+    description: |
+      立飛麦酒醸造所が、最初に手がけたスタイルのビール。ドイツの伝統的な製法にならい、発酵の管理に重点を置いて造る。
+
+      香りについて、公式はバナナのほかに、洋ナシとバニラを挙げている。苦みは少ない。麦芽は、Pilsen、小麦、Vienna の 3 種を使う。2026 年に、Japan Great Beer Awards で銅賞を受けた。
+    supplement: |
+      ホップ：HHE
+      麦芽：Pilsen、Wheat、Vienna
+      受賞歴：Japan Great Beer Awards 2026 南ドイツスタイル・へーフェヴァイツェン部門 銅賞
+    sources:
+      - url: https://www.tachihibrewery.com/view/item/000000000040
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、麦芽、造り方、香りと味の説明、最初に手がけたこと、受賞歴
+      - *regular

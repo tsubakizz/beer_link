@@ -1,0 +1,160 @@
+name: 秋田あくらビール
+prefecture: 秋田県
+founded_year: 1997
+website: https://www.aqula.co.jp/
+x: https://x.com/AKITA_AQULA
+instagram: https://www.instagram.com/aqula_brewery_akita/
+facebook: https://www.facebook.com/Aqula.Brauhaus.AKITA
+official_shop: https://aqula.theshop.jp/
+verified: 2026-12-30
+sources:
+  - url: https://www.aqula.co.jp/about
+    fetched: 2026-12-29
+    note: 所在地、醸造を始めた年（沿革の 1997 年 11 月 1 日）
+  - url: https://www.aqula.co.jp/
+    fetched: 2026-12-30
+    note: 醸造所の所在地、公式の SNS、公式の通販
+  # 登録済みの住所と同じ所。「あくらビール」の行
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r04/01/r04.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和4年分）
+beers:
+  - key: akita-bijin-beer
+    name: 秋田美人のビール
+    style: ヘレス
+    abv: 5.0
+    ibu: 18
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akita-bijin-beer
+    short_description: ホップのポリフェノールが残るように造る、ミュンヒナーヘレス。
+    description: |
+      ドイツの麦芽 2 種類と、秋田県横手産のホップ「IBUKI」で造るヘレス。
+
+      造り方を変えて、ホップのポリフェノールがビールに残るようにしている。ふつうの造り方だと、ほとんど消えてしまう成分だという。この方法は、特許（第 5423979 号）になっている。
+
+      公式は、すっきりした味で、最初の 1 杯に向くと説明している。
+    supplement: |
+      ホップ：秋田県横手産IBUKI（ビター）
+      麦芽：ピルスナー麦芽（ドイツ）、ミュンヘン麦芽（ドイツ）
+      造り方：ホップ由来のポリフェノールを残す醸造方法（特許第5423979号）
+      受賞歴：インターナショナルビアカップ 2015 インターナショナルラガー部門 銅賞、インターナショナルビアカップ 2007 ミュンヒナーヘレス部門 銀賞
+    sources:
+      - url: https://www.aqula.co.jp/product/akita-bijin-beer
+        fetched: 2026-12-30
+        note: 名前、スタイル（ミュンヒナーヘレス）、度数、IBU、麦芽、ホップ、造り方、味の説明、受賞歴
+      - &products {url: "https://www.aqula.co.jp/product", fetched: 2026-12-29, note: "名前、スタイル"}
+      - &regular {url: "https://aqula.theshop.jp/items/81611115", fetched: 2026-12-29, note: "定番 5 種のセット。名前、度数、定番の区分"}
+  - key: namahage-ipa
+    name: なまはげIPA
+    style: IPA
+    abv: 6.0
+    ibu: 55
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/namahage-ipa
+    short_description: 秋田県横手産のホップ「IBUKI」と、海外の 4 品種を使うIPA。
+    description: |
+      5 種類のホップを使う、アメリカンスタイルのIPA。苦味付けは、秋田県横手産の「IBUKI」とオーストラリア産の「ギャラクシー」。香り付けには、ニュージーランド産の「ネルソンソーヴィン」を軸に、アメリカ産の「モザイク」と「シトラ」を合わせる。
+
+      公式が特徴に挙げるのは、強い苦味とフルーティさ。秋田あくらビールの中で、いちばん人気があるという。2022 年には、ワールド・ビアカップで金賞を受けた。
+    supplement: |
+      ホップ：秋田県横手産IBUKI、豪州産ギャラクシー（以上ビター）、ニュージーランド産ネルソンソーヴィン、アメリカ産モザイク・シトラ（以上アロマ）
+      麦芽：ピルスナー麦芽（外国製造）、エール麦芽（外国製造）
+      受賞歴：ワールド・ビアカップ 2022 金賞、フランクフルト・インターナショナル・トロフィ 2020 金賞、アジアビアカップ 2012 アメリカンインディアペールエール部門 金賞、東京都知事賞 2012（ビアフェス東京 人気投票1位）
+    sources:
+      - url: https://www.aqula.co.jp/product/namahage-ipa
+        fetched: 2026-12-30
+        note: 名前、スタイル（アメリカンIPA）、度数、IBU、麦芽、ホップ、香りと味の説明、受賞歴
+      - *products
+      - *regular
+  - key: akitakomachi-ipl
+    name: あきたこまちIPL
+    style: インディア・ペールラガー
+    abv: 5.5
+    ibu: 48
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akitakomachi-ipl
+    short_description: 秋田市の米「あきたこまち」を使う、インディアペールラガー。
+    description: |
+      秋田市の米「あきたこまち」を副原料にした、インディアペールラガー（IPL）。ホップは、秋田県横手産の「IBUKI」で苦味を付け、アメリカ産の「サブロ」と「シトラ」で香りを付ける。
+
+      公式が特徴に挙げるのは、ホップの強い苦味と香り。その香りは果実のようで、飲み口はすっきりしているという。2020 年から 2021 年にかけて、3 つの審査会で賞を受けた。
+    supplement: |
+      原材料：副原料に、あきたこまち（秋田市）
+      ホップ：秋田県横手産IBUKI（ビター）、アメリカ産サブロ・シトラ（アロマ）
+      麦芽：大麦麦芽（外国製造）、ペール麦芽（外国製造）
+      受賞歴：ワールドビアアワード（英国） 2021 ホッピーラガー部門 金賞、グレートビアアワーズ 2021 銀賞、インターナショナルビアカップ 2020 IPL部門 銀賞
+    sources:
+      - url: https://www.aqula.co.jp/product/akitakomachi-ipl
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、麦芽、副原料、ホップ、香りと味の説明、受賞歴
+      - *products
+      - *regular
+  - key: kodaimai-amber
+    name: 古代米アンバー
+    custom_style: "スペシャリティビール(ライスビール)"
+    abv: 4.5
+    ibu: 32
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/kodaimai-amber
+    short_description: 古代米の黒米を使うライスビール。カラメル麦芽は使っていない。
+    description: |
+      古代米の黒米を副原料に使うライスビール。麦芽は、アメリカのエール麦芽と、ドイツのミュンヘン麦芽。ホップは、秋田県横手産の「IBUKI」のほかに、アメリカ産の「サブロ」と「モザイク」が入る。
+
+      琥珀色のビールだが、カラメル麦芽は入れていない。公式は、味がすっきりしているのはこのためだと説明している。2015 年に、イギリスのワールドビアアワードのライスビア部門で金賞を受けた。
+    supplement: |
+      原材料：副原料に、古代米（黒米）
+      ホップ：秋田県横手産IBUKI（ビター）、アメリカ産サブロ・モザイク（アロマ）
+      麦芽：エール麦芽（アメリカ）、ミュンヘン麦芽（ドイツ）
+      受賞歴：ワールドビアアワード（イギリス） 2015 ライスビア部門 金賞、インターナショナルビアカップ 2015 エクスペリメンタルビール部門 銀賞、インターナショナルビアカップ 2014 エクスペリメンタルビール部門 銀賞
+    sources:
+      - url: https://www.aqula.co.jp/product/kodaimai-amber
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、麦芽、副原料、ホップ、色と味の説明、受賞歴
+      - *regular
+  - key: akita-ginjo-beer
+    name: あきた吟醸ビール
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 13
+    availability: 定番
+    official_url: https://www.aqula.co.jp/product/akita-ginjo-beer
+    short_description: 日本酒の吟醸酵母とビール酵母を掛け合わせた「秋田吟醸酵母」で造る。
+    description: |
+      日本酒の吟醸酵母と、ドイツのビール酵母を掛け合わせた「秋田吟醸酵母」で発酵させる。秋田あくらビールが、秋田県立大学と共同で開発した酵母で、特許（第 5724131 号）になっている。
+
+      麦芽の配合はヴァイツェンが土台で、ドイツの小麦麦芽とアメリカのペール麦芽を使う。公式の説明によると、飲みごたえがあり、見た目は少しにごる。香りは甘く、果実のようだという。インターナショナルビアカップでは、2017 年から 3 年続けて金賞を受けた。
+    supplement: |
+      ホップ：秋田県横手産IBUKI（ビター）、ドイツ産サフィア（アロマ）
+      麦芽：小麦麦芽（ドイツ）、ペール麦芽（アメリカ）
+      酵母：秋田吟醸酵母（日本酒の吟醸酵母とドイツ由来のビール酵母の交配。特許第5724131）
+      受賞歴：インターナショナルビアカップ 2019 エクスペリメンタルビール部門 金賞・カテゴリーチャンピオン、インターナショナルビアカップ 2018 エクスペリメンタルビール部門 金賞、インターナショナルビアカップ 2017 エクスペリメンタルビール部門 金賞、アジアビアカップ 2016 エクスペリメンタルビール部門 銅賞、インターナショナルビアカップ 2015 エクスペリメンタルビール部門 銅賞
+    sources:
+      - url: https://www.aqula.co.jp/product/akita-ginjo-beer
+        fetched: 2026-12-30
+        note: 名前、度数、IBU、麦芽、ホップ、酵母、香りと味の説明、受賞歴
+      - url: https://aqula.theshop.jp/items/81611115
+        fetched: 2026-12-29
+        note: 定番 5 種のセット。名前、スタイル、度数、定番の区分
+  - key: sakihokore-brut-ipa
+    name: サキホコレ Brut IPA
+    style: ブリュットIPA
+    abv: 6.0
+    official_url: https://www.aqula.co.jp/product/%e3%81%95%e3%81%8d%e3%81%bb%e3%81%93%e3%82%8c
+    short_description: 秋田の米「サキホコレ」を約 15% 使う、ブリュットIPA。
+    description: |
+      秋田の米の新しい品種「サキホコレ」を、約 15% 使うブリュットIPA。酵母には「秋田美桜酵母」を選んでいる。
+
+      酵素を使い、発酵をできるだけ進めて造る。公式は、甘さを抑えたドライな味の中に、ホップの果実のような香りと、米のほのかな甘味があると説明している。食事と一緒に飲むのにも向くという。
+    supplement: |
+      原材料：秋田米サキホコレ（約15％）
+      酵母：秋田美桜酵母
+      造り方：酵素を使用し、発酵をできるだけ進める
+      受賞歴：インターナショナルビアカップ 2025 フリースタイルライトエール部門 銅賞
+    sources:
+      - url: https://www.aqula.co.jp/product/%e3%81%95%e3%81%8d%e3%81%bb%e3%81%93%e3%82%8c
+        fetched: 2026-12-30
+        note: 名前、スタイル、米の割合、酵母、味の説明
+      - *products
+      - url: https://aqula.theshop.jp/items/56405522
+        fetched: 2026-12-30
+        note: スタイル、度数、造り方、香りと味の説明、受賞歴

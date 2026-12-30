@@ -1,0 +1,42 @@
+name: 滝川クラフトビール工房
+prefecture: 北海道
+address: 北海道滝川市西滝川76番地1 食と健康の養生館内
+website: https://takikawa.ji-beer.com/
+official_shop: https://www.ji-beer.com/takikawa/shopping.php
+short_description: 北海道滝川市の施設「ふれ愛の里」の中にある、大雪地ビール株式会社の醸造所。空知の名を付けた 3 種と、りんごのフルーツビールを造る。
+verified: 2026-12-30
+sources:
+  - url: https://takikawa.ji-beer.com/
+    fetched: 2026-12-30
+    note: 醸造所の場所、運営の会社、造っているビール
+  - url: https://www.ji-beer.com/takikawa/shopping.php
+    fetched: 2026-12-30
+    note: 所在地、通販
+beers:
+  - key: sorachi-pilsner
+    name: 空知ピルスナー
+    style: ピルスナー
+    abv: 5.0
+    ibu: 15
+    short_description: ホップにソラチエースを使ったピルスナー。麦芽は大麦だけ。
+    sources: [&shop {url: "https://www.ji-beer.com/takikawa/shopping.php", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU"}, &top {url: "https://takikawa.ji-beer.com/", fetched: 2026-12-30, note: "原料"}]
+  - key: sorachi-ale
+    name: 空知エール
+    style: ペールエール
+    abv: 5.0
+    ibu: 25
+    short_description: アメリカのホップを使ったペールエール。
+    sources: [*shop, *top]
+  - key: sorachi-weizen
+    name: 空知ヴァイツェン
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 10
+    sources: [*shop]
+  - key: ringo-and-dry
+    name: りんご＆ドライ
+    style: フルーツビール
+    abv: 5.0
+    ibu: 5
+    short_description: 滝川産のりんご（ふじと旭）の果汁を使った発泡酒。原料の 77% が果汁。
+    sources: [*shop, *top]

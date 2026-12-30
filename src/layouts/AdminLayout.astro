@@ -1,0 +1,99 @@
+---
+// 管理画面の枠：メニューと、パンくず。組み方は旧版（src/app/admin/layout.tsx）と同じ（色は、テーマの色）。
+// ここに来られるのは、Access を通った人だけ（src/middleware.ts）。手元では、確かめずに通す。
+// 検索に出さない・どこにも残さない、のヘッダーも、middleware が付ける。
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { ADMIN_NAV } from "#/lib/admin.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+type Props = {
+  /** ページの名前。title 要素は「<名前> | 管理画面 | Beer Link」 */
+  title: string;
+  /** パンくず。「管理画面」の後ろに続ける。最後の項目（いまのページ）は href を書かない */
+  trail?: Array<{ label: string; href?: string }>;
+};
+
+const { title, trail = [] } = Astro.props;
+const user = Astro.locals.adminUser;
+const { pathname } = Astro.url;
+const current = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
+---
+
+<BaseLayout title={pageTitle(title, "管理画面")} noindex analytics={false}>
+  <div class="min-h-screen bg-base-200">
+    <div class="bg-base-100 border-b border-base-300 relative">
+      <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-14">
+          <div class="flex items-center gap-6">
+            <a href="/admin" class="font-bold text-lg shrink-0">管理画面</a>
+            <nav class="hidden md:flex items-center gap-4" aria-label="管理画面のメニュー">
+              {
+                ADMIN_NAV.map((item) => (
+                  <a
+                    href={item.href}
+                    class:list={["link link-hover text-sm", current(item.href) && "font-bold"]}
+                    aria-current={current(item.href) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                ))
+              }
+            </nav>
+          </div>
+          <div class="hidden md:block">
+            <a href="/" class="btn btn-ghost btn-sm">サイトへ戻る</a>
+          </div>
+
+          {/* スマホ幅のメニュー。details なので、JavaScript がなくても開く */}
+          <details class="md:hidden">
+            <summary class="btn btn-ghost btn-sm list-none" aria-label="管理画面のメニュー">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+            </summary>
+            <nav class="absolute top-14 left-0 right-0 bg-base-100 border-b border-base-300 shadow-lg z-40" aria-label="管理画面のメニュー">
+              <div class="container mx-auto px-4 py-2 flex flex-col gap-1">
+                {
+                  ADMIN_NAV.map((item) => (
+                    <a
+                      href={item.href}
+                      class:list={["py-2 px-3 rounded hover:bg-base-200 text-sm", current(item.href) && "font-bold"]}
+                      aria-current={current(item.href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  ))
+                }
+                <hr class="my-2 border-base-200" />
+                <a href="/" class="py-2 px-3 rounded hover:bg-base-200 text-sm">サイトへ戻る</a>
+              </div>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+      {
+        trail.length > 0 && (
+          <nav class="breadcrumbs text-sm mb-6" aria-label="パンくず">
+            <ul>
+              <li>
+                <a href="/admin">管理画面</a>
+              </li>
+              {trail.map((item) => (
+                <li>{item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}</li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <slot />
+
+      <p class="mt-12 text-xs text-base-content/50">
+        入っている人：<span data-testid="admin-user">{user?.email}</span>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

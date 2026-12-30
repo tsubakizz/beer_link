@@ -1,0 +1,86 @@
+---
+// 管理画面：ブルワリーの一覧。状態と名前で絞り込める。行のボタンで、確認済みにする・消す。
+// 旧版との違いは、ビールの一覧（admin/beers/index.astro）と同じ。
+import { env } from "cloudflare:workers";
+import ListHeader from "#/components/admin/ListHeader.astro";
+import RowActions from "#/components/admin/RowActions.astro";
+import StatusBadge from "#/components/admin/StatusBadge.astro";
+import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
+import Pagination from "#/components/Pagination.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { adminListParams, readAdminListQuery } from "#/lib/admin.ts";
+import { runRowAction } from "#/lib/admin-actions.ts";
+import { formatDate } from "#/lib/beer-format.ts";
+import { countAdminBreweries, deleteAdminBrewery, listAdminBreweries, setBreweryStatus } from "#/lib/db/admin-breweries.ts";
+import { lastPage, pageUrl } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+
+const BASE = "/admin/breweries";
+const database = db();
+const query = readAdminListQuery(Astro.url.searchParams);
+const params = adminListParams(query);
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  error = await runRowAction(
+    await Astro.request.formData(),
+    { approve: (id) => setBreweryStatus(database, id, "approved"), remove: (id) => deleteAdminBrewery(database, id) },
+    env.MEDIA,
+  );
+  if (error === null) {
+    return Astro.redirect(pageUrl(BASE, params, query.page), 303);
+  }
+  Astro.response.status = 400;
+}
+
+const [counts, { breweries, totalCount }] = await Promise.all([countAdminBreweries(database), listAdminBreweries(database, query)]);
+// 最後のページの最後の 1 件を消したあとなど、ページが行きすぎたら、最後のページへ
+if (breweries.length === 0 && query.page > 1 && error === null) {
+  return Astro.redirect(pageUrl(BASE, params, lastPage(totalCount)), 302);
+}
+---
+
+<AdminLayout title="ブルワリー管理">
+  <ListHeader title="ブルワリー管理" basePath={BASE} counts={counts} query={query} searchPlaceholder="ブルワリー名で検索" error={error} />
+
+  {
+    breweries.length > 0 ? (
+      <div class="overflow-x-auto">
+        <table class="table bg-base-100">
+          <thead>
+            <tr>
+              <th>ステータス</th>
+              <th>ブルワリー名</th>
+              <th>都道府県</th>
+              <th>登録日</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {breweries.map((brewery) => (
+              <tr>
+                <td>
+                  <StatusBadge status={brewery.status} />
+                </td>
+                {/* スマホの幅では、表を横に送る。名前の列が細く折れないように、幅を取っておく */}
+                <td class="font-medium min-w-40">{brewery.name}</td>
+                <td class="whitespace-nowrap">{brewery.prefectureName ?? "-"}</td>
+                <td class="text-sm text-base-content/70 whitespace-nowrap">{formatDate(brewery.createdAt)}</td>
+                <td>
+                  <RowActions id={brewery.id} status={brewery.status} editHref={`${BASE}/${brewery.id}/edit`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="text-center py-12 bg-base-100 rounded-lg">
+        <p class="text-base-content/70">該当するブルワリーがありません</p>
+      </div>
+    )
+  }
+
+  <Pagination currentPage={query.page} totalCount={totalCount} basePath={BASE} params={params} />
+  <ConfirmSubmit />
+</AdminLayout>

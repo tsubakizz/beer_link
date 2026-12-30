@@ -1,0 +1,52 @@
+name: さがみビール
+prefecture: 神奈川県
+founded_year: 1818
+website: https://koganeishuzou.com/sagamibeer/
+x: https://twitter.com/koganeishuzo
+instagram: https://www.instagram.com/koganeishuzo/
+official_shop: https://www.koganeishuzou.com/esp/shop
+short_description: 神奈川県厚木市の酒蔵、黄金井酒造のビール。1998 年に、ビールを造るための蔵を新しく建てた。
+description: |
+  黄金井酒造は、1818 年創業の酒蔵。清酒のほかに、焼酎やみりんなども造っている。
+
+  ビールは、ろ過も加熱もしない。仕込みには伏流水を使う。厚木の果物などを使った「フレーバービア」もあり、こちらは酒税法では発泡酒になる。
+verified: 2026-12-30
+sources:
+  - url: https://koganeishuzou.com/company.html
+    fetched: 2026-12-30
+    note: 会社の所在地（神奈川県厚木市）、創業の年、造っている酒
+  - url: https://koganeishuzou.com/history.html
+    fetched: 2026-12-30
+    note: ビールの蔵を建てた年
+  - url: https://koganeishuzou.com/sagamibeer/
+    fetched: 2026-12-30
+    note: 造り方、フレーバービア、公式の SNS、オンラインショップ
+beers:
+  - key: kolsch
+    name: ケルシュ
+    style: ケルシュ
+    sources: [&lineup {url: "https://koganeishuzou.com/sagamibeer/beerlineup.html", fetched: 2026-12-30, note: "名前、スタイル、原料"}]
+  - key: alt
+    name: アルト
+    style: アルトビア
+    short_description: カラメル麦芽を使った、赤褐色のアルト。
+    sources: [*lineup]
+  - key: pale-ale
+    name: ペールエール
+    style: ペールエール
+    short_description: ホップにカスケードを多く使うペールエール。
+    sources: [*lineup]
+  - key: stout
+    name: スタウト
+    style: スタウト
+    sources: [*lineup]
+  - key: weizen
+    name: ヴァイツェン
+    style: ヴァイツェン
+    short_description: 小麦麦芽と、地元の厚木で採れた小麦を使ったヴァイツェン。
+    sources: [*lineup]
+  - key: white
+    name: ホワイト
+    style: 白ビール
+    short_description: ベルジャンホワイトをもとに、地元のかぼすの皮と山椒を加えたビール。
+    sources: [*lineup]

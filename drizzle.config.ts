@@ -1,16 +1,11 @@
-import { config } from "dotenv";
-import type { Config } from "drizzle-kit";
+// drizzle-kit の設定。スキーマ（src/lib/db/schema/）から、マイグレーション（migrations/）を作るのにだけ使う（dip db generate）。
+// 当てるのは cf（dip db migrate）。drizzle-kit は Cloudflare にはつながない。
 
-// 環境変数 ENV_FILE で .env ファイルを切り替え可能
-// 例: ENV_FILE=.env.production.local npx drizzle-kit push
-const envFile = process.env.ENV_FILE || ".env.local";
-config({ path: envFile, override: true });
+import { defineConfig } from "drizzle-kit";
 
-export default {
-  schema: "./src/lib/db/schema",
-  out: "./drizzle/migrations",
-  dialect: "postgresql",
-  dbCredentials: {
-    url: process.env.DATABASE_URL!,
-  },
-} satisfies Config;
+export default defineConfig({
+  dialect: "sqlite",
+  schema: "./src/lib/db/schema/index.ts",
+  // DRIZZLE_OUT は、スキーマとマイグレーションのずれを見つけるテスト（tests/unit/migrations.test.ts）が、写しに向けて作らせるときに使う
+  out: process.env.DRIZZLE_OUT ?? "./migrations",
+});

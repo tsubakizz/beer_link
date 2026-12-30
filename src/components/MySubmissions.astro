@@ -1,0 +1,71 @@
+---
+// マイページの「申請したもの」：自分が申請したビール・ブルワリー・スタイルと、その状態。
+// 申請は、管理画面で確認してから公開のページに出る。旧版は、申請したらすぐ出たので、この一覧がなかった。
+import { formatDate } from "#/lib/beer-format.ts";
+import type { ReviewStatus } from "#/lib/db/schema/columns.ts";
+import { MY_SUBMISSIONS_MAX, type MySubmission, type SubmissionKind } from "#/lib/db/submissions.ts";
+
+type Props = {
+  submissions: Array<MySubmission>;
+  /** もっと古いものがある */
+  truncated: boolean;
+};
+
+const { submissions, truncated } = Astro.props;
+
+const KIND_LABELS: Record<SubmissionKind, string> = { beer: "ビール", brewery: "ブルワリー", style: "スタイル" };
+/** 会員に見せる状態の名前（管理画面では、未確認・確認済み・却下） */
+const STATUS_LABELS: Record<ReviewStatus, string> = { pending: "確認待ち", approved: "公開中", rejected: "見送り" };
+const STATUS_BADGES: Record<ReviewStatus, string> = { pending: "badge-warning", approved: "badge-success", rejected: "badge-ghost" };
+---
+
+<div class="card bg-base-100 border border-base-300">
+  <div class="card-body">
+    <h2 class="card-title">申請したもの</h2>
+    <p class="text-sm text-base-content/70 mb-4">申請したものは、内容を確認したあと、公開のページに掲載されます。</p>
+
+    {
+      submissions.length > 0 ? (
+        <>
+          <ul class="divide-y divide-base-300">
+            {submissions.map((item) => (
+              <li class="py-3 flex items-start justify-between gap-3" data-testid="my-submission">
+                <div class="min-w-0">
+                  <p class="font-medium break-words">
+                    {item.href ? (
+                      <a href={item.href} class="link link-hover">
+                        {item.name}
+                      </a>
+                    ) : (
+                      item.name
+                    )}
+                  </p>
+                  <p class="text-sm text-base-content/70">
+                    {KIND_LABELS[item.kind]}
+                    {item.breweryName && <span>（{item.breweryName}）</span>}・<time datetime={item.createdAt.toISOString()}>{formatDate(item.createdAt)}</time>
+                  </p>
+                </div>
+                <span class:list={["badge badge-sm whitespace-nowrap shrink-0 mt-1", STATUS_BADGES[item.status]]}>{STATUS_LABELS[item.status]}</span>
+              </li>
+            ))}
+          </ul>
+          {truncated && <p class="text-xs text-base-content/70 mt-2">新しいものから {MY_SUBMISSIONS_MAX} 件を出しています。</p>}
+        </>
+      ) : (
+        <div class="text-center py-8">
+          <div class="text-4xl mb-2">🍻</div>
+          <p class="text-base-content/70">まだ申請はありません</p>
+          <p class="text-sm text-base-content/70 mt-1">一覧にないビールやブルワリーを見つけたら、追加できます。</p>
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <a href="/submit/beer" class="btn btn-primary btn-sm">
+              ビールを追加
+            </a>
+            <a href="/submit/brewery" class="btn btn-outline btn-sm">
+              ブルワリーを追加
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</div>

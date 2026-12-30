@@ -1,0 +1,62 @@
+name: KIX BEER
+name_kana: きっくすびーる
+prefecture: 大阪府
+address: 大阪府泉佐野市大西2丁目2599番地の4
+founded_year: 2020
+website: https://www.kixbeer.com/
+short_description: 大阪府泉佐野市の醸造所。2020 年 6 月に最初の仕込みをした。はっさくや桃を使ったエールも造っている。
+verified: 2026-12-30
+sources:
+  - url: https://www.kixbeer.com/brewery
+    fetched: 2026-12-30
+    note: 所在地、初めて醸造した日、読み、通販へのリンク
+  - url: https://www.kixbeer.com/beer
+    fetched: 2026-12-30
+    note: 造っているビール
+  - url: https://www.kixbeer.com/news
+    fetched: 2026-12-30
+    note: 通販の店の名前（Yahoo!ショッピング KIX BEER店）
+beers:
+  - key: pale-ale
+    name: ペールエール
+    style: ペールエール
+    sources: [&beer {url: "https://www.kixbeer.com/beer", fetched: 2026-12-30, note: "ビールの一覧"}, &news {url: "https://www.kixbeer.com/news", fetched: 2026-12-30, note: "名前の表記"}]
+  - key: amber-ale
+    name: アンバーエール
+    style: アンバーエール
+    sources: [*beer, *news]
+  - key: weizen
+    name: ヴァイツェン
+    style: ヴァイツェン
+    sources: [*beer]
+  - key: weizenbock
+    name: ヴァイツェンボック
+    style: ヴァイツェンボック
+    short_description: 同じ醸造所のヴァイツェンに比べて、麦芽を 1.5 倍使い、度数を高くしたビール。
+    sources: [*beer, *news]
+  - key: hassaku-ale
+    name: はっさくのエール
+    style: フルーツビール
+    sources: [*beer]
+  - key: momo-ale
+    name: 桃のエール
+    name_kana: もものえーる
+    name_en: PEACH ALE
+    style: フルーツビール
+    short_description: 桃が原料の 1 割を占めるエール。
+    sources: [*beer, *news]
+  - key: dunkel
+    name: デュンケル
+    style: デュンケル
+    short_description: ローストモルトとカラメルモルトを合わせた、色の濃いビール。
+    supplement: |
+      麦芽：ローストモルト、カラメルモルト
+      受賞歴：インターナショナルビアカップ2020 銅賞、ジャパン・グレートビア・アワーズ2021 銅賞
+    sources: [{url: "https://www.kixbeer.com/beer", fetched: 2026-12-30, note: "名前、麦芽、受賞歴"}]
+  - key: wheat-lager
+    name: ウィートラガー
+    custom_style: ウィートラガー
+    short_description: 小麦モルトを 50% 以上使ったラガー。
+    supplement: |
+      麦芽：小麦モルト（50%以上）
+    sources: [{url: "https://www.kixbeer.com/beer", fetched: 2026-12-30, note: "名前、スタイル、麦芽"}]

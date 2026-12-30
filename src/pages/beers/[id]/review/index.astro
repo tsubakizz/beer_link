@@ -1,0 +1,65 @@
+---
+// レビューを書く。ログインが要る。
+import { env } from "cloudflare:workers";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import ReviewForm from "#/components/ReviewForm.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { getBeerDetail } from "#/lib/db/beers.ts";
+import { createReview } from "#/lib/db/reviews.ts";
+import { memberOrRedirect } from "#/lib/member-page.ts";
+import { positiveId } from "#/lib/query.ts";
+import { parseReviewForm, type ReviewInput } from "#/lib/review-form.ts";
+import { db } from "#/lib/runtime.ts";
+import { pageTitle } from "#/lib/site.ts";
+import { readImage, storeImage } from "#/lib/uploads.ts";
+
+const beerId = positiveId(Astro.params.id);
+const database = db();
+const detail = beerId === null ? null : await getBeerDetail(database, beerId);
+if (!detail) {
+  return Astro.rewrite("/404");
+}
+const user = memberOrRedirect(Astro);
+if (user instanceof Response) {
+  return user;
+}
+
+const { beer, brewery } = detail;
+const beerPath = `/beers/${beer.id}`;
+let error: string | null = null;
+let values: Partial<ReviewInput> | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const parsed = parseReviewForm(form);
+  const image = await readImage(form.get("image"));
+  if (!parsed.ok) {
+    error = parsed.error;
+  } else if (!image.ok) {
+    error = image.error;
+    values = parsed.input;
+  } else {
+    const imageKey = image.image ? await storeImage(env.MEDIA, "reviews", user.id, image.image) : null;
+    await createReview(database, user.id, beer.id, parsed.input, imageKey);
+    return Astro.redirect(beerPath, 303);
+  }
+  Astro.response.status = 400;
+}
+---
+
+<BaseLayout title={pageTitle("レビューを書く", beer.name)} description={`${beer.name}のレビューを投稿`} noindex>
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+      <Breadcrumb items={[{ label: "ビール", href: "/beers" }, { label: beer.name, href: beerPath }, { label: "レビューを書く" }]} />
+
+      <h1 class="text-3xl font-bold mb-2">レビューを書く</h1>
+      <p class="text-base-content/70 mb-8">{beer.name}（{brewery.name}）</p>
+
+      <div class="card bg-base-100 border border-base-300">
+        <div class="card-body">
+          <ReviewForm action={`${beerPath}/review`} values={values} error={error} submitLabel="レビューを投稿" cancelHref={beerPath} />
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,49 @@
+name: 御殿場高原ビール
+name_en: Gotemba Kogen Beer
+prefecture: 静岡県
+website: https://www.gkb.co.jp/
+official_shop: http://www.gotemba-craftbeer.jp/
+short_description: 静岡県御殿場市のブルワリー。直営の店で、定番 5 種類と季節限定 1 種類を出している。
+description: |
+  レストラン「グランテーブル」では、ステージの奥に、仕込みに使う銅の釜が 2 つ見える。
+
+  1 年に造る量は 400 キロリットル。水は富士山の伏流水で、仕込みからろ過までに 30 日ほどかける。
+verified: 2026-12-30
+sources:
+  - url: https://www.gkb.co.jp/
+    fetched: 2026-12-30
+    note: 英語名、ビールの種類の数、釜、醸造量、水、日数、オンラインショップ
+  - url: http://www.gotemba-craftbeer.jp/view/page/gotembabeer
+    fetched: 2026-12-30
+    note: 通販を営む会社の所在地（静岡県御殿場市）
+beers:
+  - key: pils
+    name: ピルス
+    style: ピルスナー
+    availability: 定番
+    sources:
+      - &top {url: "https://www.gkb.co.jp/", fetched: 2026-12-30, note: "名前、定番の区分（御殿場コシヒカリラガー）"}
+      - &set {url: "http://www.gotemba-craftbeer.jp/view/item/000000000274", fetched: 2026-12-30, note: "名前、定番の区分（ピルス）、原料と造り方"}
+  - key: schwarz
+    name: シュバルツ
+    style: シュバルツビア
+    short_description: 焙煎した麦芽を 3 種類使う黒ビール。
+    sources: [*top, *set]
+  - key: weizen
+    name: ヴァイツェン
+    style: ヴァイツェン
+    short_description: 小麦麦芽を使い、ろ過をしないヴァイツェン。
+    sources: [*top, *set]
+  - key: koshihikari-lager
+    name: 御殿場コシヒカリラガー
+    style: ラガー
+    availability: 定番
+    short_description: 御殿場で採れたコシヒカリを原料に使うラガー。
+    sources: [*top, *set]
+  - key: weizenbock
+    name: ヴァイツェンボック
+    style: ヴァイツェンボック
+    sources:
+      - url: http://www.gotemba-craftbeer.jp/
+        fetched: 2026-12-30
+        note: 名前

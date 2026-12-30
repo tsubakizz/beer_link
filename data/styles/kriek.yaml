@@ -1,0 +1,46 @@
+name: クリーク
+summary: クリークとは、自然発酵のビール「ランビック」に、サワーチェリーを漬け込んで造る、ベルギーのフルーツランビックです。甘みのない酸っぱいものから、甘みを付けた飲みやすいものまであります。
+appearance: チェリーの色が、ビールに移ります。醸造所の説明では、Cantillon の Kriek は深紅、Oude Kriek Boon は濃い赤で、泡はピンク色です。BJCP によると、フルーツランビックの果実の色は、時間とともに薄れていきます。
+aroma: BJCP は、フルーツランビックの香りの主役を、加えた果実としています。そこに、土台のランビックから来る、酸っぱく野性的な香りが溶け合います。Boon の説明でも、Oude Kriek Boon の香りはチェリーが中心で、熟した果実とランビックらしさが加わります。
+taste: 造り方で、甘さが大きく変わります。BJCP によると、伝統的なフルーツランビックはドライで酸っぱく、いまのものには、甘みが酸味を和らげているものもあります。醸造所の説明では、Cantillon の Kriek は、酸味が軽く、赤い果実の味の奥に、アーモンドがほのかに感じられます。Kriek Boon は、やさしい甘さで、酸味はわずかです。
+ingredients: 土台のランビックに、サワーチェリーを加えて造ります。サワービールを扱った 2022 年の論文によると、オード・クリークは、1 年ほどの若いランビックに生のサワーチェリーを合わせ、樽の中でさらに発酵させます。チェリーの量は銘柄によって違い、醸造所は、1 リットルあたり、Cantillon の Kriek は 200g、Kriek Boon は 250g 以上、Oude Kriek Boon は（ランビック 1 リットルに）400g と説明しています。Cantillon では、平均 20 か月ほどのランビックに 2〜3 か月漬け、1 年もののランビックを混ぜて、瓶の中で発酵させます。
+differences:
+  - style: フランボワーズ
+    text: どちらも、ランビックに果実を加えて造ります。クリークはサワーチェリー、フランボワーズはラズベリーを使います。
+  - style: フルーツランビック
+    text: フルーツランビックは、果実を加えたランビックをまとめた呼び名です。クリークは、その中で、サワーチェリーを使ったものにあたります。
+examples:
+  - name: Oude Kriek Boon
+  - name: 3 Fonteinen Schaerbeekse Kriek
+  - name: Hanssens Oude Kriek
+faqs:
+  - q: 「クリーク」と「オード・クリーク（Oude Kriek）」は、何が違いますか？
+    a: ランビックの造り手の団体 HORAL によると、Oude Kriek には決まりがあります。混ぜるランビックの熟成は、平均で 1 年以上。いちばん古いものは、木の樽で 1 年以上寝かせます。瓶の中での再発酵も必要です。「Oude」の付かない Kriek は決まりがゆるく、ろ過、甘み付け、加熱殺菌が認められています。
+  - q: クリークの度数は、どのくらいですか？
+    a: BJCP 2021 には、クリークだけの数値はありません。フルーツランビック全体の目安は、度数が 5〜7%、苦味の単位（IBU）が 0〜10 です。これより軽いものもあり、Boon のページでは、Kriek Boon は 4%、Oude Kriek Boon は 6.5% です。
+  - q: 買ってから寝かせると、味は変わりますか？
+    a: Cantillon の説明では、同社の Kriek は、若いうちがいちばん果実らしく、時間がたつと、果実に代わってランビックの味が前に出ます。
+classifications:
+  - guide: BJCP 2021
+    code: 23F
+    name: Fruit Lambic
+verified: 2026-12-30
+sources:
+  - url: https://www.bjcp.org/style/2021/23/23F/fruit-lambic/
+    fetched: 2026-12-30
+    note: 分類、フルーツランビックの色・香り・味と数値の目安、伝統的な果実、代表的な銘柄
+  - url: https://horal.be/en/traditional-lambic-beers/
+    fetched: 2026-12-30
+    note: Oude Kriek の決まり（熟成、瓶の中での再発酵）と、Oude の付かない Kriek との違い
+  - url: https://www.cantillon.be/kriek-en
+    fetched: 2026-12-30
+    note: Cantillon の Kriek の色・味、チェリーの量、漬け込みの期間、時間による味の変化
+  - url: https://boon.be/en/our-beers/fruit-beers/kriek-boon
+    fetched: 2026-12-30
+    note: Kriek Boon のチェリーの量、味、度数
+  - url: https://boon.be/en/our-beers/fruit-beers/oude-kriek-boon
+    fetched: 2026-12-30
+    note: Oude Kriek Boon の色・香り、チェリーの量、度数
+  - url: https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2022.957167/full
+    fetched: 2026-12-30
+    note: オード・クリークの造り方（若いランビックにサワーチェリーを加え、樽でさらに発酵させる）、フランボワーズとの果実の違い（Bouchez と De Vuyst の論文、CC BY）

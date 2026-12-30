@@ -1,0 +1,47 @@
+# 開発とテストの環境。ふだんは dip（dip.yml）から使う。直接使うなら：
+#   docker compose up                        開発サーバー（http://localhost:4331）
+#   docker compose run --rm app <コマンド>   道具を実行する（例：npm run check）
+#   docker compose run --rm e2e              画面のテスト（Playwright）。初回はブラウザを入れるので時間がかかる
+services:
+  app:
+    build:
+      context: .
+      target: app
+    ports:
+      # 3000（旧 beer_link）・4321（kiyo-chihiro）・5173（grammar_drill）と重ならない番号。astro.config.mjs の DEV_PORT と同じ
+      - "4331:4331"
+    volumes:
+      - .:/app
+      # 依存とローカルの D1・R2 は、コンテナの側に置く（macOS とは実行ファイルが違う。SQLite を共有フォルダに置くと遅い）。
+      # .cloudflare のうち、生成した型（types）とビルドの出力（output）は Mac 側に出す（エディタが binding の型を読めるように）
+      - node_modules:/app/node_modules
+      - cloudflare_state:/app/.cloudflare/state
+    environment:
+      # macOS と共有しているフォルダでは変更の通知が届かないので、定期的に見に行く（astro.config.mjs）
+      DOCKER_DEV: "1"
+      # cf のプロンプトを出さない。利用状況の送信もしない
+      CI: "1"
+      CF_SEND_TELEMETRY: "false"
+      ASTRO_TELEMETRY_DISABLED: "1"
+
+  # 画面のテスト。コンテナの中で開発サーバーを立てて、Chromium で開く。
+  # `docker compose up` では起動しない（名前を指定した run のときだけ動く）
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      target: e2e
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      # D1 は、開発用とは別に持つ（手元で見ているデータを汚さない。毎回、マスターデータと見本データを入れ直してから始める）
+      - e2e_state:/app/.cloudflare/state
+    environment:
+      CI: "1"
+      CF_SEND_TELEMETRY: "false"
+      ASTRO_TELEMETRY_DISABLED: "1"
+
+volumes:
+  node_modules:
+  cloudflare_state:
+  e2e_state:

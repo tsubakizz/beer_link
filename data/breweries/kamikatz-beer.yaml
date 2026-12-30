@@ -1,0 +1,145 @@
+name: KAMIKATZ BEER
+name_kana: かみかつびーる
+prefecture: 徳島県
+website: https://www.kamikatz.jp/
+x: https://twitter.com/kamikatz_beer
+instagram: https://www.instagram.com/kamikatz_beer/
+facebook: https://www.facebook.com/people/RISE-WIN-Brewing-Co-BBQ-General-Store/100064036715571/
+official_shop: https://shop.kamikatz.jp/
+verified: 2026-12-30
+sources:
+  - url: https://www.kamikatz.jp/
+    fetched: 2026-12-29
+    note: 公式の SNS、公式の通販
+  - url: https://www.kamikatz.jp/brewery/
+    fetched: 2026-12-29
+    note: 醸造所を併設した直営店の所在地（徳島県上勝町）
+  - url: https://shop.kamikatz.jp/
+    fetched: 2026-12-29
+    note: 読み（「上勝（カミカツ）ビール公式通販サイト」「カミカツビールの定番」）
+  # 登録済みの住所は、直営店「RISE & WIN」（ここにも醸造所がある）。STONEWALL HILL は、上勝町大字生実字東戸越84番地1
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/h29.xlsx
+    fetched: 2026-12-30
+    note: 醸造所「STONEWALL HILL」の所在地（国税庁の製造免許の一覧、平成29年分）
+beers:
+  - key: morning-summer
+    name: カミカツモーニングサマー
+    style: ヘイジーIPA
+    abv: 5.5
+    ibu: 27
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100101
+    short_description: 徳島県上勝町の柑橘、柚香（ゆこう）の果汁を加えたニューイングランドIPA。
+    description: |
+      徳島県上勝町の特産の柑橘、柚香（ゆこう）の果汁を加えたニューイングランドIPA。柚香は、柚子と橙が自然に交配して生まれたもので、市場にはほとんど出回らない。
+
+      夏の日差しをイメージして造った。公式によれば、口当たりは柔らかく、味わいはジューシーで、苦味は少ない。トロピカルでフルーティーなアロマは、ニュージーホップから来ている。2019 年には、The International Beer Cup で金賞を受けた。
+    supplement: |
+      原材料：副原料に、Flaked Oats、柚香果汁
+      ホップ：Motueka、Citra、Mosaic、Amarillo
+      麦芽：Pilsner Malt、Wheat Malt、Carapils、Acid Malt
+      酵母：Imperial Yeast / Juice
+      合う料理：ローストチキン、焼き鳥、アジの南蛮漬け、ゴマだれのしゃぶしゃぶ、ソーセージ
+      受賞歴：Japan Great Beer Awards 2026 銅賞、Japan Great Beer Awards 2024 銅賞、Japan Great Beer Awards 2023 銀賞、The International Beer Cup 2019 金賞
+    sources:
+      - url: https://shop.kamikatz.jp/products/100101
+        fetched: 2026-12-30
+        note: 名前、スタイル（New England IPA（Hazy IPA））、度数、IBU、副原料、ホップ、麦芽、酵母、香りと味の説明、合う料理、受賞歴
+      - &shop {url: "https://shop.kamikatz.jp/", fetched: 2026-12-29, note: "「カミカツビールの定番」の一覧。名前、スタイル、定番の区分"}
+  - key: pale-ale
+    name: カミカツペールエール
+    style: イングリッシュ・ペールエール
+    abv: 5.0
+    ibu: 31
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100201
+    short_description: 徳島県産の二条大麦を使ったイングリッシュペールエール。
+    description: |
+      徳島県の西部で、耕作放棄地だった土地に育てた大麦を使うイングリッシュペールエール。飽きずに飲めるビールを目指して、苦味を控えめにし、口当たりをまろやかにした。
+
+      公式は、紅茶を思わせる華やかさがあり、カラメル感と、麦の甘みもあると説明している。飲むときは、冷やしすぎずに 10℃ 程度から、厚みのあるグラスで始めるのがよいという。2023 年に、The International Beer Cup で金賞を受けた。
+    supplement: |
+      原材料：副原料に、燕麦、徳島県産二条大麦
+      ホップ：Kent Goldings、Styrian Golding
+      麦芽：Maris Otter Malt、Munich Malt、Crystal 75、Crystal 40、Wheat Malt、Carafa Special 3
+      酵母：Imperial Yeast / PUB
+      合う料理：豚の角煮、もつ煮、ミートスパゲッティ、ハムサンドウィッチ、パウンドケーキ
+      飲みごろの温度：10℃程度
+      受賞歴：Japan Great Beer Awards 2026 銅賞、The International Beer Cup 2023 金賞、Japan Great Beer Awards 2023 銅賞
+    sources:
+      - url: https://shop.kamikatz.jp/products/100201
+        fetched: 2026-12-30
+        note: スタイル（English Pale Ale（Best Bitter））、度数、IBU、副原料、ホップ、麦芽、酵母、香りと味の説明、合う料理、飲みごろの温度、受賞歴
+      - *shop
+  - key: ipa
+    name: カミカツアイピーエー
+    style: ウエストコーストIPA
+    abv: 6.0
+    ibu: 64
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100301
+    short_description: 上勝町の特産「上勝阿波晩茶」を使ったウエストコーストIPA。
+    description: |
+      上勝町の特産「上勝阿波晩茶」のうち、製造や包装のときに砕けて、規格から外れた葉や茎を使うウエストコーストIPA。この晩茶は、乳酸発酵させる後発酵茶で、800 年以上前から受け継がれてきた。
+
+      公式は、ホップの苦味がしっかりとありながら、ドライで軽やかなビールだと説明している。その苦味と釣り合いを取るのが、晩茶のほんのりした甘さだという。香りはフルーティーで、柑橘に似ている。これはアメリカンホップによるもの。
+    supplement: |
+      原材料：副原料に、上勝晩茶
+      ホップ：Columbus、Centennial、Idaho7、Chinook、Simcoe
+      麦芽：Pale Ale Malt、Pilsner Malt、Munich Malt、Crystal Malt 40、Acid Malt
+      酵母：Imperial Yeast / Flagship
+      合う料理：ハンバーガー、餃子、麻婆豆腐、スパイスの効いたカレー
+      受賞歴：Japan Great Beer Awards 2024 銅賞、The International Beer Cup 2023 銀賞、Japan Great Beer Awards 2023 銀賞
+    sources:
+      - url: https://shop.kamikatz.jp/products/100301
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、副原料、ホップ、麦芽、酵母、香りと味の説明、合う料理、受賞歴
+      - *shop
+  - key: white
+    name: カミカツホワイト
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 15
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100401
+    short_description: 上勝町の柑橘、柚香（ゆこう）の果皮で香りを付けたヴァイツェン。
+    description: |
+      果汁を搾ったあとの、捨ててしまう柚香（ゆこう）の果皮を、香りづけに使うヴァイツェン。柚香は上勝町の特産の柑橘で、柚子と橙の自然交配で生まれた。
+
+      公式によると、後味が爽やかなのは、この果皮を使っているため。香りには、クローブを思わせるスパイシーなものと、バナナのような甘いものがある。口当たりは柔らかく、苦味は少ない。食べ物では、魚介パスタやから揚げのほかに、パンケーキも合うという。
+    supplement: |
+      原材料：副原料に、Flaked Wheat、柚香ピール
+      麦芽：Wheat Malt、Munich Malt、Vienna Malt、Carapils、Acid Malt
+      酵母：Imperial Yeast / Stefon
+      合う料理：魚介パスタ、から揚げ、フライドポテト、パンケーキ
+      受賞歴：Japan Great Beer Awards 2026 銀賞
+    sources:
+      # 商品ページの「Hop」の欄は「Fermentis W-68」。ホップの品種か分からないので、書いていない
+      - url: https://shop.kamikatz.jp/products/100401
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、副原料、麦芽、酵母、香りと味の説明、合う料理、受賞歴
+      - *shop
+  - key: stout
+    name: カミカツスタウト
+    style: スタウト
+    abv: 5.0
+    ibu: 30
+    availability: 定番
+    official_url: https://shop.kamikatz.jp/products/100501
+    short_description: 徳島県産の「鳴門金時芋」を使ったスタウト。
+    description: |
+      徳島県の特産物「鳴門金時芋」のうち、小さすぎるものや育ちすぎたものなど、規格から外れた芋を仕入れて使うスタウト。芋は、甘みと芳ばしさを足す役目をしている。
+
+      オーツ麦と、カラメル化させた数種類のモルトも使う。公式は、これで口当たりが柔らかく、甘味が複雑になると説明している。味わいには奥行きと、麦芽のロースト感がありながら、重すぎないという。欧風カレーや焼き芋のほか、バニラアイスとの組み合わせも紹介している。Japan Great Beer Awards 2026 では金賞を受けた。
+    supplement: |
+      原材料：副原料に、Roasted Barley、燕麦、鳴門金時芋（徳島県産）。ほかに小麦を使用
+      ホップ：Styrian Golding
+      麦芽：Ale Malt、Caraaroma Malt、Crystal 75 Malt、Carafa Special 3 Malt
+      酵母：Imperial Yeast / Flagship
+      合う料理：欧風カレー、フライドポテト、焼き芋、バニラアイス
+      受賞歴：Japan Great Beer Awards 2026 金賞、The International Beer Cup 2023 銀賞、The International Beer Cup 2022 銀賞
+    sources:
+      - url: https://shop.kamikatz.jp/products/100501
+        fetched: 2026-12-30
+        note: スタイル、度数、IBU、副原料、ホップ、麦芽、酵母、香りと味の説明、合う料理、受賞歴
+      - *shop

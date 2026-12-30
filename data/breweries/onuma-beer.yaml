@@ -1,0 +1,61 @@
+name: 大沼ビール
+prefecture: 北海道
+address: 北海道亀田郡七飯町大沼町208番地
+website: https://onumabeer.com/
+official_shop: https://onumabeer.com/shopping/
+short_description: 北海道七飯町、大沼国定公園の近くにある醸造所。上面発酵のビールを造っている。
+description: |
+  醸造所は、運営する会社の店「ブロイハウス大沼」の中にある。
+
+  水は、横津山麓の天然アルカリイオン水。ケルシュ、アルト、IPA、スタウトなどを造っている。
+verified: 2026-12-30
+sources:
+  - url: https://onumabeer.com/company/
+    fetched: 2026-12-30
+    note: 所在地、大沼国定公園の近くにあること
+  - url: https://onumabeer.com/intro
+    fetched: 2026-12-30
+    note: 所在地、店の中で造っていること
+  - url: https://onumabeer.com/intro-beer
+    fetched: 2026-12-30
+    note: 水、ビールの種類
+  - url: https://onumabeer.com/howto
+    fetched: 2026-12-30
+    note: 上面発酵であること
+beers:
+  - key: kolsch
+    name: ケルシュ
+    style: ケルシュ
+    abv: 5.0
+    availability: 定番
+    sources:
+      - &beers {url: "https://onumabeer.com/intro-beer", fetched: 2026-12-30, note: "名前、スタイル、度数"}
+      - &shop {url: "https://onumabeer.com/shopping/", fetched: 2026-12-30, note: "定番の区分（定番ビール 2 種のセット）"}
+  - key: alt
+    name: アルト
+    style: アルトビア
+    abv: 5.0
+    availability: 定番
+    sources: [*beers, *shop]
+  - key: india-pale-ale
+    name: インディア・ペールエール
+    style: イングリッシュIPA
+    abv: 8.0
+    sources: [*beers]
+  - key: stout
+    name: スタウト
+    style: フォーリン・エクストラスタウト
+    abv: 6.5
+    sources: [*beers]
+  - key: hop-shower
+    name: ホップシャワー
+    style: ペールエール
+    abv: 5.0
+    official_url: https://onumabeer.com/shopping/?p=224
+    short_description: パイナップルを思わせる香りのペールエール。
+    description: |
+      後味に、ホップの苦みをしっかり効かせたペールエール。一方で、飲み口はすっきりしている、と公式は説明している。香りは、パイナップルにたとえている。
+    sources:
+      - url: https://onumabeer.com/shopping/?p=224
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、香りと味の説明

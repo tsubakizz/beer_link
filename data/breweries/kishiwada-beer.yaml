@@ -1,0 +1,46 @@
+name: 岸和田ビール
+prefecture: 大阪府
+address: 大阪府岸和田市臨海町7番地1
+website: https://www.kishiwada-beer.com/
+instagram: https://www.instagram.com/kishiwada_beer/
+official_shop: https://www.kishiwada-beer.com/
+short_description: 大阪府岸和田市で、北海鉄工所が営む醸造所。ビールを仕込む設備も、この鉄工所が造った。
+description: |
+  北海鉄工所は、鏡板の加工を手がける会社。醸造の設備には、その技術を使っている。
+
+  仕込みのあとに残る麦芽の粕は、肥料の原料に回している。
+verified: 2026-12-30
+sources:
+  - url: https://www.kishiwada-beer.com/page/10
+    fetched: 2026-12-30
+    note: 自社の設備、鏡板の加工の技術、麦芽の粕の使い道
+  - url: https://www.kishiwada-beer.com/info
+    fetched: 2026-12-30
+    note: 会社の名前、ビールの製造免許
+  - url: https://www.kishiwada-beer.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r05/01/r05.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和5年分）
+beers:
+  - key: shirogane
+    name: 白鐵
+    name_en: Shirogane
+    custom_style: ライトエール
+    abv: 5.0
+    sources: [&tastes {url: "https://www.kishiwada-beer.com/page/8", fetched: 2026-12-30, note: "名前、スタイル、度数、原料"}]
+  - key: tekko
+    name: 鐵工
+    name_en: Tekko
+    custom_style: 小麦エール
+    abv: 5.0
+    short_description: 麦芽の半分以上が小麦のエール。ホップは、カスケードとシムコー。
+    sources: [*tastes]
+  - key: kurogane
+    name: 黒鐵
+    name_en: Kurogane
+    style: イングリッシュ・ポーター
+    abv: 5.0
+    short_description: ローストモルトとカラメルモルトを使ったポーター。
+    sources: [*tastes]

@@ -1,0 +1,17 @@
+---
+// ガイドのページの終わりに置く、次の行き先の面。ボタンは、中に書く（slot）。
+type Props = {
+  heading: string;
+  text: string;
+};
+
+const { heading, text } = Astro.props;
+---
+
+<div class="bg-lager text-stout rounded-2xl p-8 md:p-12">
+  <h2 class="text-3xl font-bold mb-4">{heading}</h2>
+  <p class="leading-relaxed mb-6 max-w-2xl">{text}</p>
+  <div class="flex flex-wrap gap-3">
+    <slot />
+  </div>
+</div>

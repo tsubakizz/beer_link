@@ -1,0 +1,101 @@
+---
+// 管理画面：ビールの一覧。状態と、ビール名・ブルワリー名で絞り込める。行のボタンで、確認済みにする・消す。
+// 旧版との違い：1 ページ 30 件に分けた（旧版は全件）。却下の絞り込みを足した。件数は、絞り込みにかかわらず全体のもの。
+import { env } from "cloudflare:workers";
+import ListHeader from "#/components/admin/ListHeader.astro";
+import RowActions from "#/components/admin/RowActions.astro";
+import StatusBadge from "#/components/admin/StatusBadge.astro";
+import ConfirmSubmit from "#/components/ConfirmSubmit.astro";
+import Pagination from "#/components/Pagination.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { adminListParams, readAdminListQuery } from "#/lib/admin.ts";
+import { runRowAction } from "#/lib/admin-actions.ts";
+import { formatAbv, formatDate } from "#/lib/beer-format.ts";
+import { countAdminBeers, deleteAdminBeer, listAdminBeers, setBeerStatus } from "#/lib/db/admin-beers.ts";
+import { OTHER_STYLE_NAME } from "#/lib/db/beers.ts";
+import { lastPage, pageUrl } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+
+const BASE = "/admin/beers";
+const database = db();
+const query = readAdminListQuery(Astro.url.searchParams);
+const params = adminListParams(query);
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  error = await runRowAction(
+    await Astro.request.formData(),
+    { approve: (id) => setBeerStatus(database, id, "approved"), remove: (id) => deleteAdminBeer(database, id) },
+    env.MEDIA,
+  );
+  if (error === null) {
+    return Astro.redirect(pageUrl(BASE, params, query.page), 303);
+  }
+  Astro.response.status = 400;
+}
+
+const [counts, { beers, totalCount }] = await Promise.all([countAdminBeers(database), listAdminBeers(database, query)]);
+// 最後のページの最後の 1 件を消したあとなど、ページが行きすぎたら、最後のページへ
+if (beers.length === 0 && query.page > 1 && error === null) {
+  return Astro.redirect(pageUrl(BASE, params, lastPage(totalCount)), 302);
+}
+
+const styleName = (beer: (typeof beers)[number]) =>
+  beer.style && beer.style.name === OTHER_STYLE_NAME && beer.customStyleText ? `${OTHER_STYLE_NAME}（${beer.customStyleText}）` : beer.style?.name;
+---
+
+<AdminLayout title="ビール管理">
+  <ListHeader title="ビール管理" basePath={BASE} counts={counts} query={query} searchPlaceholder="ビール名・ブルワリー名で検索" error={error} />
+
+  {
+    beers.length > 0 ? (
+      <div class="overflow-x-auto">
+        <table class="table bg-base-100">
+          <thead>
+            <tr>
+              <th>ステータス</th>
+              <th>ビール名</th>
+              <th>ブルワリー</th>
+              <th>スタイル</th>
+              <th>ABV</th>
+              <th>登録日</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {beers.map((beer) => (
+              <tr>
+                <td>
+                  <StatusBadge status={beer.status} />
+                </td>
+                {/* スマホの幅では、表を横に送る。名前の列が細く折れないように、幅を取っておく */}
+                <td class="font-medium min-w-40">{beer.name}</td>
+                <td class="min-w-32">
+                  {beer.brewery.name}
+                  {/* ブルワリーが公開でなければ、ビールを確認済みにしても、公開のページには出ない */}
+                  {beer.brewery.status !== "approved" && <StatusBadge status={beer.brewery.status} size="xs" />}
+                </td>
+                <td class="min-w-32">
+                  {styleName(beer) ?? "-"}
+                  {beer.style && beer.style.status !== "approved" && <StatusBadge status={beer.style.status} size="xs" />}
+                </td>
+                <td class="whitespace-nowrap">{beer.abv === null ? "-" : `${formatAbv(beer.abv)}%`}</td>
+                <td class="text-sm text-base-content/70 whitespace-nowrap">{formatDate(beer.createdAt)}</td>
+                <td>
+                  <RowActions id={beer.id} status={beer.status} editHref={`${BASE}/${beer.id}/edit`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="text-center py-12 bg-base-100 rounded-lg">
+        <p class="text-base-content/70">該当するビールがありません</p>
+      </div>
+    )
+  }
+
+  <Pagination currentPage={query.page} totalCount={totalCount} basePath={BASE} params={params} />
+  <ConfirmSubmit />
+</AdminLayout>

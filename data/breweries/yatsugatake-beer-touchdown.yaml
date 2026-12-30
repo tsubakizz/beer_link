@@ -1,0 +1,120 @@
+name: 八ヶ岳ビールタッチダウン
+prefecture: 山梨県
+founded_year: 1997
+website: https://www.yatsugatake-beer.com/
+instagram: https://www.instagram.com/yatsugatakebeer/
+facebook: https://www.facebook.com/yatsugatakebeer/
+official_shop: https://www.yatsugatake-beer.com/
+short_description: 1997 年に、山梨県北杜市のリゾート「萌木の村」の中にできた醸造所。ピルスナーやデュンケルなどを造る。
+description: |
+  水は、敷地にあるホテルの地下約 160m からくむ。仕込みでは、デコクションという糖化のやり方を、醸造所ができたときから続けている。
+
+  レストラン「萌木の村 ROCK」を併設し、できたてのビールを出している。
+verified: 2026-12-30
+sources:
+  - url: https://www.yatsugatake-beer.com/?mode=f15
+    fetched: 2026-12-30
+    note: 醸造所ができた年、併設のレストラン
+  - url: https://www.yatsugatake-beer.com/?mode=f14
+    fetched: 2026-12-30
+    note: 醸造所のある場所（萌木の村の敷地）、仕込みの水
+  - url: https://www.moeginomura.co.jp/establishment/yatsugatake-brewery/
+    fetched: 2026-12-30
+    note: 運営の会社の所在地（山梨県北杜市）、デコクション、併設のレストラン、通販、Facebook
+  - url: https://www.yatsugatake-beer.com/?pid=191771965
+    fetched: 2026-12-30
+    note: 公式の SNS、公式の通販であること
+beers:
+  - key: pilsner
+    name: ピルスナー
+    name_en: Pilsner
+    style: ピルスナー
+    abv: 5.5
+    ibu: 21
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=932921
+    short_description: 醸造所ができたときから造っている、麦芽 100％ のラガー。
+    description: |
+      1997 年の開業から造り続けている、麦芽 100％ のビール。ブルワリーは、自分たちの原点と位置づけている。色はゴールドで、泡は酵母が出す炭酸ガスによる。
+
+      仕込みでは、釜をもう 1 つ使う「デコクション」という手法で、麦のコクとうまみを引き出す。ホップは 2 か国のものを使い分ける。公式の説明では、苦味はドイツ産、フローラルな香りはチェコ産のホップから来ている。2024 年の JAPAN BREWERS CUP では、淡色ラガー部門の 73 銘柄の中で 1 位になった。
+    supplement: |
+      原材料：麦芽、ホップ
+      ホップ：ドイツ産ビターホップ、チェコ産ファインアロマホップ
+      麦芽：ドイツ産およびカナダ産の淡色麦芽
+      造り方：下面発酵、デコクション、無ろ過・非加熱
+      受賞歴：JAPAN BREWERS CUP 2024 淡色ラガー部門 1位
+    sources:
+      - &set {url: "https://www.yatsugatake-beer.com/?pid=191771965", fetched: 2026-12-30, note: "名前、英語名、スタイル、度数、IBU、原材料、定番の区分、ビールごとのページ"}
+      - url: https://www.yatsugatake-beer.com/?mode=grp&gid=932921
+        fetched: 2026-12-30
+        note: 度数、原材料、ホップと麦芽の産地、造り方、香りと味の説明、受賞歴、通年の醸造
+  - key: dunkel
+    name: デュンケル
+    name_en: DUNKEL
+    style: デュンケル
+    abv: 6.0
+    ibu: 26
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=932923
+    short_description: 発酵と熟成に 6 週間をかける、茶褐色のラガー。
+    description: |
+      ピルスナーと並んで、1997 年の開業のときからある濃色のラガー。発酵と熟成にかける期間は 6 週間で、通常のラガーより 1 週間ほど長い。これで度数を 6.0％ まで上げ、飲みごたえも出している。
+
+      茶色は、160〜200℃ で焙煎したモルトによる。公式は、トーストやカラメルのようなローストの風味と、まろやかな甘みがあると説明している。のど越しにはキレがあるという。肉料理をはじめ、食事と一緒に飲むことを勧めている。
+    supplement: |
+      原材料：麦芽（モルト100％）、ホップ
+      麦芽：160-200℃で焙煎したモルト
+      造り方：下面発酵、6週間かけて発酵・熟成、無ろ過・非加熱
+      合う料理：スペアリブ、ソーセージ、ベーコンなどの肉料理
+      受賞歴：World Beer Awards 2015 Dark Lager部門 JAPAN WINNER
+      名前の由来：ドイツ語で「暗い」「濃い」という意味
+    sources:
+      - url: https://www.yatsugatake-beer.com/?mode=grp&gid=932923
+        fetched: 2026-12-30
+        note: 度数、原材料、麦芽、造り方、香りと味の説明、合う料理、受賞歴、名前の意味、通年の醸造
+      - *set
+  - key: kiyosato-lager
+    name: 清里ラガー
+    name_en: KIYOSATO LAGER
+    style: ラガー
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=987706
+    short_description: 北杜市産の米とコーンスターチを使ったラガー。
+    description: |
+      「八ヶ岳ビール タッチダウン」の 3 番目のビール。麦芽とホップのほかに、コーンスターチと、北杜市高根町でとれた米「梨北米」を使う。
+
+      公式は、米を使うことで舌触りがマイルドになると説明している。炭酸は強めで、後味はすっきりしているという。飲むときは、十分に冷やすことを勧めている。2023 年の World Beer Awards では、スタイル別の世界最高賞に続いて、ラガー全体の最高賞にも選ばれた。
+    supplement: |
+      原材料：麦芽、ホップ、米、コーンスターチ
+      造り方：下面発酵、無ろ過・非加熱
+      飲みごろの温度：十分冷やす
+      受賞歴：World Beer Awards 2023 World’s Best Lager、World Beer Awards 2023 International Lager部門 世界最高賞
+    sources:
+      - *set
+      - url: https://www.yatsugatake-beer.com/?mode=grp&gid=987706
+        fetched: 2026-12-30
+        note: 度数（商品の表は 5.0％。サイト共通の下の欄は 5.5％）、原材料、米の産地、造り方、味の説明、飲み方、受賞歴、通年の醸造
+  - key: rock-weizen
+    name: ROCKヴァイツェン
+    name_en: ROCK WEIZEN
+    style: ヴァイツェン
+    abv: 5.5
+    ibu: 11
+    availability: 定番
+    official_url: https://www.yatsugatake-beer.com/?mode=grp&gid=3011385
+    short_description: 仕込みの麦汁を若いビールに足して再発酵させる、2025 年発売のヴァイツェン。
+    description: |
+      2025 年 3 月に発売したヴァイツェン。造り手は、大きなグラスで何杯も飲めるビールを目指したという。
+
+      二次発酵のタンクに移す若いビールに、仕込みのときに取り分けた麦汁を足して、もう一度発酵させる。「クロイゼニング」という、ドイツの伝統的な手法である。公式は、この工程で、酵母からクローブやバナナを思わせる香りが出ると説明している。ろ過と加熱はしない。
+    supplement: |
+      原材料：麦芽（大麦・小麦）（ドイツ製造）、ホップ
+      造り方：上面発酵、クロイゼニング、無ろ過・非加熱
+    sources:
+      - url: https://www.yatsugatake-beer.com/?mode=grp&gid=3011385
+        fetched: 2026-12-30
+        note: 度数、IBU、原材料、造り方、香りの説明、発売の時期
+      - *set

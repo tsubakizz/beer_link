@@ -1,0 +1,128 @@
+name: DD4D BREWING
+prefecture: 愛媛県
+address: 愛媛県松山市千舟町4-2-6 DD4Dビル1F
+founded_year: 2019
+website: https://japandemic.co.jp/
+x: https://twitter.com/BrewingDd4d
+instagram: https://www.instagram.com/dd4d_official/
+facebook: https://www.facebook.com/DD4D.BrewingAndClothingStore
+official_shop: https://japandemic.co.jp/collections/online-store
+short_description: 松山市のセレクトショップが、2019 年に店の中に設けた醸造所。柑橘やハラペーニョを使うビールも定番に持つ。
+description: |
+  母体の店が開いたのは 1998 年。千舟町の店は、奥がガラス張りの醸造所、中央がビアバーになっている。
+
+  2021 年には、港町の三津浜に 2 つめの工場ができた。こちらは缶ビールを造り、隣にタップルームを置いている。
+verified: 2026-12-30
+sources:
+  - url: https://japandemic.co.jp/pages/beer-philosophy
+    fetched: 2026-12-30
+    note: セレクトショップとしての始まり（1998 年）、醸造所ができた年（2019 年）と場所、第二工場ができた年
+  - url: https://japandemic.co.jp/pages/dd4d-brewing-clothing-store-2
+    fetched: 2026-12-30
+    note: 醸造所を併設した店の所在地、店の中の醸造所とバー
+  - url: https://japandemic.co.jp/pages/dd4d-ipa
+    fetched: 2026-12-30
+    note: 公式の SNS、通販（ページの上下のリンク）
+  - url: https://japandemic.co.jp/pages/dd4d-factory-curiousities
+    fetched: 2026-12-30
+    note: 三津浜の工場の稼働の年、缶ビール、タップルーム
+beers:
+  - key: dd4d-ipa
+    name: DD4D IPA
+    name_kana: でぃでぃーふぉーでぃーあいぴーえー
+    style: ウエストコーストIPA
+    abv: 7.0
+    ibu: 50
+    availability: 定番
+    official_url: https://japandemic.co.jp/pages/dd4d-ipa
+    short_description: Centennial、Columbus、Citra などのホップを使うウエストコーストIPA。
+    description: |
+      副原料を入れないウエストコーストIPA。定番の中に 1 つは、シンプルなビールを置きたいと考えて造った。ほかの定番に変わった名前が多いので、これは、ブランドの名前とスタイルをつなげただけにした。
+
+      酵母が分解できる糖を多めに入れ、甘さを抑えながら度数を上げる。度数が高いほうが、ホップの香りがよく付くという。公式は、ホップから来る柑橘の香りと、草原のような香りがあり、苦味とともに、麦の甘い余韻もほのかに残ると説明している。
+    supplement: |
+      原材料：麦芽、ホップ、酵母
+      ホップ：Centennial、Columbus、Citra等
+      麦芽：Pilsen、Carapils
+      酵母：American Ale Yeast
+      造り方：酵母が分解できる糖（スクロース）を多めに入れ、甘さを抑えながら度数を上げる
+      合う料理：味の濃い料理、カレー
+      名前の由来：ブランド名とIPAの組み合わせ
+    sources:
+      - url: https://japandemic.co.jp/pages/dd4d-ipa
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、原材料、定番の区分、ホップ、麦芽、酵母、造り方、香りと味の説明、合う料理、名前の由来
+  - key: don-jalapeno
+    name: Don Jalapeño
+    name_kana: どんはらぺーにょ
+    style: ウエストコーストIPA
+    abv: 6.0
+    ibu: 50
+    availability: 定番
+    official_url: https://japandemic.co.jp/pages/donjalapeno
+    short_description: ウエストコーストIPA に、煮沸のときと発酵タンクの 2 回、ハラペーニョを入れる。
+    description: |
+      愛媛県東温市でとれたハラペーニョを使うウエストコーストIPA。客のリクエストをきっかけに開発を始め、試作を重ねて、いまのレシピになった。
+
+      ハラペーニョは 2 回に分けて入れる。煮沸のときは旨味を出すため、発酵タンクでは、揮発しやすい新鮮な香りを付けるため。公式は、モルトの甘味とハラペーニョの旨味があり、辛さは意外に強くないと説明している。名前の Don には、ビール業界の「ドン」になってほしいという願いを込めた。
+    supplement: |
+      原材料：麦芽、ホップ、酵母、ハラペーニョ
+      ホップ：Cascade、Centennial等
+      麦芽：Pilsen、Wheat、Caramel Malt
+      酵母：American Ale Yeast
+      造り方：ハラペーニョを、煮沸のときと、発酵タンクの2回に分けて入れる
+      合う料理：ハンバーガー、ピザ、スパイス料理、中華料理
+      名前の由来：スペイン語の「Don」（伯爵の意味）。ビール業界のDonになってほしいという願い
+    sources:
+      - url: https://japandemic.co.jp/pages/donjalapeno
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、造り方、原材料、開発のきっかけ、香りと味の説明、合う料理、名前の由来
+      - &teiban {url: "https://japandemic.co.jp/pages/dd4d-ipa", fetched: 2026-12-30, note: "定番の区分"}
+  - key: daily-dose
+    name: DAILY DOSE
+    name_kana: でいりーどーず
+    style: サワーエール
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://japandemic.co.jp/pages/dailydose
+    short_description: 愛媛県産の伊予柑で香りを付けたサワーエール。
+    description: |
+      伊予柑を使うサワーエール。伊予柑は愛媛県産で、香りを付けるために加える。冬の愛媛の家にはいつも伊予柑がある、という子どものころの思い出から生まれた。名前には、毎日飲んでも飽きないビールにしたいという思いを込めている。
+
+      酸味は、煮沸タンクの中で一晩、乳酸発酵させて付ける（ケトルサワー）。クリスタルモルトを少し加えるのは、甘味とボディを足して、酸味を和らげるため。公式は、程よい酸味とモルトの甘みがあり、爽やかな飲み口だと説明している。
+    supplement: |
+      原材料：麦芽、ホップ、酵母、伊予柑（愛媛県産）
+      ホップ：Centennial等
+      麦芽：Pale Ale、Crystal
+      酵母：American Ale Yeast
+      造り方：ケトルサワー（煮沸タンクの中で一晩、乳酸発酵させる）
+      名前の由来：毎日自然と手が伸びる、飽きの来ないビールを目指して
+    sources:
+      - url: https://japandemic.co.jp/pages/dailydose
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、原材料、造り方、開発のきっかけ、香りと味の説明、名前の由来
+      - *teiban
+  - key: 4-oclock
+    name: 4 O'CLOCK LET'S CALL IT A DAY
+    style: ブリュットIPA
+    abv: 6.0
+    ibu: 30
+    availability: 定番
+    official_url: https://japandemic.co.jp/pages/4oclock
+    short_description: 愛媛県愛南町産の河内晩柑を使ったブリュットIPA。
+    description: |
+      愛媛県愛南町産の柑橘、河内晩柑の皮を使うブリュットIPA。皮は仕上げに加える。その香りを生かすために、糖を発酵させきる、このスタイルを選んだ。ホップにも、柑橘系の香りを持つ Idaho 7 や Centennial などを合わせている。
+
+      公式は、後味が辛口で、ドライでありながらジューシーだと説明している。名前は、5 時を待たずに、4 時で仕事を切り上げて飲もうという誘い。「Let's call it a day」は「今日はここまで」の意味。
+    supplement: |
+      原材料：麦芽、ホップ、酵母、河内晩柑（愛媛県愛南町産）
+      ホップ：Idaho 7、Centennial等
+      麦芽：Pilsen、Carapils、Wheat
+      酵母：American Ale Yeast
+      造り方：酵素の働きで糖を限界まで発酵させ、仕上げに河内晩柑のピールを加える
+      名前の由来：定時より少し早い「4時」と、「Let's call it a day.」（今日はここまで）
+    sources:
+      - url: https://japandemic.co.jp/pages/4oclock
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原材料、造り方、開発のきっかけ、香りと味の説明、名前の由来、定番の区分

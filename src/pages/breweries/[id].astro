@@ -1,0 +1,233 @@
+---
+// ブルワリーの詳細：紹介、所在地、創業の年、Web サイトと公式の SNS、製造ビール、購入先、出典。
+import BeerCard from "#/components/BeerCard.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import AuthRequiredLink from "#/components/AuthRequiredLink.astro";
+import BreweryPlaceholder from "#/components/BreweryPlaceholder.astro";
+import JsonLd from "#/components/JsonLd.astro";
+import ShopLinks from "#/components/ShopLinks.astro";
+import Sources from "#/components/Sources.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { breweryPrefecturePath } from "#/lib/brewery-filters.ts";
+import { getBreweryDetail } from "#/lib/db/breweries.ts";
+import { alternateNames, fullAddress, snsLinks } from "#/lib/detail-facts.ts";
+import { externalUrl, shopLinks } from "#/lib/external-url.ts";
+import { OPERATING_STATUS_LABELS } from "#/lib/labels.ts";
+import { positiveId } from "#/lib/query.ts";
+import { db, imageUrl } from "#/lib/runtime.ts";
+import { absoluteUrl, pageTitle, SITE_NAME } from "#/lib/site.ts";
+import { breweryJsonLd } from "#/lib/structured-data.ts";
+
+const id = positiveId(Astro.params.id);
+const detail = id === null ? null : await getBreweryDetail(db(), id);
+if (!detail) {
+  return Astro.rewrite("/404");
+}
+
+const { brewery, prefecture, beerCount, beers } = detail;
+const path = `/breweries/${brewery.id}`;
+const beersPath = `/beers/brewery/${brewery.id}`;
+const description =
+  brewery.shortDescription ||
+  brewery.description ||
+  `${brewery.name}の詳細情報と製造しているビール一覧。${SITE_NAME}でクラフトビール醸造所の情報をチェック。`;
+// 本文に出す紹介。長いほうがなければ、短いほうを出す
+const introduction = brewery.description || brewery.shortDescription;
+const address = fullAddress(prefecture?.name ?? null, brewery.address);
+const websiteUrl = externalUrl(brewery.websiteUrl);
+// 名前の下に出す、読みと、英語での名前（名前と同じ読みのものは出さない）
+const otherNames = alternateNames(brewery.name, [brewery.nameKana, brewery.nameEn]);
+const sns = snsLinks({ x: brewery.xUrl, instagram: brewery.instagramUrl, facebook: brewery.facebookUrl });
+const closed = brewery.operatingStatus === "closed";
+
+// 公式のボタンは、公式ショップを指す。Web サイトしかないブルワリーには、購入の枠を出さない
+const shops = shopLinks([
+  { label: "公式ショップ", kind: "official", url: brewery.officialShopUrl },
+  { label: "Amazon", kind: "amazon", url: brewery.amazonUrl },
+  { label: "楽天", kind: "rakuten", url: brewery.rakutenUrl },
+  { label: "その他", kind: "other", url: brewery.otherShopUrl },
+]);
+
+const structured = breweryJsonLd({
+  brewery,
+  prefectureName: prefecture?.name ?? null,
+  description,
+  url: absoluteUrl(path),
+  image: brewery.imageKey ? new URL(imageUrl(brewery.imageKey), absoluteUrl("/")).toString() : null,
+});
+---
+
+<BaseLayout
+  title={pageTitle(brewery.name, "ブルワリー")}
+  description={description}
+  canonicalPath={path}
+  ogType="article"
+  ogImage={brewery.imageKey && imageUrl(brewery.imageKey)}
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ブルワリー", href: "/breweries" }, { label: brewery.name }]} />
+    <JsonLd data={structured} />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+      <div class="lg:col-span-1">
+        {
+          brewery.imageKey ? (
+            <img
+              src={imageUrl(brewery.imageKey)}
+              alt={brewery.name}
+              width="400"
+              height="400"
+              class="rounded-2xl w-full h-auto min-h-64 object-contain bg-base-200"
+            />
+          ) : (
+            <BreweryPlaceholder id={brewery.id} name={brewery.name} prefecture={prefecture?.name} size="detail" />
+          )
+        }
+      </div>
+
+      <div class="lg:col-span-2">
+        <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-4">{brewery.name}</h1>
+
+        {
+          otherNames.length > 0 && (
+            <p class="text-sm text-base-content/70 -mt-2 mb-4" data-testid="alternate-names">
+              {otherNames.join(" ／ ")}
+            </p>
+          )
+        }
+
+        {
+          closed && (
+            <p class="mb-4" data-testid="operating-status">
+              <span class="badge badge-neutral">{OPERATING_STATUS_LABELS.closed}</span>
+              <span class="text-sm text-base-content/70 ml-2">このブルワリーは、営業を終えています。</span>
+            </p>
+          )
+        }
+
+        {
+          prefecture && (
+            <p class="text-lg text-base-content/70 mb-4">
+              <a href={breweryPrefecturePath(prefecture.id)} class="link link-hover">
+                {prefecture.name}
+              </a>
+            </p>
+          )
+        }
+
+        {introduction && <p class="text-base-content/80 leading-relaxed whitespace-pre-wrap max-w-2xl mb-6">{introduction}</p>}
+
+        <div class="space-y-3">
+          {
+            address && (
+              <div class="flex items-start gap-2">
+                <span class="font-bold min-w-20">所在地:</span>
+                <span class="text-base-content/80">{address}</span>
+              </div>
+            )
+          }
+          {
+            brewery.foundedYear !== null && (
+              <div class="flex items-start gap-2">
+                <span class="font-bold min-w-20">創業:</span>
+                <span class="text-base-content/80">{brewery.foundedYear}年</span>
+              </div>
+            )
+          }
+          {
+            websiteUrl && (
+              <div class="flex items-start gap-2">
+                <span class="font-bold min-w-20 shrink-0">Website:</span>
+                <a href={websiteUrl} target="_blank" rel="noopener noreferrer" class="link link-primary break-all">
+                  {brewery.websiteUrl}
+                </a>
+              </div>
+            )
+          }
+          {
+            sns.length > 0 && (
+              <div class="flex items-start gap-2" data-testid="sns-links">
+                <span class="font-bold min-w-20 shrink-0">SNS:</span>
+                <span class="flex flex-wrap gap-x-4 gap-y-1">
+                  {sns.map((link) => (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" class="link link-primary">
+                      {link.label}
+                    </a>
+                  ))}
+                </span>
+              </div>
+            )
+          }
+        </div>
+
+        {
+          // 0 件のときは、数を出さない（「0 ビール」は、欠けているように見えるだけ）
+          beerCount > 0 && (
+            <div class="mt-6">
+              <span class="font-display text-2xl font-bold text-secondary" data-testid="beer-count">
+                {beerCount} ビール
+              </span>
+            </div>
+          )
+        }
+
+        {
+          prefecture && (
+            <div class="flex flex-wrap gap-x-6 gap-y-3 mt-6">
+              <a href={`/beers/prefecture/${prefecture.id}`} class="more">
+                {prefecture.name}のビール一覧 →
+              </a>
+              <a href={breweryPrefecturePath(prefecture.id)} class="more">
+                {prefecture.name}のブルワリー一覧 →
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl font-bold">製造ビール</h2>
+        {
+          beers.length > 0 && (
+            <a href={beersPath} class="more">
+              すべて見る →
+            </a>
+          )
+        }
+      </div>
+      {
+        beers.length > 0 ? (
+          <>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {beers.map((beer) => (
+                <BeerCard beer={beer} />
+              ))}
+            </div>
+            {beerCount > beers.length && (
+              <div class="text-center mt-8">
+                <a href={beersPath} class="btn btn-primary">
+                  {brewery.name}のビールをもっと見る
+                </a>
+              </div>
+            )}
+          </>
+        ) : (
+          // 空の枠を出さずに、追加への導線を出す（中に dialog が入るので、p ではなく div）
+          <div class="text-base-content/80" data-testid="no-brewery-beers">
+            このブルワリーのビールはまだ登録されていません。飲んだことのあるビールがあれば、
+            <AuthRequiredLink href="/submit/beer" class="link link-primary">
+              ビールを追加
+            </AuthRequiredLink>
+            してください。
+          </div>
+        )
+      }
+    </div>
+
+    <ShopLinks heading="このブルワリーのビールを購入" links={shops} />
+
+    <Sources sources={brewery.sources} verifiedOn={brewery.verifiedOn} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,147 @@
+name: ノースアイランドビール
+name_en: NORTH ISLAND BEER
+prefecture: 北海道
+address: 北海道江別市元町11-5
+founded_year: 2003
+website: https://northislandbeer.jp/
+x: https://x.com/north_island_b/
+instagram: https://www.instagram.com/northislandbeer/
+official_shop: https://shop.northislandbeer.jp/
+short_description: 北海道江別市の醸造所。2003 年に醸造を始め、2009 年に江別市へ移った。定番は 5 種類。
+description: |
+  2009 年までは「手づくり麦酒」の名前で造っていた。
+
+  札幌市の狸小路の近くに、直営のビアバーがある。
+verified: 2026-12-30
+sources:
+  - url: https://northislandbeer.jp/about
+    fetched: 2026-12-30
+    note: 英語名、醸造を始めた年、江別市への移転、名前の移り変わり、直営のビアバー
+  - url: https://northislandbeer.jp/lineup
+    fetched: 2026-12-30
+    note: 定番のビールの一覧
+  - url: https://northislandbeer.jp/
+    fetched: 2026-12-30
+    note: 公式の SNS、通販
+  - url: https://northislandbeer.jp/news/4d5e5deb03
+    fetched: 2026-12-30
+    note: 江別工場の住所（2021 年 4 月のお知らせ）
+beers:
+  - key: pilsner
+    name: ピルスナー
+    name_en: PILSNER
+    style: ピルスナー
+    abv: 5.0
+    ibu: 23
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/pilsner
+    short_description: チェコ産のザーツを使ったピルスナー。定番の 5 種類のうち、下面発酵はこれだけ。
+    description: |
+      低温で長く熟成させ、濾過器で濁りを取り除いたピルスナー。定番の 5 種類のうち、下面発酵はこれだけ。
+
+      ホップはチェコ産のザーツ。喉ごしだけでなく、香りも楽しめるビールを目指して仕込んでいる。公式は、味をクリーンですっきりしたものとし、苦みは程よいと説明している。2024 年に、インターナショナルビアカップで銀賞を受けた。
+    supplement: |
+      ホップ：ザーツ（チェコ産）
+      造り方：下面発酵。低温で長期熟成させ、濾過器で濾過する
+      合う料理：食事全般、フリット
+      飲みごろの温度：5～7℃
+      受賞歴：インターナショナルビアカップ 2024 International-Style Light Lager 銀賞
+    sources:
+      - url: https://northislandbeer.jp/lineup/pilsner
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、ホップ、定番の記述、造り方、香りと味の説明、合う料理、飲みごろの温度、受賞歴
+  - key: brown-ale
+    name: ブラウンエール
+    name_en: BROWN ALE
+    style: アメリカン・ブラウンエール
+    abv: 5.0
+    ibu: 21
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/brownale
+    short_description: カラメルモルトと、ホップのアマリロを使ったブラウンエール。
+    description: |
+      アメリカンスタイルのブラウンエール。造り始めたころは、ホップをしっかり利かせていた。その後、配合を見直し、いまはカラメルモルトの甘さと、ホップのアマリロのシトラス香の釣り合いを重んじている。
+
+      色は茶褐色。公式は、まろやかな口当たりで、麦芽の香ばしさとコクがあり、エール酵母の香りも加わると説明している。モルトビネガーを付けたフィッシュ&チップスを、合う料理に挙げる。
+    supplement: |
+      ホップ：アマリロ
+      麦芽：カラメルモルト
+      酵母：エール酵母
+      合う料理：フィッシュ&チップス（モルトビネガーを付ける）
+      飲みごろの温度：7～10℃
+    sources:
+      - url: https://northislandbeer.jp/lineup/brownale
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、定番の記述、レシピの移り変わり、香りと味の説明、合う料理、飲みごろの温度
+  - key: weizen
+    name: ヴァイツェン
+    name_en: WEIZEN
+    style: ヴァイツェン
+    abv: 5.0
+    ibu: 10
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/weizen
+    short_description: 小麦麦芽に、江別産の小麦「ハルユタカ」を加えて造るヴァイツェン。
+    description: |
+      地元の江別でとれた小麦「ハルユタカ」を、小麦麦芽とは別に加えるヴァイツェン。すっきりした味にするのがねらいだという。酵母を濾過しないので、白く濁っている。
+
+      公式は、苦味を抑えた、口当たりの優しいビールだと説明している。香りの例には、クローブを思わせるスパイス香と、バナナやリンゴを挙げる。
+    supplement: |
+      麦芽：小麦麦芽
+      酵母：ヴァイツェン酵母
+      造り方：小麦麦芽の他に、江別産の小麦「ハルユタカ」を加える。酵母を濾過しない
+      合う料理：お刺身、魚介系メニュー、ソーセージ
+      飲みごろの温度：6～8℃
+    sources:
+      - &lineup
+        url: https://northislandbeer.jp/lineup
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分
+      - url: https://northislandbeer.jp/lineup/weizen
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番の記述、原料、造り方、香りと味の説明、合う料理、飲みごろの温度
+  - key: ipa
+    name: I.P.A.
+    name_kana: いんでぃあぺーるえーる
+    style: IPA
+    abv: 6.5
+    ibu: 65
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/ipa
+    short_description: モザイクやシムコーなど、4 種のホップをドライホッピングするアメリカンスタイルのIPA。
+    description: |
+      モザイク、シムコー、チヌーク、コロンバスの 4 種のホップを、ドライホッピングに使う IPA。苦みと、フレッシュな香りの釣り合いを取るためだという。
+
+      造り始めたころから続く定番で、アメリカンスタイルをもとにしている。公式は、特徴に、強い苦味とシトラス香を挙げる。直営のビアバーでは、厚切りのジンギスカンと合わせることを勧めている。
+    supplement: |
+      ホップ：モザイク、シムコー、チヌーク、コロンバス
+      造り方：ドライホッピング
+      合う料理：チリコンカン、バッファローチキン、厚切りジンギスカン
+      飲みごろの温度：8～11℃
+    sources:
+      - *lineup
+      - url: https://northislandbeer.jp/lineup/ipa
+        fetched: 2026-12-30
+        note: 名前、読み、スタイル、度数、IBU、定番の記述、ホップ、造り方、香りと味の説明、合う料理、飲みごろの温度
+  - key: coriander-black
+    name: コリアンダーブラック
+    name_en: CORIANDER BLACK
+    style: スパイス・ハーブビール
+    abv: 5.5
+    ibu: 14
+    availability: 定番
+    official_url: https://northislandbeer.jp/lineup/corianderblack
+    short_description: コリアンダーの種を使った、上面発酵の黒ビール。
+    description: |
+      コリアンダーの種を、ホップと同じように使う黒ビール。ベルジャンホワイトから着想し、スタウトにコリアンダーを加えたのが始まりだった。葉（パクチー）は入っていない。
+
+      公式は、すりつぶした種には、オレンジに似た香りがあると説明する。ビールは、コクが深く、ロースト香と爽やかな香りを合わせ持つという。カレーのほか、ブラウニーやアップルパイとの組み合わせも勧めている。
+    supplement: |
+      造り方：コリアンダーシードを、ホップと同様に使用する
+      合う料理：コリアンダーを使用したスパイシーなカレー、ブラウニー、アップルパイ
+      飲みごろの温度：7～10℃
+    sources:
+      - url: https://northislandbeer.jp/lineup/corianderblack
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、造ったきっかけ、造り方、香りと味の説明、合う料理、飲みごろの温度
+      - *lineup

@@ -1,0 +1,37 @@
+---
+// 管理画面：ブルワリーを新しく作る。管理画面から足すものは、はじめから確認済み（公開）。
+import { env } from "cloudflare:workers";
+import BreweryForm from "#/components/admin/BreweryForm.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { saveWithImage, willHaveImage } from "#/lib/admin-actions.ts";
+import { EMPTY_BREWERY_FORM, parseBreweryForm, readBreweryFormValues } from "#/lib/admin-forms.ts";
+import { createAdminBrewery } from "#/lib/db/admin-breweries.ts";
+import { listPrefectures } from "#/lib/db/prefectures.ts";
+import { db } from "#/lib/runtime.ts";
+
+const LIST = "/admin/breweries";
+const database = db();
+let values = EMPTY_BREWERY_FORM;
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  values = readBreweryFormValues(form);
+  const parsed = parseBreweryForm(values, { hasLogo: willHaveImage(form, null) });
+  const result = parsed.ok
+    ? await saveWithImage(form, env.MEDIA, "breweries", null, (imageKey) => createAdminBrewery(database, parsed.input, imageKey ?? null))
+    : parsed;
+  if (result.ok) {
+    return Astro.redirect(LIST, 303);
+  }
+  error = result.error;
+  Astro.response.status = 400;
+}
+
+const prefectures = await listPrefectures(database);
+---
+
+<AdminLayout title="ブルワリーを新規作成" trail={[{ label: "ブルワリー管理", href: LIST }, { label: "新規作成" }]}>
+  <h1 class="text-3xl font-bold mb-8">ブルワリーを新規作成</h1>
+  <BreweryForm action={`${LIST}/new`} values={values} error={error} prefectures={prefectures} submitLabel="作成" />
+</AdminLayout>

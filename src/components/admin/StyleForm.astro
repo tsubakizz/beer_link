@@ -1,0 +1,145 @@
+---
+// 管理画面の、ビアスタイルのフォーム（新規作成・編集）。欄と文言は旧版（StyleForm.tsx）と同じ。
+// 旧版との違い：別名は、1 行に 1 つ書く欄（旧版は、1 つずつ足すタグの欄）。味は 0（なし）も選べる（データに 0 がある）。状態の欄を足した。
+import Field from "#/components/admin/Field.astro";
+import FormActions from "#/components/admin/FormActions.astro";
+import StatusFieldset from "#/components/admin/StatusFieldset.astro";
+import { ORIGIN_MAX, OTHER_NAMES_MAX, STYLE_RANGES, type StyleFormValues } from "#/lib/admin-forms.ts";
+import type { Submitter } from "#/lib/db/admin.ts";
+import { SCALE_MAX, SHORT_DESCRIPTION_MAX, STYLE_SCALE_MIN } from "#/lib/db/schema/columns.ts";
+import { flavorLevelLabel, FLAVORS } from "#/lib/flavors.ts";
+import { SUBMIT_NAME_MAX } from "#/lib/submit-form.ts";
+
+type Props = {
+  action: string;
+  values: StyleFormValues;
+  error: string | null;
+  submitLabel: "作成" | "保存";
+  /** 申請した会員（編集のとき） */
+  submitter?: Submitter | null;
+  /** いま保存されている状態が、未確認か（編集のとき） */
+  pending?: boolean;
+};
+
+const { action, values, error, submitLabel, submitter, pending } = Astro.props;
+// 味の強さの選択肢：0（なし）、1（弱め）〜5（強め）
+const levels = Array.from({ length: SCALE_MAX - STYLE_SCALE_MIN + 1 }, (_, index) => {
+  const value = STYLE_SCALE_MIN + index;
+  return { value: String(value), label: `${value}（${flavorLevelLabel(value) ?? "なし"}）` };
+});
+---
+
+<form method="post" action={action} class="space-y-6 max-w-3xl">
+  {
+    error && (
+      <div class="alert alert-error" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">基本情報</legend>
+
+    <div class="space-y-4">
+      <Field id="style-name" name="name" label="スタイル名 *" value={values.name} placeholder="例: ペールエール" maxlength={SUBMIT_NAME_MAX} required />
+      <Field id="style-origin" name="origin" label="発祥地" value={values.origin} placeholder="例: イギリス" maxlength={ORIGIN_MAX} />
+      <Field
+        id="style-short-description"
+        name="short_description"
+        label="短い説明"
+        value={values.shortDescription}
+        maxlength={SHORT_DESCRIPTION_MAX}
+        placeholder="一覧ページ用の短い説明"
+        help={`一覧用、${SHORT_DESCRIPTION_MAX}文字以内`}
+      />
+      <Field id="style-description" name="description" label="説明" value={values.description} rows={4} placeholder="スタイルの詳細な説明を入力..." />
+      <Field id="style-history" name="history" label="歴史・起源" value={values.history} rows={4} placeholder="スタイルの歴史や起源について..." />
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">別名</legend>
+    <Field
+      id="style-other-names"
+      name="other_names"
+      label="別名"
+      value={values.otherNames}
+      rows={3}
+      placeholder={"Pale Ale\nペール・エール"}
+      help={`1 行に 1 つ。${OTHER_NAMES_MAX}個まで。検索のときに、スタイル名と同じように探せます`}
+    />
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">味の特性（{STYLE_SCALE_MIN}-{SCALE_MAX}）</legend>
+
+    <div class="space-y-4">
+      {
+        FLAVORS.map(({ key, label }) => (
+          <div>
+            <label for={`style-${key}`} class="label">
+              <span class="text-base label-text">{label}</span>
+            </label>
+            <select id={`style-${key}`} name={key} class="w-full select select-bordered">
+              <option value="">未設定</option>
+              {levels.map((level) => (
+                <option value={level.value} selected={level.value === values[key]}>
+                  {level.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box border p-4">
+    <legend class="fieldset-legend">スペック</legend>
+
+    <div class="space-y-4">
+      {
+        STYLE_RANGES.map((range) => (
+          <div>
+            <span class="label">
+              <span class="text-base label-text">{range.label}</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <input
+                id={`style-${range.field}-min`}
+                type="number"
+                name={`${range.field}_min`}
+                value={values[`${range.key}Min`]}
+                min={range.min}
+                max={range.max}
+                step={range.integer ? "1" : "0.01"}
+                class="input input-bordered w-24"
+                placeholder="最小"
+                aria-label={`${range.label}の最小`}
+              />
+              <span>-</span>
+              <input
+                id={`style-${range.field}-max`}
+                type="number"
+                name={`${range.field}_max`}
+                value={values[`${range.key}Max`]}
+                min={range.min}
+                max={range.max}
+                step={range.integer ? "1" : "0.01"}
+                class="input input-bordered w-24"
+                placeholder="最大"
+                aria-label={`${range.label}の最大`}
+              />
+            </div>
+            <p class="text-sm text-base-content/70 mt-1">{range.help}</p>
+          </div>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <StatusFieldset idPrefix="style" value={values.status} submitter={submitter} />
+
+  <FormActions cancelHref="/admin/styles" submitLabel={submitLabel} pending={pending} />
+</form>

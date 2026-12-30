@@ -1,0 +1,90 @@
+---
+// ビール一覧の絞り込み。ふつうのフォーム（GET）で、JavaScript なしで動く。
+// 送り先は /beers。空の欄の片付けと、1 つだけの絞り込みの行き先（/beers/style/<番号> など）は、ページの側が決める。
+import AutoSubmit from "#/components/AutoSubmit.astro";
+import { hasBeerConditions, type BeerConditions } from "#/lib/beer-filters.ts";
+import type { BeerFilterOptions } from "#/lib/db/beers.ts";
+
+type Props = {
+  options: BeerFilterOptions;
+  conditions: BeerConditions;
+};
+
+const { options, conditions } = Astro.props;
+
+const selects = [
+  { name: "style", label: "スタイル", current: conditions.styleId, items: options.styles.map(({ id, name }) => ({ value: id, label: name })) },
+  {
+    name: "brewery",
+    label: "ブルワリー",
+    current: conditions.breweryId,
+    items: options.breweries.map(({ id, name }) => ({ value: id, label: name })),
+  },
+  {
+    name: "prefecture",
+    label: "都道府県",
+    current: conditions.prefectureId,
+    items: options.prefectures.map(({ id, name }) => ({ value: id, label: name })),
+  },
+  { name: "bitterness", label: "苦味", current: conditions.bitterness, items: options.bitterness },
+  { name: "abv", label: "アルコール度数", current: conditions.abv, items: options.abv },
+].filter((select) => select.items.length > 0);
+---
+
+<form method="get" action="/beers" class="card bg-base-100 border border-base-300 mb-8">
+  <div class="card-body p-4 sm:p-6">
+    <div class="flex gap-2">
+      <input
+        type="text"
+        name="q"
+        placeholder="ビール名で検索..."
+        aria-label="キーワード検索"
+        class="input input-bordered input-sm flex-1"
+        value={conditions.q ?? ""}
+      />
+      <button type="submit" class="btn btn-primary btn-sm" aria-label="検索">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <span class="hidden sm:inline">検索</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+      {
+        selects.map((select) => (
+          <div class="min-w-0">
+            <label class="label py-1" for={`beer-filter-${select.name}`}>
+              <span class="label-text text-xs font-medium">{select.label}</span>
+            </label>
+            <select id={`beer-filter-${select.name}`} name={select.name} class="select select-bordered select-sm w-full" data-auto-submit>
+              <option value="" selected={select.current === null}>
+                すべて
+              </option>
+              {select.items.map((item) => (
+                <option value={item.value} selected={item.value === select.current}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))
+      }
+
+      {
+        hasBeerConditions(conditions) && (
+          <div class="flex items-end">
+            <a href="/beers" class="btn btn-ghost btn-sm w-full">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              クリア
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</form>
+
+<AutoSubmit />

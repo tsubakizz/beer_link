@@ -1,0 +1,97 @@
+---
+// ヘッダー。組み方は旧版（NavigationClient）と同じ。
+// ログインしていれば「マイページ」、していなければ「ログイン」を出す。
+import Bubbles from "#/components/Bubbles.astro";
+import { LOGO_URL, NAV_ITEMS, SITE_NAME } from "#/lib/site.ts";
+
+const { pathname } = Astro.url;
+const account = Astro.locals.user ? { href: "/mypage", label: "マイページ" } : { href: "/login", label: "ログイン" };
+const linkClass = (href: string) =>
+  pathname.startsWith(href) ? "bg-stout text-lager" : "text-stout hover:bg-stout/10";
+---
+
+<header class="sticky top-0 z-50 bg-lager font-display relative">
+  <Bubbles count={10} variant="header" />
+
+  <div class="container mx-auto px-4 relative z-10">
+    <div class="navbar min-h-16">
+      <div class="flex-1">
+        <a href="/" class="flex items-center gap-2.5">
+          <img src={LOGO_URL} alt={SITE_NAME} width="40" height="40" class="h-10 w-10 rounded-full object-cover" />
+          <span class="text-2xl font-extrabold tracking-tight text-stout">{SITE_NAME}</span>
+        </a>
+      </div>
+
+      <nav class="flex-none hidden lg:flex" aria-label="メインメニュー">
+        <ul class="flex items-center gap-1">
+          {
+            NAV_ITEMS.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={["px-4 py-2 rounded-lg font-bold transition-colors", linkClass(item.href)]}
+                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="flex-none ml-4 hidden lg:block">
+        <a href={account.href} class="btn btn-neutral">{account.label}</a>
+      </div>
+
+      <div class="flex-none lg:hidden ml-2">
+        <button
+          type="button"
+          class="btn btn-square btn-ghost text-stout hover:bg-stout/10"
+          aria-label="メニューを開く"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="lg:hidden bg-lager border-t border-stout/15" hidden>
+    <ul class="container mx-auto px-4 py-2">
+      {
+        NAV_ITEMS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={["block px-4 py-3 rounded-lg font-bold transition-colors", linkClass(item.href)]}
+              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="mt-2 pt-2 border-t border-stout/15">
+        <a href={account.href} class="block px-4 py-3 rounded-lg font-bold text-stout hover:bg-stout/10 transition-colors">{account.label}</a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  // スマホのメニューの開け閉め
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+</script>

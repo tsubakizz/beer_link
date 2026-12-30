@@ -1,0 +1,49 @@
+---
+// 都道府県ごとのビールの一覧。ビールがなければ 404。
+import BeerListPage from "#/components/BeerListPage.astro";
+import { NO_BEER_CONDITIONS } from "#/lib/beer-filters.ts";
+import { listBeerFilterOptions, listBeers } from "#/lib/db/beers.ts";
+import { getPrefecture } from "#/lib/db/prefectures.ts";
+import { paginate } from "#/lib/pagination.ts";
+import { pageNumber, pageOnlyRedirect, positiveId } from "#/lib/query.ts";
+import { db } from "#/lib/runtime.ts";
+import { SITE_NAME } from "#/lib/site.ts";
+
+const database = db();
+const prefectureId = positiveId(Astro.params.id);
+const prefecture = prefectureId === null ? null : await getPrefecture(database, prefectureId);
+if (!prefecture) {
+  return Astro.rewrite("/404");
+}
+const name = prefecture.name;
+const basePath = `/beers/prefecture/${prefecture.id}`;
+const condition = { prefectureId: prefecture.id };
+
+const destination = pageOnlyRedirect(basePath, Astro.url.searchParams);
+if (destination !== null) {
+  return Astro.redirect(destination, 302);
+}
+
+const filters = { ...NO_BEER_CONDITIONS, ...condition, page: pageNumber(Astro.url.searchParams.get("page")) };
+const { beers, totalCount } = await listBeers(database, filters);
+if (totalCount === 0 || filters.page > paginate(filters.page, totalCount).totalPages) {
+  return Astro.rewrite("/404");
+}
+
+const options = await listBeerFilterOptions(database);
+---
+
+<BeerListPage
+  heading={`${name}のビール一覧`}
+  lead={`${name}のブルワリーが醸造するクラフトビールを探索しよう。`}
+  description={`${name}のブルワリーが醸造するクラフトビール一覧。${SITE_NAME}で${name}のビールを見つけよう。`}
+  crumb={name}
+  link={{ href: `/breweries/prefecture/${prefecture.id}`, label: `${name}のブルワリー一覧 →` }}
+  filterNote="都道府県で絞り込み中"
+  basePath={basePath}
+  structured
+  filters={filters}
+  beers={beers}
+  totalCount={totalCount}
+  options={options}
+/>

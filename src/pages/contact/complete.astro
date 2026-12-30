@@ -1,0 +1,31 @@
+---
+// お問い合わせの送信のあとに出すページ。
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { pageTitle } from "#/lib/site.ts";
+---
+
+<BaseLayout title={pageTitle("送信完了")} description="お問い合わせの送信が完了しました" noindex>
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-md mx-auto">
+      <Breadcrumb items={[{ label: "お問い合わせ", href: "/contact" }, { label: "送信完了" }]} />
+
+      <div class="card bg-base-100 border border-base-300">
+        <div class="card-body">
+          <div class="text-center py-8">
+            <div class="text-6xl mb-4">✉️</div>
+            <h1 class="text-2xl font-bold mb-2">送信完了</h1>
+            <p class="text-base-content/70 mb-6">
+              お問い合わせいただきありがとうございます。
+              <br />
+              個人運営のサイトのため、ご返信できない場合がございます。
+              <br />
+              あらかじめご了承ください。
+            </p>
+            <a href="/" class="btn btn-primary">トップページへ</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

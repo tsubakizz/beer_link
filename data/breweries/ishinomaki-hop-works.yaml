@@ -1,0 +1,41 @@
+name: ISHINOMAKI HOP WORKS
+prefecture: 宮城県
+address: 宮城県石巻市中央一丁目3番地14
+founded_year: 2022
+website: https://ishinomakihopworks.com/
+instagram: https://www.instagram.com/ishinomakihopworks/
+facebook: https://www.facebook.com/ishinomakihopworks/
+official_shop: https://ishinomakihop.stores.jp/
+short_description: 宮城県石巻市の醸造所。映画館「日活パール劇場」だった場所で、2022 年 6 月に自社での醸造を始めた。
+description: |
+  ビールには、自社で育てたホップを使う。畑があるのは、東日本大震災で津波の被害を受けた北上町。栽培は 2017 年からで、醸造より先に始まっている。
+
+  石巻市中央に、直営のビアスタンド「ISHINOMAKI HOP WORKS TAPROOM」がある。
+verified: 2026-12-30
+sources:
+  - url: https://ishinomakihopworks.com/story-1/
+    fetched: 2026-12-30
+    note: 自社での醸造を始めた年と月、醸造所の場所の由来
+  - url: https://ishinomakihopworks.com/
+    fetched: 2026-12-30
+    note: 所在する市、ホップの栽培、公式の SNS、通販
+  - url: https://ishinomakihopworks.com/q-a/
+    fetched: 2026-12-30
+    note: 直営のビアスタンド
+  - url: https://www.nta.go.jp/taxes/sake/menkyo/shinki/seizo/02/r06/12/r06.xlsx
+    fetched: 2026-12-30
+    note: 醸造所の所在地（国税庁の製造免許の一覧、令和6年分）
+beers:
+  - key: makikaze-ale
+    name: 巻風エール
+    style: ペールエール
+    short_description: 自社で栽培したホップを使うペールエール。
+    sources: [&top {url: "https://ishinomakihopworks.com/", fetched: 2026-12-30, note: "名前、スタイル、原料"}]
+  - key: makikaze-ipa
+    name: 巻風IPA
+    style: IPA
+    sources: [*top]
+  - key: makikaze-wheat
+    name: 巻風WHEAT
+    style: ヴァイツェン
+    sources: [*top]

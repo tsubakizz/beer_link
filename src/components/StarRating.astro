@@ -1,0 +1,31 @@
+---
+// 星（5 段階）と数字。見るだけのもの。星は、値の分だけ、端数まで塗る（4.2 なら、5 つ目の星の 2 割まで）。
+// 数字を一緒に出す（星だけだと、4.2 と 4.4 の見分けがつかない）。
+type Props = {
+  value: number;
+  size?: "sm" | "md";
+};
+
+const { value, size = "md" } = Astro.props;
+const STAR = "M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9L4.7 18l1.1-6L1.4 7.8l6-.8z";
+const percent = Math.min(Math.max(value / 5, 0), 1) * 100;
+// 平均は小数 1 桁、1 件の星は整数で出す
+const shown = Number.isInteger(value) ? String(value) : value.toFixed(1);
+const starSize = size === "sm" ? "w-4 h-4" : "w-6 h-6";
+---
+
+<span class="inline-flex items-center gap-2 shrink-0" role="img" aria-label={`5段階中 ${shown}`} data-testid="star-rating">
+  <span class="relative inline-flex" aria-hidden="true">
+    <span class="inline-flex text-base-300">
+      {[1, 2, 3, 4, 5].map(() => <svg class={starSize} viewBox="0 0 20 20" fill="currentColor"><path d={STAR} /></svg>)}
+    </span>
+    <span class="absolute inset-y-0 left-0 overflow-hidden text-amber-500" style={`width:${percent.toFixed(1)}%`}>
+      <span class="inline-flex">
+        {[1, 2, 3, 4, 5].map(() => <svg class:list={[starSize, "shrink-0"]} viewBox="0 0 20 20" fill="currentColor"><path d={STAR} /></svg>)}
+      </span>
+    </span>
+  </span>
+  <span class:list={["font-bold tabular-nums", size === "sm" ? "text-sm" : "text-xl"]} aria-hidden="true">
+    {shown}<span class="font-normal text-base-content/70 text-sm"> / 5</span>
+  </span>
+</span>

@@ -1,0 +1,91 @@
+name: くじゅう高原ビール
+prefecture: 大分県
+website: https://kuju-beer-oh.com/
+instagram: https://www.instagram.com/kuju_beer_oh/
+official_shop: https://910beer.stores.jp/
+short_description: 大分県竹田市のブルワリー。「BeerOh」の名前で出す 3 種類と、玄米を使った「南蛮宗麟」を造る。
+verified: 2026-12-30
+sources:
+  - url: https://kuju-beer-oh.com/company/
+    fetched: 2026-12-30
+    note: 会社の所在地（大分県竹田市）、事業の内容
+  - url: https://kuju-beer-oh.com/
+    fetched: 2026-12-30
+    note: 公式の SNS、オンラインストア
+  - url: https://kuju-beer-oh.com/beer/
+    fetched: 2026-12-30
+    note: 造っているビール
+beers:
+  - key: kaze-weizen
+    name: BeerOh 風
+    name_kana: びあおうかぜ
+    style: ヴァイツェン
+    abv: 5.0
+    official_url: https://kuju-beer-oh.com/product-weizen/
+    short_description: ドイツ製造の麦芽を使ったヴァイツェン。
+    description: |
+      麦芽に、ドイツ製造のものを使ったヴァイツェン。公式によれば、モルトの甘みは爽やかで、香りはフルーティ。飲み口はクリアだという。最初の 1 杯にするか、さっぱりした料理に合わせることを勧めている。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、ホップ
+      合う料理：さっぱりした料理
+    sources:
+      - &list {url: "https://kuju-beer-oh.com/beer/", fetched: 2026-12-30, note: "名前、スタイル"}
+      - url: https://kuju-beer-oh.com/product-weizen/
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、香りと味の説明、合う料理
+  - key: hana-brown-ale
+    name: BeerOh 花
+    name_kana: びあおうはな
+    style: ブラウンエール
+    abv: 5.0
+    official_url: https://kuju-beer-oh.com/product-brown-ale/
+    short_description: ドイツ製造の麦芽を使ったブラウンエール。
+    description: |
+      ドイツ製造の麦芽を使ったブラウンエール。公式は、肉料理や、甘辛い味の料理に合わせることを勧めている。
+
+      特徴に挙げているのは、モルトの香ばしさ。苦味はほどほどで、そこに甘みとコクが加わるという説明だ。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、ホップ
+      合う料理：肉料理、甘辛い味付けの料理
+    sources:
+      - *list
+      - url: https://kuju-beer-oh.com/product-brown-ale/
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、香りと味の説明、合う料理
+  - key: hoshi-stout
+    name: BeerOh 星
+    name_kana: びあおうほし
+    style: スタウト
+    abv: 8.0
+    official_url: https://kuju-beer-oh.com/product-stout/
+    short_description: くじゅう連山の伏流水で造る、度数 8% のスタウト。
+    description: |
+      くじゅう連山の天然の伏流水で造る黒ビール。麦芽はドイツ製造。度数は 8% で、「BeerOh」の 3 種類の中では、いちばん高い。
+
+      公式は、後味は軽く、味わいは芳醇だと説明し、ゆっくり飲むことを勧めている。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、ホップ
+      造り方：くじゅう連山の天然伏流水を使う
+    sources:
+      - *list
+      - url: https://kuju-beer-oh.com/product-stout/
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、水、味の説明
+  - key: nanban-sorin
+    name: 南蛮宗麟
+    name_kana: なんばんそうりん
+    custom_style: 玄米ビール
+    abv: 6.0
+    official_url: https://kuju-beer-oh.com/product-sorin/
+    short_description: 麦芽とホップに、大分県産の玄米を合わせて造る。
+    description: |
+      大分県産の玄米を、ドイツ製造の麦芽と合わせて造るビール。
+
+      公式の説明では、玄米は、すっきりした味と、後味に残る香りのもとになっている。ほのかな甘みは、麦芽から来る。飲み始めには、強いキレがあるという。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、玄米（大分産）、ホップ
+    sources:
+      - *list
+      - url: https://kuju-beer-oh.com/product-sorin/
+        fetched: 2026-12-30
+        note: 読み、度数、原材料、香りと味の説明

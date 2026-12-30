@@ -1,0 +1,129 @@
+name: 反射炉ビヤ
+name_en: HANSHARO BEER BREWING
+prefecture: 静岡県
+address: 静岡県伊豆の国市中272-1
+founded_year: 1997
+website: https://kuraya-narusawa.co.jp/brewing/
+x: https://twitter.com/hansharo_beer
+instagram: https://www.instagram.com/hansharo_beer/
+facebook: https://www.facebook.com/hansharobeer
+official_shop: https://hansharo-beer.stores.jp
+short_description: 韮山反射炉のある静岡県伊豆の国市で、1997 年に始まったブルワリー。
+description: |
+  運営は蔵屋鳴沢。反射炉の案内のほか、酒造りや茶の仕事もしてきた会社である。
+
+  定番 3 銘柄と準定番 2 銘柄のほかに、期間を区切った限定のビールを出している。江川太郎左衛門、北条早雲、源頼朝と、歴史上の人物の名前を付けた銘柄がある。
+verified: 2026-12-30
+sources:
+  - url: https://kuraya-narusawa.co.jp/brewing/
+    fetched: 2026-12-30
+    note: 所在地、創設の年、運営の会社、英語名、公式の SNS、通販
+  - url: https://kuraya-narusawa.co.jp/brewing/beer/
+    fetched: 2026-12-30
+    note: 定番・準定番の数、限定のビール
+beers:
+  - key: tarozaemon
+    name: 太郎左衛門
+    style: イングリッシュ・ペールエール
+    abv: 5.0
+    ibu: 25
+    availability: 定番
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e5%a4%aa%e9%83%8e%e5%b7%a6%e8%a1%9b%e9%96%80/
+    short_description: 英国産の麦芽、マリスオッターを使う。名前は、韮山反射炉の建造を立案した代官から。
+    description: |
+      英国産のマリスオッターに、クリスタルモルトを合わせたペールエール。反射炉ビヤは、これをフラッグシップのビールとしている。
+
+      色はアンバー。公式は、香りの例に杏子、焼きりんご、麦芽の香ばしさを挙げ、ぬるくなるにつれて華やかになると説明している。味の特徴は、ホップのコク、麦芽の甘味、紅茶に似た風味だという。名前は、伊豆の代官だった江川太郎左衛門から。韮山反射炉の建造を立案し、日本で初めてパンを焼いた人物とされる。
+    supplement: |
+      ホップ：Admiral、Bramling Cross、East Kent Golding
+      麦芽：マリスオッター（英国産）、クリスタルモルト
+      合う料理：フィッシュ＆チップス
+      名前の由来：韮山反射炉の建造を立案した伊豆の代官、江川太郎左衛門
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e5%a4%aa%e9%83%8e%e5%b7%a6%e8%a1%9b%e9%96%80/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番であること、原料、名前の由来、ホップ、香りと味の説明、合う料理
+  - key: soun
+    name: 早雲
+    style: ペールエール
+    abv: 5.0
+    ibu: 34
+    availability: 定番
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e6%97%a9%e9%9b%b2/
+    short_description: 5 種のホップを使うアメリカンペールエール。2015 年に定番になった。
+    description: |
+      「太郎左衛門」と飲み比べられるビールとして、2015 年に定番へ加えたアメリカンペールエール。あちらがイングリッシュスタイルなのに対し、こちらはアメリカ産のホップを使う。
+
+      公式の説明では、ホップの苦味が後半に出て、麦芽の風味は控えめ。果実味はグレープフルーツ、香りは黄色い柑橘にたとえている。名前は、素浪人から戦国大名になったといわれる北条早雲から。米国でクラフトビールを広めたホームブルワーへの敬意を、この名で表した。World Beer Awards 2025 では、AMERICAN STYLE ALE 部門の世界最高金賞を受けている。
+    supplement: |
+      ホップ：Amarillo、Centenial、Citra、Mosaic、Simcoe
+      合う料理：野菜のフリット
+      受賞歴：World Beer Awards 2025 AMERICAN STYLE ALE部門 世界最高金賞
+      名前の由来：戦国大名の北条早雲（米国のホームブルワーたちへの敬意を表す）
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e6%97%a9%e9%9b%b2/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、定番になった年、ホップ、香りと味の説明、合う料理、受賞歴、名前の由来
+  - key: yoritomo
+    name: 頼朝
+    style: イングリッシュ・ポーター
+    abv: 5.0
+    ibu: 25
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e9%a0%bc%e6%9c%9d/
+    short_description: チョコレートモルトと、Pilgrim、Minstrel のホップを使った黒ビール。
+    description: |
+      英国のブラウンポーターの伝統にならって造る黒ビール。ホップも、イングリッシュホップでそろえた。
+
+      レシピでは、チョコレートモルトの選び方に力を入れた。公式は、キャラメルやチョコレートの香りを出すためだと説明している。飲んだあとには、かすかな甘い香りが長く続くという。名前は、鎌倉幕府を開いた源頼朝から。幕府という形が約 700 年後まで続いたことにちなみ、存続への思いを込めた。
+    supplement: |
+      ホップ：Pilgrim、Minstrel
+      麦芽：チョコレートモルト
+      合う料理：バニラアイス、ローストビーフ
+      名前の由来：鎌倉幕府を築いた源頼朝
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e9%a0%bc%e6%9c%9d/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、香りの説明、合う料理、名前の由来
+  - key: new-world-kolsch
+    name: New World Kölsch
+    style: ケルシュ
+    abv: 5.0
+    ibu: 18
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/new-world-kolsch-2/
+    short_description: ドイツ産のピルスナー麦芽とケルシュの酵母に、Lorien のホップを合わせている。
+    description: |
+      低い温度で、時間をかけて発酵と熟成を行うケルシュ。酵母はエール酵母、麦芽はドイツ産のピルスナー麦芽を使う。ホップは、「New World」ホップと呼ばれるアメリカの新しい品種「Lorien」。ラガービール専用に開発されたものだという。
+
+      公式の説明では、味は軽やかで、キレやのど越しの余韻はラガーに近い。香りの例には、ピルスナー麦芽、レモン、リンゴを挙げている。色はレモンイエロー。WORLD BEER AWARDS のケルシュ部門で、最高金賞を受けている。
+    supplement: |
+      ホップ：Lorien
+      麦芽：ピルスナー麦芽（ドイツ産）
+      酵母：Kölsch酵母
+      造り方：低温で発酵、熟成
+      合う料理：ポテトチップ
+      受賞歴：WORLD BEER AWARDS ケルシュ部門 最高金賞
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/new-world-kolsch-2/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、造り方、香りと味の説明、合う料理、受賞歴
+  - key: osakeman-ipa
+    name: お酒マンIPA
+    style: ベルジャンIPA
+    abv: 6.5
+    ibu: 40
+    official_url: https://kuraya-narusawa.co.jp/brewing/beer/%e3%81%8a%e9%85%92%e3%83%9e%e3%83%b3ipa/
+    short_description: キャンプのブランド「HILLS FIELD」と組んだ IPA。ベルギーの酵母と、6 種のホップを使う。
+    description: |
+      アウトドアで飲むことを考えて造ったベルジャンIPA。キャンプのブランド「HILLS FIELD」との共同のビールで、「キャンプで最高の乾杯をしたい」をテーマにした。
+
+      酵母はベルギーのもので、発酵の温度は高め。ホップは、アメリカンホップを多く使う。公式は、パイナップル、りんご、グレープフルーツ、黄桃を挙げて、トロピカルでフルーティーな香りだと説明している。度数は 6.5% で、ボディはしっかりしているという。「お酒マン」は、酒を心から愛する人たちのこと。
+    supplement: |
+      ホップ：Amarillo、Citra、Idaho7、Mosaic、Sabro、Simcoe
+      酵母：ベルギー酵母
+      造り方：高温度帯で発酵
+      合う料理：みたらし団子の豚バラ巻き
+      名前の由来：お酒を心から愛する人々「お酒マン」
+    sources:
+      - url: https://kuraya-narusawa.co.jp/brewing/beer/%e3%81%8a%e9%85%92%e3%83%9e%e3%83%b3ipa/
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、IBU、原料、組んだ相手、造り方、香りと味の説明、合う料理、名前の由来

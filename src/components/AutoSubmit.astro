@@ -1,0 +1,10 @@
+---
+// data-auto-submit の付いた選択欄を、変えたらそのまま送る（旧版と同じ動き）。
+// JavaScript がなければ、フォームの検索のボタンで送る。
+---
+
+<script>
+  for (const select of document.querySelectorAll("select[data-auto-submit]")) {
+    select.addEventListener("change", () => select.closest("form")?.requestSubmit());
+  }
+</script>

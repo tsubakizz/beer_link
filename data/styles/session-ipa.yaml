@@ -1,0 +1,41 @@
+name: セッションIPA
+summary: セッションIPAとは、IPAらしいホップの香りと風味を、低めの度数で楽しめるビールです。BJCP は、アメリカンIPAを土台にした、度数 3〜5% のものとして扱っています。
+aroma: 度数は低くても、ホップははっきり香ります。醸造の専門誌 Brew Your Own は、度数が同じくらいのアメリカン・ペールエールより、ホップの香りが強いとしています。アメリカの醸造所 Fort George の造り手も、ホップが強烈に香るビールを目指すと話しています。
+taste: Brew Your Own によると、ホップの風味は、同じくらいの度数のペールエールより強く出ます。苦味については、BJCP にも、セッションIPAだけの目安はありません。Fort George の造り手が目指すのは、苦味が弱く、口をすぼめるような苦さのないものです。水っぽくせず、味をしっかり出すことも挙げています。一方、BJCP は、セッションIPAを含む Specialty IPA 全体の苦味を、ふつう、やや強めから非常に強めとしています。
+mouthfeel: 度数を抑えながら、飲みごたえを残そうとする造り手がいます。アメリカの醸造所 Lawson's Finest Liquids の造り手は、できるだけボディと厚みを持たせた、度数の低いIPAだと説明しています。
+ingredients: Brew Your Own は、煮沸の終わり際や、そのあとにホップを集中して加える「ホップバースト」という方法を紹介しています。苦味の大半も、この遅い段階のホップから引き出します。ドライホップで、さらに香りを足すこともできます。同じ記事には、厚みを出す工夫として、フレーク状のオーツ麦を使うレシピや、麦芽を高めの温度で糖化するレシピが載っています。
+differences:
+  - style: IPA
+    text: BJCP によると、セッションIPAは、アメリカンIPAを土台にして、度数を 3〜5% に抑えたものです。アメリカンIPAの度数の目安は、5.5〜7.5% です。
+  - style: ペールエール
+    text: Brew Your Own によると、アメリカン・ペールエールと度数は同じくらいで、苦味の数値も近いことがあります。違うのはホップの風味と香りで、セッションIPAのほうが強く出ます。
+examples:
+  - name: Boulevard Pop Up Session IPA
+  - name: Fort George Suicide Squeeze IPA
+  - name: Founders All Day IPA Session Ale
+  - name: Sierra Nevada Nooner Session IPA
+faqs:
+  - q: セッションIPAの度数と苦味は、どのくらいですか？
+    a: BJCP 2021 は、Specialty IPA のうち度数 3〜5% のものを「セッション」に区分しています。苦味の単位（IBU）には、セッションIPAだけの目安がありません。参考になるのは個々のビールの値で、Brew Your Own のレシピでは、Boulevard の Pop Up Session IPA が 41、Fort George の Suicide Squeeze IPA が 48 です。スタイル全体の幅を示すものではありません。
+  - q: 「セッション」と呼べる度数に、決まりはありますか？
+    a: 資料によって違います。Brew Your Own は、セッションビール全般について、上限を 4.5% とする専門家が多い一方で、4% とする人も、5% とする媒体もあると紹介しています。BJCP 2021 の Specialty IPA の区分では、5% までです。
+  - q: 決まったスタイルとして、認められているのですか？
+    a: BJCP 2021 に、セッションIPAだけのページはありません。Specialty IPA（21B）の中で、アメリカンIPAを土台に、強さを「セッション」としたものとして扱われます。ほかの種類のIPAを低い度数で造ったものも、同じ分類に入ります。
+classifications:
+  - guide: BJCP 2021
+    code: 21B
+    name: Specialty IPA
+specs:
+  abv_min: 3
+  abv_max: 5
+verified: 2026-12-30
+sources:
+  - url: https://www.bjcp.org/style/2021/21/21B/specialty-ipa/
+    fetched: 2026-12-30
+    note: セッションIPAの扱い、強さの区分と度数の幅、Specialty IPA 全体の苦味、分類
+  - url: https://www.bjcp.org/style/2021/21/21A/american-ipa/
+    fetched: 2026-12-30
+    note: 土台になるアメリカンIPAの度数の幅
+  - url: https://byo.com/articles/session-ipa-clones/
+    fetched: 2026-12-30
+    note: 醸造の専門誌の記事。造り手の説明（香り・味・ボディ）、ホップの加え方、レシピの数値、ペールエールとの違い、度数の上限の諸説、銘柄

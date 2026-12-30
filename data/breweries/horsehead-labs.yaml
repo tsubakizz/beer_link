@@ -1,0 +1,122 @@
+name: HORSEHEAD LABS
+prefecture: 静岡県
+address: 静岡県静岡市清水区蒲原2-4-8（スルガノヴィレッジ内）
+website: https://horsehead-labs.com/
+x: https://x.com/HORSEHEAD_LABS
+instagram: https://www.instagram.com/horseheadlabs
+official_shop: https://horsehead.base.shop/
+short_description: 静岡市清水区、JR 新蒲原駅の近くに工場を置くブルワリー。日本酒の酒粕を使った IPA も造る。
+description: |
+  酒粕の IPA は、富士高砂酒造や三和酒造など、組む酒蔵を変えながら出している。
+
+  ビールには、醸造長が造りたいものを造る「馬頭」や、「クラフトビールはむずかしくない」を掲げる「じくうラボ。」といったシリーズがある。
+verified: 2026-12-30
+sources:
+  - url: https://horsehead-labs.com/
+    fetched: 2026-12-30
+    note: 工場の所在地、最寄りの駅、公式の SNS、通販
+  - url: https://horsehead.base.shop/
+    fetched: 2026-12-30
+    note: 酒粕を使った IPA と、組んでいる酒蔵
+  - url: https://horsehead.base.shop/items/67630505
+    fetched: 2026-12-30
+    note: 「馬頭」のシリーズの説明
+  - url: https://horsehead.base.shop/items/74175636
+    fetched: 2026-12-30
+    note: 「じくうラボ。」のシリーズの説明
+beers:
+  - key: kambara-ale
+    name: 蒲原エール
+    style: IPA
+    abv: 7.0
+    official_url: https://horsehead.base.shop/items/75824429
+    short_description: 御殿山の伏流水を、水質を調整せずに使う DDH-IPA。ホップは、シトラ、シムコー、アマリロ。
+    description: |
+      土地の水を基準にして、レシピを組んだ IPA。水は御殿山の伏流水で、ミネラル分を調整しない。この造り方は、初めての試みだったという。ベースの麦芽はマリスオッター。
+
+      名前は、醸造所が拠点を置く蒲原宿から。構想が出たのは、立ち上げの約半年後だった。名産の蜜柑や茶葉を使うことも考えたが、見送っている。香りと色は、蜜柑や松など、この土地を思わせるものを目指した、と公式は説明している。
+    supplement: |
+      原材料：麦芽、糖類、ホップ、オーツ麦、酵母、カラギナン
+      ホップ：シトラ、シムコー、アマリロ
+      麦芽：マリスオッター
+      造り方：御殿山の伏流水を、水質を調整せずに使う
+      合う料理：桜えびのかき揚げ、チーズたっぷりのピッツァ（クアトロフォルマッジ）
+      受賞歴：Japan Great Beer Awards 2024 銀賞
+      名前の由来：醸造所の拠点である蒲原宿
+    sources:
+      - url: https://horsehead.base.shop/items/75824429
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DDH-IPA」）、度数、原料、原材料、造り方、造った経緯、合う料理、受賞歴、名前の由来
+  - key: kambara-hazy
+    name: 蒲原ヘイジー
+    style: ヘイジーIPA
+    abv: 5.5
+    official_url: https://horsehead.base.shop/items/79485343
+    short_description: オーツ麦と乳糖を使ったヘイジーIPA。
+    description: |
+      「クラフトビールをもっと身近に」という、醸造所の立ち上げからのテーマに沿って造った New England IPA。オーツ麦と乳糖を使い、度数は 5.5%。
+
+      公式は、豊かな香りがあり、すっきりとしたシンプルなビールだと説明している。以前には、レモングラスを使った度数が低めの New England IPA「April Come She Will」を出した。クラフトビールをふだんあまり飲まない人からも、好評だったという。
+    supplement: |
+      原材料：麦芽、オーツ麦、ホップ、乳糖、酵母、カラギナン
+      受賞歴：International Beer Cup 2025 銀賞、Japan Great Beer Awards 2024 銀賞
+    sources:
+      - url: https://horsehead.base.shop/items/79485343
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DH NewEngland IPA」）、度数、原料、原材料、造った経緯、香りと味の説明、受賞歴
+  - key: blue-hour-session-ipa
+    name: Blue Hour Session IPA
+    style: セッションIPA
+    abv: 4.5
+    official_url: https://horsehead.base.shop/items/74175636
+    short_description: 「じくうラボ。」の第 3 弾。Nelson Sauvin と、自社の畑で採れたホップを使う。
+    description: |
+      IPA は苦い、度数が高くてあまり飲めない、と感じている人に向けて設計したセッションIPA。度数は 4.5% に抑えた。自社の畑のホップは、アロマホップとして使っている。
+
+      公式は、Nelson Sauvin の香りを白ブドウにたとえ、すっきりしたフルーティーさは小麦によるものだと説明している。ラベルのモデルは、製造所に近い富士川滑空場。日が沈み、夜になったころの「青の時間」を題材にしている。
+    supplement: |
+      原材料：麦芽、ホップ、酵母、カラギナン
+      ホップ：Nelson Sauvin、自社圃場で収穫したホップ
+    sources:
+      - url: https://horsehead.base.shop/items/74175636
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、ホップ、原材料、造った目的、香りと味の説明、ラベルの題材
+  - key: nayuta
+    name: 那由多 10^60
+    style: IPA
+    abv: 7.0
+    official_url: https://horsehead.base.shop/items/67630505
+    short_description: 「馬頭」の第一弾の DDH-IPA。センテニアルなど 4 種のホップを使い、仕込みごとに売り切る。
+    description: |
+      醸造長が、手間も採算も考えずに造りたいものを造る「馬頭」ブランドの、最初のビール。スタイルは DDH-IPA。名前の那由多は、10 の 60 乗を意味する。
+
+      ホップは 4 種を、4 度に分けて大量に入れる。ベースの麦芽は、イギリス産のマリス・オッターだけを使った。公式は、香りは柑橘から始まると説明している。合わせる料理には、四川麻婆豆腐やアジアンカレーを挙げている。ラベルに描いたのは、草木がどこまでも続く世界。
+    supplement: |
+      原材料：麦芽、糖類、ホップ、オーツ麦、酵母、カラギナン
+      ホップ：センテニアルを含む4種
+      麦芽：マリス・オッター（イギリス産）
+      造り方：ホップを四度に分けて投入
+      合う料理：アジアンカレー、四川麻婆豆腐、スパイシーなスナック
+      名前の由来：10の60乗を意味する「那由多」
+    sources:
+      - url: https://horsehead.base.shop/items/67630505
+        fetched: 2026-12-30
+        note: 名前、スタイル（「DDH-IPA」）、度数、ホップ、売り方、原材料、麦芽、造り方、香りの説明、合う料理、名前の由来
+  - key: suruga-no-shizuku
+    name: SURUGA NO SHIZUKU
+    style: フルーツビール
+    abv: 4.5
+    official_url: https://horsehead.base.shop/items/118963169
+    short_description: 静岡産の柑橘、スルガエレガントの果汁と果皮を使ったエール。
+    description: |
+      スルガエレガントは、静岡で生まれた柑橘で、全国にはまだあまり出回っていない。その香りを生かそうと、果汁と果皮の両方を使って造ったフルーツエールである。原材料には、食塩とぶどう糖も入る。
+
+      公式は、柑橘の香りは濃厚で、苦味はほどよいと説明している。度数は 4.5% で、飲み口は軽いという。ラベルには、静岡市清水区の広報キャラクター「シズラ」がいる。2025 年に、International Beer Cup で銀賞を受けた。
+    supplement: |
+      原材料：麦芽、スルガエレガント果汁、スルガエレガント果皮、ぶどう糖、ホップ、食塩、酵母／カラギナン
+      合う料理：フィッシュアンドチップス、豚の生姜焼き
+      受賞歴：International Beer Cup 2025 銀賞
+    sources:
+      - url: https://horsehead.base.shop/items/118963169
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原料、原材料、香りと味の説明、合う料理、受賞歴、ラベルの題材

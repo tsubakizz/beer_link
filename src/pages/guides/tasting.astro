@@ -1,0 +1,212 @@
+---
+// ガイド：テイスティング（香り・味・見た目の楽しみ方、フードペアリング）。文言は旧版のまま。
+import BeerGlass from "#/components/BeerGlass.astro";
+import Breadcrumb from "#/components/Breadcrumb.astro";
+import GuideCallout from "#/components/GuideCallout.astro";
+import GuideHero from "#/components/GuideHero.astro";
+import BaseLayout from "#/layouts/BaseLayout.astro";
+import { GUIDE_LOOKS } from "#/lib/guides.ts";
+import { pageTitle } from "#/lib/site.ts";
+
+const preparations = [
+  { title: "適切な温度", text: "スタイルによって最適な温度が異なります。 ラガーは4〜7℃、エールは8〜12℃、スタウトは10〜14℃が目安。" },
+  { title: "グラス選び", text: "グラスの形状で香りの立ち方が変わります。 迷ったらチューリップ型がおすすめ。清潔なグラスを使いましょう。" },
+  { title: "注ぎ方", text: "グラスを45度に傾けてゆっくり注ぎ、最後は立てて泡を作ります。 泡は香りを閉じ込め、酸化を防ぐ役割があります。" },
+  { title: "避けるべきこと", text: "強い香水や食後すぐのテイスティングは避けましょう。 タバコの煙や香りの強い食べ物も味覚に影響します。" },
+];
+
+const steps = [
+  {
+    title: "見る",
+    english: "Appearance",
+    text: "グラスを光にかざして観察します。",
+    points: [
+      ["色", "薄い黄色から真っ黒まで様々"],
+      ["透明度", "クリア or にごり（ヘイジー）"],
+      ["泡", "きめ細かさ、持続性、色"],
+      ["炭酸", "泡の立ち上がり具合"],
+    ],
+  },
+  {
+    title: "嗅ぐ",
+    english: "Aroma",
+    text: "グラスを回して香りを立たせ、鼻を近づけて嗅ぎます。",
+    points: [
+      ["モルト由来", "パン、ビスケット、カラメル、コーヒー、チョコレート"],
+      ["ホップ由来", "柑橘、松、草、花、トロピカルフルーツ"],
+      ["酵母由来", "バナナ、クローブ、スパイス"],
+      ["その他", "アルコール、酸味、木樽の香りなど"],
+    ],
+  },
+  {
+    title: "味わう",
+    english: "Taste",
+    text: "一口含んで舌全体に行き渡らせます。",
+    points: [
+      ["甘味", "モルトの残糖による甘さ"],
+      ["苦味", "ホップや焙煎麦芽の苦さ"],
+      ["酸味", "特にサワービールやランビックで顕著"],
+      ["塩味", "ゴーゼなど一部のスタイル"],
+      ["うま味", "熟成により生まれることも"],
+    ],
+  },
+  {
+    title: "感じる",
+    english: "Mouthfeel",
+    text: "口の中での触感や質感を感じ取ります。",
+    points: [
+      ["ボディ", "ライト、ミディアム、フル（重さ・厚み）"],
+      ["炭酸感", "シャープ、クリーミー、フラット"],
+      ["収斂性", "渋み、ドライ感"],
+      ["温感", "アルコールによる温かさ"],
+    ],
+  },
+  {
+    title: "余韻",
+    english: "Finish",
+    text: "飲み込んだ後に残る味わいを感じます。",
+    points: [
+      ["長さ", "短い、中程度、長い"],
+      ["変化", "最初と最後で味が変わるか"],
+      ["後味", "苦い、甘い、ドライ、クリーンなど"],
+      ["次の一口", "また飲みたくなるか"],
+    ],
+  },
+];
+
+// srm は、絵のための決めごと（色の濃さの目安）
+const pairings = [
+  { style: "ピルスナー", srm: 4, food: "寿司、天ぷら、サラダ、軽めの魚料理" },
+  { style: "ペールエール", srm: 8, food: "ハンバーガー、フライドチキン、ピザ" },
+  { style: "IPA", srm: 10, food: "スパイシーなカレー、タイ料理、メキシカン" },
+  { style: "ヴァイツェン", srm: 4, food: "ソーセージ、シーフード、フルーツデザート" },
+  { style: "スタウト", srm: 35, food: "牡蠣、BBQ、チョコレートデザート" },
+  { style: "サワービール", srm: 6, food: "チーズ、前菜、デザート全般" },
+];
+
+const principles = [
+  { name: "同調", text: "似た風味を合わせる（チョコレートケーキ × スタウト）" },
+  { name: "対比", text: "異なる要素を引き立てる（辛い料理 × IPA）" },
+  { name: "洗い流し", text: "脂っこい料理をさっぱりさせる（揚げ物 × ピルスナー）" },
+];
+---
+
+<BaseLayout
+  title={pageTitle("テイスティングガイド - ビールの味わい方")}
+  description="ビールのテイスティング方法を学ぼう。香り、味、見た目の楽しみ方から、フードペアリングまで詳しく解説します。"
+  canonicalPath="/guides/tasting"
+>
+  <div class="container mx-auto px-4 py-8">
+    <Breadcrumb items={[{ label: "ガイド", href: "/guides" }, { label: "テイスティングガイド" }]} />
+    <GuideHero
+      heading="テイスティングガイド"
+      lead="ビールをより深く楽しむためのテイスティング方法をマスターしよう"
+      look={GUIDE_LOOKS.tasting}
+    />
+
+    <article class="max-w-5xl mx-auto space-y-16 md:space-y-24">
+      <section>
+        <h2 class="text-3xl md:text-4xl font-bold mb-5">テイスティングの準備</h2>
+        <p class="leading-loose max-w-3xl">
+          ビールを最大限に楽しむためには、適切な準備が大切です。 以下のポイントを押さえて、ベストな状態でテイスティングしましょう。
+        </p>
+        <div class="grid md:grid-cols-2 gap-x-10 gap-y-8 mt-8">
+          {
+            preparations.map((item) => (
+              <div class="border-t-4 border-lager pt-4">
+                <h3 class="text-xl font-bold">{item.title}</h3>
+                <p class="text-base-content/80 leading-relaxed mt-2">{item.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-3xl md:text-4xl font-bold mb-5">テイスティングの5ステップ</h2>
+        <p class="leading-loose max-w-3xl">
+          プロのテイスターも実践している基本的なステップです。 順番に行うことで、ビールの特徴をより深く理解できます。
+        </p>
+        <ol class="mt-8 border-b border-base-300">
+          {
+            steps.map((step, index) => (
+              <li class="grid md:grid-cols-[5rem_1fr_1.4fr] gap-x-6 gap-y-4 border-t border-base-300 py-8">
+                <span class="font-display text-6xl md:text-7xl font-extrabold leading-none text-primary" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 class="text-2xl md:text-3xl font-bold">
+                    {step.title} <span class="text-base text-base-content/70">({step.english})</span>
+                  </h3>
+                  <p class="text-base-content/80 leading-relaxed mt-2">{step.text}</p>
+                </div>
+                <dl class="space-y-2">
+                  {step.points.map(([name, text]) => (
+                    <div class="grid grid-cols-[6.5rem_1fr] gap-3 leading-relaxed">
+                      <dt class="font-bold">{name}</dt>
+                      <dd class="text-base-content/80">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="text-3xl md:text-4xl font-bold mb-5">フードペアリング</h2>
+        <p class="leading-loose max-w-3xl">
+          ビールと料理の組み合わせで、両方の美味しさが引き立ちます。 基本的なペアリングの考え方を覚えておきましょう。
+        </p>
+        <table class="w-full mt-8 text-left border-b border-base-300">
+          <thead>
+            <tr class="text-sm text-base-content/70">
+              <th scope="col" class="py-3 pr-4 font-medium">ビアスタイル</th>
+              <th scope="col" class="py-3 font-medium">相性の良い料理</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              pairings.map((pairing) => (
+                <tr class="border-t border-base-300">
+                  <th scope="row" class="py-4 pr-4 font-display font-bold text-sm md:text-lg whitespace-nowrap">
+                    <span class="flex items-center gap-2 md:gap-5">
+                      <span class="w-9 shrink-0 flex justify-center">
+                        <BeerGlass styleName={pairing.style} srmMin={pairing.srm} srmMax={pairing.srm} class="h-12 w-auto" />
+                      </span>
+                      {pairing.style}
+                    </span>
+                  </th>
+                  <td class="py-4 text-base-content/80 leading-relaxed">{pairing.food}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+
+        <div class="bg-stout text-foam rounded-2xl p-6 md:p-10 mt-10">
+          <h3 class="text-xl md:text-2xl font-bold mb-6">ペアリングの基本原則</h3>
+          <dl class="grid md:grid-cols-3 gap-6 md:gap-8">
+            {
+              principles.map((principle) => (
+                <div>
+                  <dt class="font-display text-xl font-bold text-lager">{principle.name}</dt>
+                  <dd class="leading-relaxed mt-2">{principle.text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <GuideCallout
+        heading="実践してみよう！"
+        text="知識を学んだら、実際にビールをテイスティングしてみましょう。 感じたことをレビューに残すと、自分の好みが見えてきます。"
+      >
+        <a href="/beers" class="btn btn-neutral">ビールを探す</a>
+        <a href="/styles" class="btn btn-outline">スタイルから選ぶ</a>
+      </GuideCallout>
+    </article>
+  </div>
+</BaseLayout>

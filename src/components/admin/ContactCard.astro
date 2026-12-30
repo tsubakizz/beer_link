@@ -1,0 +1,71 @@
+---
+// お問い合わせ 1 件：状態を変えるボタン、本文、管理者メモ、返信のリンク。組み方は旧版（ContactCard.tsx）と同じ（色は、テーマの色）。
+// ボタンは、いまの一覧の URL へ POST する（受ける側は src/lib/admin-actions.ts の runContactAction）。
+// 旧版との違い：本文の開け閉めと、メモの欄は、JavaScript なしで動く形にした（details と、いつも出ている欄）。
+// 未対応のものは、本文をはじめから開けておく。
+import { ADMIN_NOTE_MAX, CONTACT_STATUS_BADGES, CONTACT_STATUS_LABELS, contactTransitions, replyMailto } from "#/lib/admin.ts";
+import { formatDateTime } from "#/lib/beer-format.ts";
+import type { AdminContact } from "#/lib/db/contacts.ts";
+
+type Props = AdminContact;
+
+const { contact, submitter } = Astro.props;
+---
+
+<div class="card bg-base-100 shadow" data-testid="contact-card">
+  <div class="card-body">
+    {/* スマホの幅では、件名の下にボタンを置く（横に並べると、件名が 1 文字ずつ折れる） */}
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div class="sm:flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-2">
+          <span class:list={["badge whitespace-nowrap", CONTACT_STATUS_BADGES[contact.status]]}>{CONTACT_STATUS_LABELS[contact.status]}</span>
+          <h2 class="card-title text-lg break-words min-w-0">{contact.subject}</h2>
+        </div>
+        <p class="text-sm text-base-content/70 break-all">{contact.name} &lt;{contact.email}&gt;</p>
+        <p class="text-xs text-base-content/50 mt-1">
+          {submitter && <span>会員: {submitter.displayName || submitter.email} / </span>}
+          <time datetime={contact.createdAt.toISOString()}>{formatDateTime(contact.createdAt)}</time>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        {
+          contactTransitions(contact.status).map((transition) => (
+            <form method="post">
+              <input type="hidden" name="action" value="status" />
+              <input type="hidden" name="id" value={contact.id} />
+              <input type="hidden" name="status" value={transition.status} />
+              <button type="submit" class:list={["btn btn-sm", transition.className]}>
+                {transition.label}
+              </button>
+            </form>
+          ))
+        }
+      </div>
+    </div>
+
+    <details class="mt-4" open={contact.status === "pending"}>
+      <summary class="text-sm text-primary cursor-pointer hover:underline">内容を表示</summary>
+      <div class="mt-2 p-4 bg-base-200 rounded-lg whitespace-pre-wrap break-words text-sm" data-testid="contact-message">{contact.message}</div>
+    </details>
+
+    <form method="post" class="mt-4 pt-4 border-t border-base-200">
+      <input type="hidden" name="action" value="note" />
+      <input type="hidden" name="id" value={contact.id} />
+      <label for={`contact-note-${contact.id}`} class="text-sm font-semibold">管理者メモ</label>
+      <textarea
+        id={`contact-note-${contact.id}`}
+        name="note"
+        class="textarea textarea-bordered w-full text-sm mt-2"
+        rows="3"
+        maxlength={ADMIN_NOTE_MAX}
+        placeholder="メモを入力...">{contact.adminNote ?? ""}</textarea
+      >
+      <button type="submit" class="btn btn-primary btn-sm mt-2">メモを保存</button>
+    </form>
+
+    <div class="mt-4">
+      <a href={replyMailto(contact.email, contact.subject)} class="btn btn-outline btn-sm">メールで返信</a>
+    </div>
+  </div>
+</div>

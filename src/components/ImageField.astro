@@ -1,0 +1,80 @@
+---
+// 画像を 1 枚選ぶ欄。選んだら、その場で見せる。大きな写真は、送る前にブラウザの側で縮める（長い辺を 1600px まで）。
+// JavaScript がなければ、選んだままの大きさで送る（サーバーの側の上限は src/lib/uploads.ts）。
+import { imageUrl } from "#/lib/runtime.ts";
+
+type Props = {
+  name: string;
+  /** いま付いている画像のキー（編集のとき） */
+  currentKey?: string | null;
+  /** 「画像を外す」のチェックの名前。書かなければ、外す欄を出さない */
+  removeName?: string;
+};
+
+const { name, currentKey, removeName } = Astro.props;
+---
+
+<div class="space-y-3" data-image-field>
+  {
+    currentKey && (
+      <div class="flex items-center gap-4">
+        <img src={imageUrl(currentKey)} alt="いまの画像" width="120" height="120" class="rounded-lg w-28 h-28 object-contain bg-base-200" />
+        {removeName && (
+          <label class="label cursor-pointer gap-2">
+            <input type="checkbox" name={removeName} value="1" class="checkbox checkbox-sm" />
+            <span class="label-text">この画像を外す</span>
+          </label>
+        )}
+      </div>
+    )
+  }
+  <input type="file" name={name} accept="image/jpeg,image/png,image/webp" class="file-input file-input-bordered w-full" aria-label="画像を選ぶ" />
+  <img alt="選んだ画像" class="rounded-lg max-h-48 object-contain bg-base-200 hidden" data-image-preview />
+  <p class="text-xs text-base-content/70">JPEG・PNG・WebP、8MB まで</p>
+</div>
+
+<script>
+  const MAX_SIDE = 1600;
+
+  async function shrink(file: File): Promise<File> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 1024 * 1024) {
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    return blob && blob.size < file.size ? new File([blob], "image.jpg", { type: "image/jpeg" }) : file;
+  }
+
+  for (const field of document.querySelectorAll("[data-image-field]")) {
+    const input = field.querySelector("input[type=file]");
+    const preview = field.querySelector("[data-image-preview]");
+    if (!(input instanceof HTMLInputElement) || !(preview instanceof HTMLImageElement)) {
+      continue;
+    }
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) {
+        preview.classList.add("hidden");
+        return;
+      }
+      try {
+        const small = await shrink(file);
+        if (small !== file) {
+          const transfer = new DataTransfer();
+          transfer.items.add(small);
+          input.files = transfer.files;
+        }
+        preview.src = URL.createObjectURL(small);
+        preview.classList.remove("hidden");
+      } catch {
+        // 縮められなければ、選んだままを送る（サーバーの側で確かめる）
+        preview.classList.add("hidden");
+      }
+    });
+  }
+</script>

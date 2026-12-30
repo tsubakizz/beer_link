@@ -1,0 +1,81 @@
+name: HINO BREWING
+prefecture: 滋賀県
+founded_year: 2018
+website: https://hinobrewing.jp/
+official_shop: https://hinobrewing.official.ec/
+short_description: 滋賀県日野町のブルワリー。各地の祭りを応援するビールを掲げ、2018 年に醸造を始めた。
+description: |
+  定番は、350ml 缶の 4 種と、瓶の中で熟成させる 750ml の 3 種。
+
+  瓶のプレミアムエールには、日野町の綿向神社に咲くシャクナゲから採った野生酵母を使う。長浜バイオ大学との共同研究で、醸造に使えるようにしたもの。
+verified: 2026-12-30
+sources:
+  - url: https://hinobrewing.official.ec/p/00010
+    fetched: 2026-12-30
+    note: 拠点の町、醸造を始めた年、祭りとの関わり
+  - url: https://hinobrewing.jp/
+    fetched: 2026-12-30
+    note: 公式の通販
+  - url: https://hinobrewing.official.ec/items/all
+    fetched: 2026-12-30
+    note: 定番の缶と瓶の種類
+  - url: https://hinobrewing.official.ec/items/145841445
+    fetched: 2026-12-30
+    note: プレミアムエールの酵母
+beers:
+  - key: yareyare-ale
+    name: ヤレヤレエール
+    style: ペールエール
+    abv: 5.0
+    ibu: 35
+    availability: 定番
+    sources: [&cans {url: "https://hinobrewing.official.ec/items/145841888", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、定番の区分、原料と造り方"}]
+  - key: bakalager
+    name: バカラガー
+    style: ラガー
+    abv: 5.0
+    ibu: 30
+    availability: 定番
+    short_description: 約 90 日かけて熟成させる、チェコスタイルのラガー。
+    sources: [*cans]
+  - key: dontoyare-ipa
+    name: ドントヤレIPA
+    style: ヘイジーIPA
+    abv: 5.5
+    ibu: 35
+    availability: 定番
+    sources: [*cans]
+  - key: kudari-stout
+    name: クダリスタウト
+    style: スタウト
+    abv: 5.5
+    ibu: 28
+    availability: 定番
+    short_description: 専門の焙煎店がブレンドしたコーヒーを使うスタウト。
+    sources: [*cans]
+  - key: premium-ale
+    name: プレミアムエール
+    custom_style: Farmhouse Ale
+    abv: 10.0
+    ibu: 29
+    availability: 定番
+    short_description: シャクナゲから採った野生酵母で造る、瓶内熟成のビール。副原料は米と黒糖。
+    sources:
+      - &bottles {url: "https://hinobrewing.official.ec/items/145841445", fetched: 2026-12-30, note: "名前、度数、IBU、定番の区分、原料と造り方"}
+      - &all {url: "https://hinobrewing.official.ec/items/all", fetched: 2026-12-30, note: "スタイル"}
+  - key: sour-barley-wine
+    name: サワーバーレーワイン
+    style: バーレイワイン
+    abv: 9.0
+    ibu: 56
+    availability: 定番
+    short_description: 野生酵母を使い、米と黒糖を加えた瓶内熟成のビール。
+    sources: [*bottles, *all]
+  - key: baltic-porter
+    name: バルティックポーター
+    style: バルチックポーター
+    abv: 8.0
+    ibu: 30
+    availability: 定番
+    short_description: ラガー酵母を使い、低温で発酵させたあと、長く熟成させる。副原料は黒糖。
+    sources: [*bottles, *all]

@@ -1,0 +1,58 @@
+name: NAT.BREW
+name_kana: なっとぶりゅー
+prefecture: 富山県
+address: 富山県南砺市山見1721
+website: https://www.nat-brew.com/
+instagram: https://www.instagram.com/nat.brew_inami/
+facebook: https://www.facebook.com/NAT.BREW.INAMI
+official_shop: https://natbrew.stores.jp/
+short_description: 富山県南砺市井波の小さな醸造所。クロモジや柿を使ったビールのほか、ミードとハードサイダーも造る。
+description: |
+  名前の NAT. は、英語の Native を縮めたもの。開業のきっかけは、米国オレゴン州ポートランドでクラフトビールの醸造所を知ったこと。造りには、ワイン醸造の経験を生かしている。
+verified: 2026-12-30
+sources:
+  - url: https://www.nat-brew.com/
+    fetched: 2026-12-30
+    note: 読み、所在地（英語の表記）、公式の SNS、通販
+  - url: https://www.nat-brew.com/about
+    fetched: 2026-12-30
+    note: 名前の由来、開業のきっかけ、「富山県南砺市井波」の漢字の表記、造りの体制
+  - url: https://www.nat-brew.com/visit
+    fetched: 2026-12-30
+    note: 所在地（英語の表記）、「南砺市山見」の漢字の表記
+  - url: https://www.nat-brew.com/collectionexperience
+    fetched: 2026-12-30
+    note: 造っているもの
+beers:
+  - key: hey-hey-hoo
+    name: HEY HEY HOO
+    style: ペールエール
+    abv: 5.5
+    ibu: 38
+    short_description: クロモジを使ったペールエール。
+    sources: [&collection {url: "https://www.nat-brew.com/collectionexperience", fetched: 2026-12-30, note: "名前、スタイル、度数、IBU、原料"}]
+  - key: kuma-massigura
+    name: KUMA Massigura
+    style: ヘイジーIPA
+    abv: 6.0
+    ibu: 10
+    short_description: 柿の果実を使ったヘイジー IPA。
+    sources: [*collection]
+  - key: professors
+    name: Professors
+    style: ピルスナー
+    abv: 5.0
+    ibu: 15
+    sources: [*collection]
+  - key: neo-inami
+    name: NEO INAMI
+    style: IPA
+    abv: 7.5
+    ibu: 45
+    sources: [*collection]
+  - key: kusa-kusa-no-kusa
+    name: Kusa Kusa no KUSA
+    style: トリプルIPA
+    abv: 10.0
+    ibu: 100
+    sources: [*collection]

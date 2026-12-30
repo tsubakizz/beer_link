@@ -1,0 +1,88 @@
+---
+// 管理画面：お問い合わせ。状態ごとに並べ、状態を変える・管理者メモを書く。組み方は旧版（src/app/admin/contacts）と同じ（色は、テーマの色）。
+// 旧版との違い：1 ページ 30 件（旧版は 20 件）。「未対応に戻す」を足した。
+import ContactCard from "#/components/admin/ContactCard.astro";
+import Pagination from "#/components/Pagination.astro";
+import AdminLayout from "#/layouts/AdminLayout.astro";
+import { CONTACT_EMPTY_TEXTS, CONTACT_STATUS_LABELS, readContactListQuery } from "#/lib/admin.ts";
+import { runContactAction } from "#/lib/admin-actions.ts";
+import { countContacts, listContacts } from "#/lib/db/contacts.ts";
+import { CONTACT_STATUSES } from "#/lib/db/schema/contacts.ts";
+import { lastPage, pageUrl } from "#/lib/pagination.ts";
+import { db } from "#/lib/runtime.ts";
+
+const BASE = "/admin/contacts";
+const database = db();
+const query = readContactListQuery(Astro.url.searchParams);
+const params = new URLSearchParams({ status: query.status });
+let error: string | null = null;
+
+if (Astro.request.method === "POST") {
+  error = await runContactAction(await Astro.request.formData(), database);
+  if (error === null) {
+    return Astro.redirect(pageUrl(BASE, params, query.page), 303);
+  }
+  Astro.response.status = 400;
+}
+
+const [counts, { contacts, totalCount }] = await Promise.all([countContacts(database), listContacts(database, query)]);
+// そのページの最後の 1 件の状態を変えたあとなど、ページが行きすぎたら、最後のページへ
+if (contacts.length === 0 && query.page > 1 && error === null) {
+  return Astro.redirect(pageUrl(BASE, params, lastPage(totalCount)), 302);
+}
+
+const tabs = CONTACT_STATUSES.map((status) => ({
+  label: CONTACT_STATUS_LABELS[status],
+  count: counts[status],
+  href: `${BASE}?status=${status}`,
+  active: status === query.status,
+}));
+---
+
+<AdminLayout title="問い合わせ管理">
+  <h1 class="text-3xl font-bold mb-8">問い合わせ管理</h1>
+
+  {
+    error && (
+      <div class="alert alert-error mb-6" role="alert">
+        <span>{error}</span>
+      </div>
+    )
+  }
+
+  <nav class="tabs tabs-box" aria-label="状態で絞り込む">
+    {
+      tabs.map((tab) => (
+        <a href={tab.href} class:list={["tab", tab.active && "tab-active"]} aria-current={tab.active ? "page" : undefined}>
+          {tab.label}
+          {tab.count > 0 && (
+            <span class="badge badge-sm ml-2" data-testid="tab-count">
+              {tab.count}
+            </span>
+          )}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="mt-6">
+    {
+      contacts.length > 0 ? (
+        <div class="space-y-4">
+          {contacts.map((item) => (
+            <ContactCard {...item} />
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-12 bg-base-100 rounded-lg">
+          <div class="text-5xl mb-4" aria-hidden="true">
+            📭
+          </div>
+          <p class="text-base-content/70">{CONTACT_EMPTY_TEXTS[query.status]}</p>
+        </div>
+      )
+    }
+  </div>
+
+  <Pagination currentPage={query.page} totalCount={totalCount} basePath={BASE} params={params} />
+</AdminLayout>
