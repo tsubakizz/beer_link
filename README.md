@@ -138,10 +138,10 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 |---|---|---|---|
 | 手元 | — | http://localhost:4331 | `dip up` |
 | 検証用 | `beer-link-staging` | staging.beer-link.com（サイト全体を Access で閉じる） | `--mode staging` |
-| 本番 | `beer-link` | まだ、どこからも見えない。beer-link.com は、切り替えのとき（プランの §6 の 4）に付ける | `--mode production`（`--mode` なしも本番になる） |
+| 本番 | `beer-link` | beer-link.com（www は、www なしへ転送する） | `--mode production`（`--mode` なしも本番になる） |
 
 - 検証用の Worker の名前は、旧 Next.js 版の検証用と同じ。**初めて出したときに、旧版の検証用と入れ替わる**（`staging.beer-link.com` は付いたまま）
-- 本番の Worker は、旧版（`beer-link-production`）とは別の名前。切り替えるまで、旧版はそのまま動き続ける。本番のドメインは `src/lib/cloudflare-resources.ts` の `DOMAINS.production` に書くまで付かないので、まちがって本番向けに出しても、いまのサイトには影響しない
+- 本番の Worker は、旧版（`beer-link-production`）とは別の名前。本番のドメインは `src/lib/cloudflare-resources.ts` の `DOMAINS.production` に書いてある（2026-12-30）。切り替えは、旧版からドメインを外してから、本番に出す（`docs/release-steps.md` の 5）
 - どの Worker も workers.dev では見せない（Access をかけたドメインの脇から開かないように）
 
 ## テーブルを変える

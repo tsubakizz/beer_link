@@ -59,6 +59,10 @@ describe("検証用と本番", () => {
     expect(GOOGLE_CLIENT_IDS.local).toBeUndefined();
   });
 
+  it("本番に付けるドメインは、サイトのドメインと、その www", () => {
+    expect(DOMAINS.production).toEqual([SITE_DOMAIN, `www.${SITE_DOMAIN}`]);
+  });
+
   it("検証用に付けるドメインは、本番のドメインそのものではない", () => {
     expect(DOMAINS.staging).toEqual([`staging.${SITE_DOMAIN}`]);
     expect(DOMAINS.staging).not.toContain(SITE_DOMAIN);

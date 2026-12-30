@@ -26,13 +26,13 @@ export const SITE_DOMAIN = "beer-link.com";
  * Worker に付けるドメイン（デプロイのときに DNS と証明書が作られる）。workers.dev では見せない。
  *
  * - staging：旧版の検証用に付いているものと同じ
- * - production：**切り替えのとき（プランの §6 の 4）まで書かない。** 書いて出すと、いま旧版に付いている beer-link.com を取り合う。
- *   切り替えのときに [SITE_DOMAIN, `www.${SITE_DOMAIN}`] を書く
+ * - production：2026-12-30 に、切り替えのために書いた。旧版の Worker（beer-link-production）から外してから出す（docs/release-steps.md の 5）。
+ *   www で来た人は、www なしへ転送する（src/lib/site.ts の withoutWww）
  */
 export const DOMAINS: Record<Stage, Array<string> | undefined> = {
   local: undefined,
   staging: [`staging.${SITE_DOMAIN}`],
-  production: undefined,
+  production: [SITE_DOMAIN, `www.${SITE_DOMAIN}`],
 };
 
 /** D1 の名前（Cloudflare 上の表示名） */

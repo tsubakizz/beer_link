@@ -1,4 +1,4 @@
-// すべてのリクエストの前に通る。Access で閉じている所（検証用はサイト全体、本番は管理画面）の入り口と、
+// すべてのリクエストの前に通る。www から www なしへの転送、Access で閉じている所（検証用はサイト全体、本番は管理画面）の入り口、
 // ログインしている会員の読み出し（Astro.locals.user）。
 
 import { defineMiddleware } from "astro:middleware";
@@ -6,8 +6,13 @@ import { env } from "cloudflare:workers";
 import { authenticateAccess, isAdminPath, requiresAccess } from "#/lib/access.ts";
 import { sessionUser } from "#/lib/auth.ts";
 import { withHeaders } from "#/lib/http.ts";
+import { withoutWww } from "#/lib/site.ts";
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  const moved = withoutWww(context.url);
+  if (moved) {
+    return context.redirect(moved, 301);
+  }
   const pathname = context.url.pathname;
   const closed = requiresAccess(env.STAGE, pathname);
   const user = closed ? await authenticateAccess(context.request, env) : null;

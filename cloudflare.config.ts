@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: WORKER_NAMES[stage],
       compatibilityDate: COMPATIBILITY_DATE,
-      // 検証用は staging.beer-link.com から出す。本番のドメインは、切り替えのときまで付けない（cloudflare-resources.ts の DOMAINS）
+      // 検証用は staging.beer-link.com、本番は beer-link.com と www から出す（cloudflare-resources.ts の DOMAINS）
       domains: DOMAINS[stage],
       // workers.dev では見せない（Access をかけたドメインの脇から開かないように）。
       // 書かないと、ドメインを付けていない Worker（いまの本番）は workers.dev で見えてしまう。

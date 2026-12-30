@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { absoluteUrl, GTM_ID, gtmIdFor, OG_IMAGE, pageTitle, shareImage } from "#/lib/site.ts";
+import { absoluteUrl, GTM_ID, gtmIdFor, OG_IMAGE, pageTitle, shareImage, withoutWww } from "#/lib/site.ts";
 
 describe("title 要素", () => {
   it("ページの名前のあとに、サイト名を付ける", () => {
@@ -15,6 +15,23 @@ describe("本番の URL", () => {
   it("サイトの中のパスは、本番の URL にする。外の URL は、そのまま", () => {
     expect(absoluteUrl("/beers?page=2")).toBe("https://beer-link.com/beers?page=2");
     expect(absoluteUrl("https://r2.beer-link.com/beers/a.webp")).toBe("https://r2.beer-link.com/beers/a.webp");
+  });
+});
+
+describe("www からの転送", () => {
+  it("www で来たら、www なしの同じ場所へ。? の後ろも残す", () => {
+    expect(withoutWww(new URL("https://www.beer-link.com/beers?q=IPA&page=2"))).toBe("https://beer-link.com/beers?q=IPA&page=2");
+    expect(withoutWww(new URL("https://www.beer-link.com/"))).toBe("https://beer-link.com/");
+  });
+
+  it("ほかのサイトへは飛ばさない", () => {
+    expect(new URL(withoutWww(new URL("https://www.beer-link.com//example.com/a"))!).hostname).toBe("beer-link.com");
+  });
+
+  it("www なし・検証用・手元は、そのまま", () => {
+    for (const url of ["https://beer-link.com/beers", "https://staging.beer-link.com/", "http://localhost:4331/"]) {
+      expect(withoutWww(new URL(url))).toBeNull();
+    }
   });
 });
 

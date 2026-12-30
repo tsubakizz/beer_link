@@ -15,6 +15,14 @@ export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).toString();
 }
 
+/**
+ * www で来たときの転送先（www なしの、同じ場所）。www でなければ null。
+ * www のままだと、Google の帰り先が登録したものと合わず、ログインできない。クッキーも、www なしとは別になる
+ */
+export function withoutWww(url: URL): string | null {
+  return url.hostname === `www.${new URL(SITE_URL).hostname}` ? `${SITE_URL}${url.pathname}${url.search}` : null;
+}
+
 /** 静的な画像（ロゴなど）を置いている R2 の公開用のドメイン（CLAUDE.md の「静的アセット」） */
 export const ASSETS_BASE_URL = "https://r2-assets.beer-link.com";
 
