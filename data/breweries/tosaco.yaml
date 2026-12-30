@@ -24,19 +24,76 @@ beers:
   - key: yuzu-pale-ale
     name: ゆずペールエール
     style: ペールエール
+    abv: 5.0
     official_url: https://tosaco-brewing.com/products/yuzu
-    sources: [&top {url: "https://tosaco-brewing.com/", fetched: 2026-12-30, note: "名前、スタイル、商品のページ"}]
+    short_description: 高知県産のゆずの果皮を加えた、アメリカンペールエール。
+    description: |
+      高知県産のゆずの果皮を、ハーブとして加えたアメリカンペールエール。ねらったのは、ゆずの果汁感ではなく、皮にあるビターでシトラスな風味を引き出すこと。そのために、ホップの苦みは抑えている。
+
+      公式は、酸味が爽やかで、グラスに注ぐと香りが広がるビールだと説明している。からあげやぎょうざのような、肉とにんにくの料理のほか、鍋のように単調な味が続く料理にも勧める。2026 年に、インターナショナルビアカップで銀賞を受けた。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、ゆず（高知県産）、ホップ
+      造り方：ゆずの果皮をハーブとして使用し、ホップの苦みを抑える
+      合う料理：ぎょうざ・からあげなどの「肉＋にんにく」の料理、鍋
+      受賞歴：インターナショナルビアカップ 2026 銀賞
+    sources:
+      - url: https://tosaco-brewing.com/products/yuzu
+        fetched: 2026-12-30
+        note: 名前、スタイル（アメリカンペールエール、ハーブおよびスパイスビール）、度数、原材料、造り方、香りと味の説明、合う料理、受賞歴
+      - &top {url: "https://tosaco-brewing.com/", fetched: 2026-12-30, note: "名前、スタイル、商品のページ"}
   - key: kome-white-ale
     name: こめホワイトエール
     custom_style: ジャパニーズホワイトエール
+    abv: 4.0
     official_url: https://tosaco-brewing.com/products/kome
-    sources: [*top]
+    short_description: 高知県嶺北地域の棚田米と、山椒を使ったホワイトエール。
+    description: |
+      高知県嶺北地域の棚田で育った米「土佐天空の郷」を使うホワイトエール。日本酒に使われる酒造好適米ではなく、食べるための米を選んだ。日本の米を使ったビールが、「ジャパニーズスタイル」として世界に通じることを目指している。
+
+      公式の説明では、苦味はきわめて弱く、飲み口はライト。米からは、ふくよかな甘みが出るという。仁淀川のほとりで育った山椒も加えていて、これが後味を引き締める。天ぷらや湯豆腐のほか、食後のチョコレートやドライフルーツにも合うとしている。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、米、ホップ、山椒、コリアンダー
+      合う料理：天ぷら、湯豆腐、季節の煮物、白身魚のムニエル、カルパッチョ、ドライフルーツ、チョコレート
+    sources:
+      - url: https://tosaco-brewing.com/products/kome
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、原材料、米と山椒の産地、香りと味の説明、合う料理
+      - *top
   - key: tosa-ipa
     name: 土佐IPA
     style: IPA
+    abv: 6.0
+    availability: 定番
     official_url: https://tosaco-brewing.com/products/tosa-ipa
-    sources: [*top]
+    short_description: 4 種のホップと、土佐文旦の果皮を使ったIPA。
+    description: |
+      高知県の特産の、土佐文旦の果皮を加えたIPA。ホップは 4 種で、TOSACO の定番のなかで最も多く使う。一方で、ビールが苦手な人とも一緒に楽しめるように、苦味は強くなりすぎないようにした。モルト感を引き出して、甘みとコクを持たせている。
+
+      公式は、ボディはどっしりとしていて、苦みは少し遅れて出てくると説明している。柑橘感が豊かで、ホップの香りは華やかだという。合わせる料理には、焼肉やステーキなど、味の濃いものや肉料理を勧めている。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、ホップ、土佐文旦（高知県産）
+      造り方：土佐文旦の果皮を加える
+      合う料理：焼肉、唐揚げ、ステーキ、ハンバーグ
+    sources:
+      - url: https://tosaco-brewing.com/products/tosa-ipa
+        fetched: 2026-12-30
+        note: 名前、スタイル、度数、定番の区分、原材料、ホップの使い方、香りと味の説明、合う料理
+      - *top
   - key: panbeer
     name: ぱんびーる
+    abv: 6.0
     official_url: https://tosaco-brewing.com/products/panbeer
-    sources: [*top]
+    short_description: 高知のパン屋の、規格外のパンや余ったパンを使ったビール。
+    description: |
+      高知のパン屋と組んで造ったビール。まだ食べられるのに、規格から外れたり余ったりしたパンを原料に使う。乳糖も加えている。
+
+      運営会社の名前にある「カンパーニュ」は、「パンを分け合う人々」が語源だという。このビールでも、その分かち合いを表した。公式は、後味にホップの苦みが残り、味わいはまろやかだと説明している。ほんのりとした甘みと、パンのような香ばしさもあるという。
+    supplement: |
+      原材料：麦芽（ドイツ製造）、パン、乳糖、ホップ
+      造り方：規格外や余剰となったパンをアップサイクルして使用
+      合う料理：カツ（トンカツ、メンチカツ、アジフライなどの魚のフライ）、カレーライス、惣菜パン（ベーコンポテトパン、カレーパン、コロッケパンなど）
+    sources:
+      - url: https://tosaco-brewing.com/products/panbeer
+        fetched: 2026-12-30
+        note: 名前、度数、原材料、造り方、香りと味の説明、合う料理
+      - *top

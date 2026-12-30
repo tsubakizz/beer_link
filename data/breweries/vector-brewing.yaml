@@ -22,38 +22,90 @@ beers:
     availability: 定番
     official_url: https://vectorbrewing.co.jp/nekopunch
     short_description: 小麦を使ったペールエール。
+    description: |
+      小麦を使うペールエール。公式は、このビールの苦味を、名前と同じ猫パンチにたとえている。さっぱりと飲めて、ホップからは柑橘のような香りがし、酸味も少しあると説明している。
+    supplement: |
+      原材料：小麦を使用
     sources:
       - url: https://vectorbrewing.co.jp/nekopunch
         fetched: 2026-12-30
-        note: 名前、スタイル、度数、定番の区分、原料
+        note: 名前、スタイル、度数、定番の区分、原料、香りと味の説明
   - key: tomcat-hazy-ipa
     name: TOMCAT HAZYIPA
     style: ヘイジーIPA
     abv: 5.0
+    availability: 定番
     official_url: https://vectorbrewing.co.jp/tomcathazyipa
-    sources: [&lineup {url: "https://vectorbrewing.co.jp/beerlineup", fetched: 2026-12-30, note: "名前、スタイル、度数、商品のページ"}]
+    short_description: ジューシーなアロマを特徴にするヘイジーIPA。
+    description: |
+      「トムキャット」の通称を持つ F14 戦闘機を、イラストのモチーフにしたヘイジーIPA。マッハ 2.5 という速さを、ビールで表そうとしたという。公式は、苦味と飲み口のよさの両方を楽しめるビールで、アロマはジューシーだと説明している。
+    sources:
+      - url: https://vectorbrewing.co.jp/tomcathazyipa
+        fetched: 2026-12-30
+        note: スタイル、度数、定番の区分、イラストのモチーフ、香りと味の説明
+      - &lineup {url: "https://vectorbrewing.co.jp/beerlineup", fetched: 2026-12-30, note: "名前、スタイル、度数、商品のページ"}
   - key: vector-pale-ale
     name: VectorPaleAle
     style: ペールエール
     abv: 5.0
     official_url: https://vectorbrewing.co.jp/vectorpaleale/
-    sources: [*lineup]
+    short_description: カラメルモルトとアメリカンホップを使った、琥珀色のペールエール。
+    description: |
+      ベクターブルーイングの設立初期からある、アメリカンペールエール。色は琥珀色で、甘味はカラメルモルトから来ている。ホップはアメリカンホップを使い、その個性も味に出している。公式は、味わいがリッチで、飲み口にはコクがあると説明している。
+    supplement: |
+      ホップ：アメリカンホップ
+      麦芽：カラメルモルト
+    sources:
+      # 商品ページの度数は 5.5%。いまの値（5.0）は、商品の一覧のもの
+      - url: https://vectorbrewing.co.jp/vectorpaleale/
+        fetched: 2026-12-30
+        note: スタイル（AmericanPaleAle）、ホップ、麦芽、造り始めた時期、色と味の説明
+      - *lineup
   - key: back-to-the-classic
     name: BACK TO THE CLASSIC
     style: ウエストコーストIPA
     abv: 6.0
+    availability: 季節
     official_url: https://vectorbrewing.co.jp/backtotheclassic
-    sources: [*lineup]
+    short_description: シトラスと松のホップアロマを特徴にするウエストコーストIPA。
+    description: |
+      ウエストコーストIPAを、クラフトビールの黄金期の原点と位置づけて造った、季節限定のビール。看板猫が、ビールの歴史をさかのぼる旅に出る、という設定が付いている。
+
+      公式の説明では、苦味は力強く、ホップのアロマはシトラスと松（パイニー）。
+    sources:
+      - url: https://vectorbrewing.co.jp/backtotheclassic
+        fetched: 2026-12-30
+        note: スタイル、度数、季節限定の区分、香りと味の説明
+      - *lineup
   - key: glamorous-ipa
     name: GlamorousIPA
     style: ヘイジーIPA
     abv: 7.0
     availability: 定番
     official_url: https://vectorbrewing.co.jp/glamorousipa
-    sources: [*lineup, {url: "https://vectorbrewing.co.jp/glamorousipa", fetched: 2026-12-30, note: "スタイル、度数、定番の区分"}]
+    short_description: ホップを多く使った、度数 7.0% のヘイジーIPA。
+    description: |
+      度数が 7.0% と高いヘイジーIPA。公式は、この度数によって、飲み口がトロっとしていると説明している。味わいはトロピカルで、ホップを多く使って出しているという。
+    sources:
+      - *lineup
+      - url: https://vectorbrewing.co.jp/glamorousipa
+        fetched: 2026-12-30
+        note: スタイル、度数、定番の区分、ホップの使い方、味の説明
   - key: mubobina-kyujitsu
     name: 無防備な休日
     custom_style: LightAle
     abv: 5.0
+    availability: 季節
     official_url: https://vectorbrewing.co.jp/mubobinakyujitsu
-    sources: [*lineup]
+    short_description: ドイツ産のピルスナーモルトを使ったライトエール。
+    description: |
+      だらけて過ごす時間のために造った、季節限定のライトエール。公式の紹介には、草原で腹を見せる子ネコが出てくる。
+
+      公式は、味わいがクリアですっきりとしていて、香りはハーバルで爽やかだと説明している。使っているのは、ドイツ産のピルスナーモルトとホップ。
+    supplement: |
+      麦芽：ドイツ産ピルスナーモルト
+    sources:
+      - url: https://vectorbrewing.co.jp/mubobinakyujitsu
+        fetched: 2026-12-30
+        note: スタイル、度数、季節限定の区分、麦芽、香りと味の説明
+      - *lineup
