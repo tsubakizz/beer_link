@@ -209,7 +209,7 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 - お問い合わせは、先に D1（`contacts`）に保存する。メールが送れなくても、受け付けは済む（ログに残る）
 - 手元では送らない（鍵が空）
 - 検証用・本番は、**デプロイの前に** secret を 2 つ入れる（設定に secret と書いてあるので、ないとデプロイが通らない）。`dip bash` の中で、`read -rs KEY` で値を貼ってから（画面にも履歴にも残らない）：
-  - `npx cf workers secrets update RESEND_API_KEY --mode staging --type secret_text --text "$KEY"`（Resend の API キー。旧版の Worker に入れてあるものと同じ値でよい）
+  - `npx cf workers secrets update RESEND_API_KEY --mode staging --type secret_text --text "$KEY"`（Resend の API キー。控えがなければ、新しく作る。入れた値は、あとから読み出せない）
   - `npx cf workers secrets update CONTACT_EMAIL --mode staging --type secret_text --text "$KEY"`（知らせを受け取るメールアドレス）
   - 本番は `--mode production`。Worker がまだないうちは、このコマンドは使えない。初回のデプロイで、`.secrets.production`（git には入らない）に `RESEND_API_KEY=…` と `CONTACT_EMAIL=…` を書いて、`npx cf deploy --mode production --secrets-file .secrets.production`
 - フォームは、別のサイトからの POST を断る（Astro の `security.checkOrigin`）。人には見えない欄を機械が埋めてきたら、保存しない
@@ -220,11 +220,13 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 
 | 入り方 | 内容 |
 |---|---|
-| メールに届くコード | メールアドレスを入れると、6 桁のコードが届く（10 分のあいだ使える）。入れると、ログインする。初めてのメールアドレスなら、そのまま会員登録になる。メールは Resend から送る（[メール](#メール)） |
-| Google | OAuth のクライアントを作って設定すると、ボタンが出る（下の手順）。同じメールアドレスの会員がいれば、その会員につながる |
+| Google（主） | 画面のいちばん上のボタン。初めてなら、そのまま会員登録になる。同じメールアドレスの会員がいれば、その会員につながる（旧版の会員も）。OAuth のクライアントを設定するまで、ボタンは出ない（下の手順） |
+| メールに届くコード（予備） | メールアドレスを入れると、6 桁のコードが届く（10 分のあいだ使える）。入れると、ログインする。初めてのメールアドレスなら、そのまま会員登録になる。メールは Resend から送る（[メール](#メール)） |
 
 - **手元では、メールを送らない。コードはいつも `000000`**（`LOCAL_OTP`。開発サーバーのログにも出る）
-- 旧版（Supabase）の会員は、同じメールアドレスでコードを受け取れば、同じ会員としてログインできる（レビューとお気に入りがつながる）。旧版のパスワードは移していない
+- 旧版（Supabase）の会員は、同じメールアドレスの Google で入るか、コードを受け取れば、同じ会員としてログインできる（レビューとお気に入りがつながる）。旧版のパスワードは移していない
+- Google でつながるのは、メールアドレスを確かめてある会員（`users.email_verified`）だけ。旧版は登録のときに確かめているので、移すときに「確かめてある」にする（`legacy-import.ts`）。確かめていない会員につなぐと、人のメールアドレスで先に登録しておいた人に、あとから入った本人のものが渡ってしまう
+- **Google の名前は、表示名に入れない**（本名のことが多く、表示名はレビューに出るため）。Google で初めて入った人の表示名は空で始まり、マイページで自分で付ける
 - ログインの状態は、クッキー（30 日。使っていれば延びる）と D1 の `sessions`。会員は `users`、Google とのつなぎは `accounts`、コードの控えは `verifications`（Better Auth の表）
 - ログインの画面は、ふつうのフォーム（JavaScript なしで動く）。ページからは `Astro.locals.user` で、ログインしている会員が分かる。会員だけのページは `memberOrRedirect()`（`src/lib/member-page.ts`）
 - **Better Auth の入り口（`/api/auth/*`）は、Google から帰ってくる所（`/api/auth/callback/google`）のほかは開けていない。** コードの送信や確認は、ログインの画面からサーバーの中で呼ぶ。全部開けると、下の制限を通らずにコードのメールを送らせることができる
@@ -237,13 +239,15 @@ import は相対パス（`../lib/site.ts`）で書かず、`src/` からのパ�
 2. `BETTER_AUTH_SECRET` を入れる。`dip bash` の中で、`KEY=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))')` で作ってから、`npx cf workers secrets update BETTER_AUTH_SECRET --mode staging --type secret_text --text "$KEY"`。検証用と本番で、別の値にする。あとで変えると、全員がログアウトになる
 3. `RESEND_API_KEY` を入れる（[メール](#メール)。ないと、コードを送れない）
 
-Google でログインできるようにするとき（しなくても、メールのコードだけで動く）：
+Google でログインできるようにする（1 つずつの手順は `docs/release-steps.md` の 2-5 と 2-6）：
 
-1. Google Cloud の画面 → API とサービス → 認証情報 → OAuth クライアント ID を作る（種類は「ウェブ アプリケーション」。旧版で使っていたクライアントに、帰り先を足してもよい）。承認済みのリダイレクト URI に、`https://staging.beer-link.com/api/auth/callback/google`（本番は `https://beer-link.com/api/auth/callback/google`）を入れる。手元で試すなら `http://localhost:4331/api/auth/callback/google` も
+1. Google のコンソールの [Clients](https://console.developers.google.com/auth/clients) で、OAuth のクライアントを作る（種類は「ウェブ アプリケーション」）。承認済みのリダイレクト URI に、`https://staging.beer-link.com/api/auth/callback/google` と `https://beer-link.com/api/auth/callback/google` を入れる（完全に一致していないと動かない）。シークレットは、作った直後にしか見られないので、控える
 2. クライアント ID を、`src/lib/cloudflare-resources.ts` の `GOOGLE_CLIENT_IDS` に書く（秘密ではない）
 3. クライアント シークレットを secret に入れる：`npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"`。ID を書いたら secret が要る（ないと、デプロイが通らない）
 4. 検証用は、サイト全体を Access で閉じているので、Google から帰ってくるときにも Access のログインが要る（同じブラウザなら、済んでいる）
-- **Google のログインは、まだ実物で確かめていない**（クライアントがないので、手元では「設定がなければ、ボタンを出さず、帰ってくる所も閉じる」ことだけを確かめた）。設定したら、検証用で一度通して確かめる
+- **Google のログインは、まだ実物で確かめていない**（クライアントがないので、自動テストで、Google の応答をまねて確かめた：初めての会員、旧版の会員、2 回目、断ったとき）。設定したら、検証用で一度通して確かめる
+- ボタンの見た目は、[Google の決まり](https://developers.google.com/identity/branding-guidelines)に合わせてある（`GoogleButton.astro`。G のロゴと色は変えない）
+- パスキーは入れていない。足すなら、ブラウザ側の JavaScript、追加のパッケージ（`@better-auth/passkey`）と表、Better Auth の入り口を開けることが要る。最初の会員登録には、別の入り方も要る
 
 ## 管理画面
 

@@ -9,7 +9,7 @@
 
 ## こちらで確かめてあること（2026-12-30）
 
-- 型の検査 0 エラー、自動テスト 508 件、画面のテスト 188 件、検証用と本番のビルド：すべて通った（画面のテストは、下の移し替えの直しの前に流した。その直しは、画面のコードからは使っていない）
+- 型の検査 0 エラー、自動テスト、画面のテスト 188 件、検証用と本番のビルド：すべて通った。画面のテストを全部流したのは、ログインの画面で Google を主にする直しの前。直したあとは、ログインのテストだけを流した（出す前に、Claude がもう一度、全部を流す）
 - 空の D1 に、下の 2-3・2-4 と同じ順でデータを入れて、手元の D1 と中身が同じになった（ブルワリー 65、ビール 332、スタイル 112）
 - 確かめていないこと：本物の D1 でのマイグレーション（0003 以降）、本物のメール、Google でのログイン、ドメインの付け替え
 
@@ -57,16 +57,31 @@
 
 **順番は必ず 2-3 → 2-4。** 2-3 をやり直したら、2-4 もやり直す（旧版の値に戻る項目があるため）。
 
-### 2-5. secret を 3 つ入れる
+### 2-5. Google のクライアントを作る（ログインのため。先にやっておいてもよい）
 
-同じコンテナの中で、1 つずつ。`read -rs KEY` のあとに値を貼って Enter（画面には出ない）。
+ログインは Google が主で、メールのコードが予備。クライアントは 1 つ作れば、検証用と本番の両方で使える。
+
+1. https://console.developers.google.com/auth/clients を開き、プロジェクトを選ぶ。旧版で Google ログインに使っていたプロジェクトがあれば、それでよい。なければ新しく作る
+2. 新しいプロジェクトなら、先にアプリの情報を聞かれる。名前は「Beer Link」、メールアドレスは自分のもの、対象は「外部（External）」。スコープ（求める権限）は足さない
+3. Create Client → 種類は「ウェブ アプリケーション（Web application）」
+4. 「承認済みのリダイレクト URI」に、次の 2 つを入れる（1 文字でも違うと動かない）
+   - `https://staging.beer-link.com/api/auth/callback/google`
+   - `https://beer-link.com/api/auth/callback/google`
+5. 作ると、クライアント ID とクライアント シークレットが出る。**シークレットは、このときしか見られない。パスワードの管理ツールに控える**（2-6 と 4-4 の 2 回使う）
+6. **クライアント ID だけ**を Claude に伝える（`GOOGLE_CLIENT_IDS` に書いてコミットする。秘密ではない）。シークレットは伝えない
+
+画面の名前は変わっていることがある。旧版のクライアントは、そのまま残す（切り替えるまで、旧版が使っている）。
+
+### 2-6. secret を 4 つ入れる
+
+2-5 の ID を Claude が書いたあとに。同じコンテナの中で、1 つずつ。`read -rs KEY` のあとに値を貼って Enter（画面には出ない）。**入れた値は、あとから読み出せない。** 自動で作るログインの鍵のほかは、パスワードの管理ツールに控えておく。
 
 1. ログインの鍵（自動で作る）
    ```bash
    KEY=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64"))')
    npx cf workers secrets update BETTER_AUTH_SECRET --mode staging --type secret_text --text "$KEY"
    ```
-2. Resend の API キー（Resend の画面 → API Keys で作る。旧版のものと同じでもよい）
+2. Resend の API キー（Resend の画面 → API Keys で作る。旧版のキーの控えがあれば、それでもよい）。同じ画面の Domains で、`beer-link.com` が Verified になっているかも見る（なっていないと、メールが送れない）
    ```bash
    read -rs KEY
    npx cf workers secrets update RESEND_API_KEY --mode staging --type secret_text --text "$KEY"
@@ -76,19 +91,26 @@
    read -rs KEY
    npx cf workers secrets update CONTACT_EMAIL --mode staging --type secret_text --text "$KEY"
    ```
-4. `npx cf workers secrets list --mode staging` で、3 つの名前が並ぶことを見る
+4. Google のクライアント シークレット（2-5 で控えたもの）
+   ```bash
+   read -rs KEY
+   npx cf workers secrets update GOOGLE_CLIENT_SECRET --mode staging --type secret_text --text "$KEY"
+   ```
+5. `npx cf workers secrets list --mode staging` で、4 つの名前が並ぶことを見る
 
-### 2-6. 出す
+### 2-7. 出す
 
 1. `npm run deploy:staging`
 2. `https://staging.beer-link.com/healthz` を開く。Access のログインのあとに `{"stage":"staging","db":"ok","media":"ok"}` が出ればよい
 
 `staging` ブランチへの push では出さない（GitHub の `staging` は旧版のままで、履歴がつながっていない）。
 
-### 2-7. 検証用で確かめる
+### 2-8. 検証用で確かめる
 
 - [ ] トップ、スタイル・ブルワリー・ビールの一覧と詳細が開く
-- [ ] ログイン：旧版で使っていたメールアドレスを入れる → コードが届く → 入れる → マイページが開く
+- [ ] Google でログイン：旧版で使っていたメールアドレスの Google アカウントを選ぶ → マイページが開き、前の表示名・レビュー・お気に入りがある
+- [ ] ログアウト → 同じメールアドレスで、今度はコード：コードが届く → 入れる → 同じマイページが開く
+- [ ] 旧版で使っていない Google アカウントがあれば、それでも入ってみる → 新しい会員になり、表示名は空。マイページで表示名を付ける
 - [ ] レビューを 1 件書く → 直す → 消す。写真も 1 枚付けてみる
 - [ ] お気に入りの付け外し
 - [ ] お問い合わせを送る → 自分に知らせが届く → `/admin/contacts` に出る
@@ -102,7 +124,7 @@
 | # | すること | くわしく |
 |---|---|---|
 | 3-1 | プライバシーポリシーと利用規約を読む | 検証用の `/privacy` と `/terms`。直す所と、「最終更新日」に入れる日付を Claude に伝える（いまは 2025年12月15日 のまま） |
-| 3-2 | Google ログインを使うか決める | 使わないなら、そのままでよい（メールのコードだけで動く。ポリシーの Google の行を外すので、Claude に頼む）。使うなら、README の「ログイン」の手順でクライアントを作り、クライアント ID を Claude に伝える（ID は秘密ではない。シークレットは伝えない） |
+| 3-2 | Google のアプリを「公開」にする | Google のコンソールの「対象（Audience）」で、公開の状態が「テスト中（Testing）」なら「本番環境（In production）」にする。テスト中のままだと、登録したテストユーザーしか入れないことがある。求めるのはメールアドレスと基本のプロフィールだけなので、審査を求められたら、画面の文を Claude に見せる |
 | 3-3 | 機械よけを入れるか決める | いまは、ログインのコードとお問い合わせのメールを、機械が大量に送らせることを止められない。**公開の前に、Cloudflare Turnstile を入れるのがおすすめ**。決めたら Claude が作る |
 | 3-4 | GitHub の secret を足す | GitHub の `beer_link` → Settings → Secrets and variables → Actions → New repository secret。名前 `CLOUDFLARE_ACCOUNT_ID`、値は Cloudflare のアカウント ID（`npx cf auth whoami` か、Cloudflare の画面で見られる）。`CLOUDFLARE_API_TOKEN` は、もうあるはず |
 
@@ -147,8 +169,9 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
    BETTER_AUTH_SECRET=（1 で作った値）
    RESEND_API_KEY=（Resend の API キー）
    CONTACT_EMAIL=（自分のメールアドレス）
+   GOOGLE_CLIENT_SECRET=（2-5 で控えた、クライアント シークレット。検証用と同じ値）
    ```
-   Google を使うなら `GOOGLE_CLIENT_SECRET=…` も。値に `$` が入っていたら `\$` と書く
+   値に `$` が入っていたら `\$` と書く
 3. **コンテナ**：`npx cf deploy --mode production --secrets-file .secrets.production`
 4. `npx cf workers secrets list --mode production` で名前が並んだら、`.secrets.production` を消す
 
@@ -164,7 +187,7 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
    - [ ] `https://beer-link.com/healthz` が `{"stage":"production","db":"ok","media":"ok"}`
    - [ ] トップと、いくつかの詳細が開く。`https://www.beer-link.com` も開く
    - [ ] シークレットウィンドウで `/admin` と `/admin/beers` を開くと、Access のログインが出る。入ると管理画面が開く
-   - [ ] 前からのメールアドレスでログインできる
+   - [ ] 前からのメールアドレスで、Google でも、メールのコードでもログインできる
    - [ ] ページのソースに `googletagmanager` がある
 5. **戻すとき**：画面で `beer-link`（新しいほう）からドメイン 2 つを外し、`beer-link-production` に付け直す（Settings → Domains & Routes → Add → Custom Domain）
 
@@ -190,8 +213,11 @@ Claude が 4-1・4-2 の値を書いてコミットしたあとに。
 | 起きたこと | すること |
 |---|---|
 | コマンドが認証のエラーになる | コンテナを抜けるとログインが消える。`npx cf auth login --device` からやり直す |
-| デプロイが「secret がない」で止まる | 2-5（本番は 4-4）の名前が全部入っているか、`npx cf workers secrets list --mode staging` で見る |
+| デプロイが「secret がない」で止まる | 2-6（本番は 4-4）の名前が全部入っているか、`npx cf workers secrets list --mode staging` で見る |
 | デプロイが「Cloudflare 側に変更がある」で止まる | 画面や `secrets update` での変更が元のことがある。エラーの文を Claude に見せてから、`--force` を付けるか決める |
 | 検証用の全ページが 403 | Access のアプリの AUD と、`cloudflare-resources.ts` の `ACCESS.staging` が合っているかを見る |
+| Google の画面で `redirect_uri_mismatch` と出る | 2-5 の 4 の URI が、1 文字も違わずに入っているかを見る（直してから効くまで、少しかかることがある） |
+| Google の画面で、アクセスできない・ブロックされたと出る | 公開の状態が「テスト中」なら、3-2 をするか、そのアカウントをテストユーザーに足す |
+| Google から戻ると「Google でログインできませんでした」と出る | 使ったメールアドレスが旧版のものかどうかと、時刻を Claude に伝える |
 | コードのメールが届かない | 迷惑メールを見る → Resend の画面の Logs を見る。同じ宛先へは 60 秒あける |
 | データの取り込みが途中で止まった | 同じコマンドをもう一度流してよい（同じ結果になる） |

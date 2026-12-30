@@ -14,7 +14,7 @@ Beer Link - クラフトビール情報共有プラットフォーム（beer-lin
 - **ORM**: Drizzle ORM（SQLite 方言）
 - **画像**: Cloudflare R2
 - **管理画面と検証用の入り口**: Cloudflare Access（Worker の側でも JWT を確かめる）
-- **会員のログイン**: Better Auth（メールに届くコードと Google。パスワードは持たない）
+- **会員のログイン**: Better Auth（Google が主、メールに届くコードが予備。パスワードは持たない）
 - **スタイリング**: Tailwind CSS 4 + DaisyUI 5
 - **テスト**: Vitest（unit・worker）、Playwright（e2e）
 - **開発環境**: Docker Compose + dip（Node 26）
@@ -263,6 +263,7 @@ npx wrangler r2 object put beer-link-assets/<uuid>.<拡張子> \
 - Better Auth の入り口（`/api/auth/*`）を足さない。コードの送信・確認・ログアウトは、`src/lib/login-flow.ts` から、サーバーの中で `auth.api.*` を呼ぶ（入り口を開けると、コードのメールの送り直しの制限を通らずに呼べる）
 - Better Auth の表（`users` の一部・`sessions`・`accounts`・`verifications`）の列は、Better Auth の決まり。変えるときは、入れてあるパッケージの定義と見比べる
 - 手元のログインのコードは `000000`（メールは送らない）
+- 表示名はレビューに出るので、Google の名前（本名のことが多い）を入れない（`auth.ts` の `mapProfileToUser`）。Google のボタンは `GoogleButton.astro`（色とロゴは Google の決まり。テーマの色にしない）
 - 会員が足すもの（申請）は、`status` を `pending`、`submitted_by` をその会員にして入れる（`src/lib/db/submissions.ts`）。公開のページに出るのは、管理画面で `approved` にしたあと。申請中のものを人に見せるのは、申請した本人にだけ（フォームの選択肢と、マイページの「申請したもの」）
 
 ### 管理画面
